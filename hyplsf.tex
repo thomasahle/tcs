@@ -1,0 +1,66 @@
+\input{../header}
+
+\begin{document}
+
+\title{
+   Equivalence between Locality Sensitive Hashing and Hypothesis Testing
+}
+%\author{Thomas Dybdahl Ahle}
+\maketitle
+
+\begin{definition}[Problem]
+   Let $\mathcal U$ and $\mathcal Q$ be some sets, and let
+   $P$ be a distribution on $\mathcal U \times \mathcal Q$.
+   Let $P_U$ and $P_Q$ be the marginal distributions.
+
+   Let $M$ be a database of $n$ independently sampled vectors $\in \mathcal Y^d$ sampled from the marginal $P_U^d$.
+   Let $p,q \sim P^d$ and put p in $M$.
+
+   The problem is to determine, given $M$ and $q$ whether there is a $p\in M$ such that $p,q$ is sampled jointly from $P^d$, or if all $p$ in $M$ are independent from $q$.
+\end{definition}
+Another version:
+Sample $Q$ from $P_Q$.
+Sample $n-1$ from $P^{(1)}_{U|q}$ and one point from $P^{(2)}_{U|q}$.
+Then we still get the algorithm, but not the proof of optimality.
+\begin{theorem}
+   The problem can be solved in space $n^{1+\rho_u}$ and time $n^{\rho_q}$ where
+   \begin{align}
+      \rho_u = \frac{\D{T}{P}-\D{T_Q}{P_Q}}{\D{T_U}{P_U}}
+      ,\quad
+      \rho_q = \frac{\D{T}{P}-\D{T_U}{P_U}}{\D{T_U}{P_U}}
+   \end{align}
+   for any distributions $T_Q$ and $T_U$ over $\mathcal Q$ and $\mathcal U$
+   where
+   $$T = \arg\inf\{\D{T}{P} : \text{$T<\!<P$, $T$ has marginals $T_Q$ and $T_U$}\}.$$
+
+   Furthermore, if $d$ is sufficiently large, and $T_Q, T_U$ are chosen to minimize
+   \begin{align}
+      opt := \alpha \rho_q + \beta \rho_u
+   \end{align}
+   for some $\alpha,\beta\ge 0$,
+   that algorithm is optimal in the sense that
+   any list-of-points algorithm solving the problem in time $n^{\varrho_q-o(1)}$ and space $n^{1+\varrho_u-o(1)}$ must have
+   \begin{align}
+      \alpha \varrho_q + \beta \varrho_u \ge opt.
+   \end{align}
+\end{theorem}
+By varying $\alpha$ and $\beta$ we get optimality for different space/time trade-offs, including $\rho_q=o(1)$, $\rho_u=o(1)$ and the traditional $\rho_q=\rho_u$.
+\begin{proof}
+   For the upper bound use the LSF lemma (e.g. Tobias' version) where the filters are the Pearson-Neyman (likelihood ratio) test.
+   % TODO: State it
+   Then $p_q = \exp(-k \D{T_Q}{P_Q})$ and $p_u = \exp(-k \D{T_U}{P_U})$.
+   By Sanov's theorem further $p_1 = \exp(-k \D{T}{P})$ and $p_2 = \exp(-k (\D{T_Q}{P_Q} + \D{T_U}{P_U}))$,
+   where $T$ is defined as in the theorem.
+   % TODO: Formalize this
+
+   For the lower bound, use the hypercontractive correspondence, like in the supermajority paper.
+\end{proof}
+
+This gives a general recipe to find optima Locality Sensitive data structures by finding good marginals $T_Q$, $T_U$.
+An interesting question is whether we can reduce the search space, to e.g. only exponentially tilted versions of $P_Q$ and $P_U$.
+Such distributions should be enough to hit all values of $\D{T_Q}{P_Q}$ and $\D{T_U}{P_U}$, but the question is whether the induced $T$ always hits the best possible.
+
+We also solve problems like batch search over $n$ points from $\mathcal Q$ and $m$ points from $\mathcal U$ in minimal time $m^{1+\rho_u} + n m^{\rho_q}$ over $n$ and $m$.
+(Setting the two terms equal gives a requirement that can equivalently be used for optimizing $T_Q$ and $T_U$.)
+
+\end{document}

@@ -5,10 +5,11 @@
 \title{
    Equivalence between Locality Sensitive Hashing and Hypothesis Testing
 }
-%\author{Thomas Dybdahl Ahle}
+\author{Thomas Dybdahl Ahle, Jakob Bæk Tejs Knudsen}
 \maketitle
+\section{The Planted Distribution Problem}
 
-\begin{definition}[Problem]
+\begin{definition}[Planted Distribution Problem]
    Let $\mathcal U$ and $\mathcal Q$ be some sets, and let
    $P$ be a distribution on $\mathcal U \times \mathcal Q$.
    Let $P_U$ and $P_Q$ be the marginal distributions.
@@ -17,21 +18,48 @@
    Let $p,q \sim P^d$ and put p in $M$.
 
    The problem is to determine, given $M$ and $q$ whether there is a $p\in M$ such that $p,q$ is sampled jointly from $P^d$, or if all $p$ in $M$ are independent from $q$.
+   \footnote{
+      Another version:
+      Sample $Q$ from $P_Q$.
+      Sample $n-1$ from $P^{(1)}_{U|q}$ and one point from $P^{(2)}_{U|q}$.
+      Then we still get the algorithm, but not the proof of optimality.
+      }
 \end{definition}
-Another version:
-Sample $Q$ from $P_Q$.
-Sample $n-1$ from $P^{(1)}_{U|q}$ and one point from $P^{(2)}_{U|q}$.
-Then we still get the algorithm, but not the proof of optimality.
+
+In this note we show how to solve the above problem using a Locality Sensitive data structure based on hypothesis testing.
+In particular we recall the following test:
+
+\begin{definition}[Neyman-Pearson Test]
+   Given distributions $T\ll P$ over a set $\mathcal X$---that is $T$ is absolutely continuous with respect to $P$, meaning $P(X)>0$ whenever $T(X)>0$ for $X\subseteq\mathcal X$.
+   Then we have the density Radon–Nikodym derivative $\frac{dT}{dP}$ and the KL-divergence
+   $\D TP = E_T\log\frac{dT}{dP}$,
+   where $dT$ and $dP$ are the respective densities of $T$ and $P$ when the exist.
+
+   We define the Neyman-Pearson (or Log-Likelihood) test, $f : \mathcal X \to \{0,1\}$, to be the function
+   $f(x) \mapsto \log\frac{dT(x)}{dP(x)} \ge \D{T}{P}$.
+\end{definition}
+
+\begin{example}
+Let $P$ be $N(0,1)$ and $T$ be $N(\mu,1)$.
+Then we have $dP(x) = e^{-x^2/2}/\sqrt\pi$, $dT(x) = e^{-(x-\mu)^2/2}/\sqrt\pi$,
+and $\D{T}{P} = \mu^2/2$.
+Hence the test is
+$f(x) \mapsto -(x-\mu)^2/2+x^2/2 \ge \mu^2/2$ which is equivalent
+with $f(x)\mapsto x\ge \mu$ if $\mu\ge0$
+and $f(x)\mapsto x\le \mu$ if $\mu\le0$.
+\todo{What if $\mu=0$ or, in other words, $P=T$?}
+\end{example}
+
 \begin{theorem}
    The problem can be solved in space $n^{1+\rho_u}$ and time $n^{\rho_q}$ where
    \begin{align}
-      \rho_u = \frac{\D{T}{P}-\D{T_Q}{P_Q}}{\D{T_U}{P_U}}
+      \rho_u = \frac{\Delta-d_q}{d_u}
       ,\quad
-      \rho_q = \frac{\D{T}{P}-\D{T_U}{P_U}}{\D{T_U}{P_U}}
+      \rho_q = \frac{\Delta-d_u}{d_u}
    \end{align}
-   for any distributions $T_Q$ and $T_U$ over $\mathcal Q$ and $\mathcal U$
-   where
-   $$T = \arg\inf\{\D{T}{P} : \text{$T<\!<P$, $T$ has marginals $T_Q$ and $T_U$}\}.$$
+   for any $d_q,d_u\ge 0$ where
+   $$\Delta = \min\{\D{T}{P} : T \ll P \text{ and } \D{T_Q}{P_Q}=d_q,\, \D{T_U}{P_U}=d_u\}
+      $$
 
    Furthermore, if $d$ is sufficiently large, and $T_Q, T_U$ are chosen to minimize
    \begin{align}
@@ -44,17 +72,170 @@ Then we still get the algorithm, but not the proof of optimality.
       \alpha \varrho_q + \beta \varrho_u \ge opt.
    \end{align}
 \end{theorem}
-By varying $\alpha$ and $\beta$ we get optimality for different space/time trade-offs, including $\rho_q=o(1)$, $\rho_u=o(1)$ and the traditional $\rho_q=\rho_u$.
-\begin{proof}
-   For the upper bound use the LSF lemma (e.g. Tobias' version) where the filters are the Pearson-Neyman (likelihood ratio) test.
-   % TODO: State it
-   Then $p_q = \exp(-k \D{T_Q}{P_Q})$ and $p_u = \exp(-k \D{T_U}{P_U})$.
-   By Sanov's theorem further $p_1 = \exp(-k \D{T}{P})$ and $p_2 = \exp(-k (\D{T_Q}{P_Q} + \D{T_U}{P_U}))$,
-   where $T$ is defined as in the theorem.
-   % TODO: Formalize this
 
+\subsection{A bunch of Lemmas}
+For the proof, we will use the following lemma from Ahle and Knudsen:
+\begin{lemma}\label{lem:divergence-legendre}
+   Let $P$ be a probability distribution on a space $\Omega$, $T$ a probability which is absolutely continuous with respect to $P$,
+   and $\phi : \Omega \to \R$ a function such that $\Ep_P \exp(\phi(X)) < \infty$. Then
+   \begin{align}
+       \D{T}{P} + \log \Ep_{X \sim P}\exp(\phi(X))
+           \ge \Ep_{X \sim T}\phi(X),
+   \end{align}
+   and we have equality if and only if $\frac{d T}{d P}(x) = \frac{\exp(\phi(x))}{\Ep_{X \sim P}\exp(\phi(X))}$.
+\end{lemma}
+
+The lemma has the following consequence, first noted by Nair:
+\begin{lemma}\label{lem:hypercontractive-to-divergence}
+   Let $P_{XY}$ be a probability distribution on a space $\Omega_X \times \Omega_Y$ and let $P_X$ and $P_Y$ be the
+   marginal distributions on the spaces $\Omega_X$ and $\Omega_Y$ respectively. Let $s, r \in [1, \infty)$, then the following is equivalent
+   \begin{enumerate}
+      \item For all functions $f : \Omega_X \to \R$ and $g : \Omega_Y \to \R$ we have
+      \begin{align}\label{eq:general-hypercontractive}
+         \Ep_{(X, Y) \sim P_{XY}}[f(X) g(Y)] \le \norm{f(X)}{L_r(P_X)} \norm{g(Y)}{L_s(P_Y)}.
+      \end{align}
+      \item For all probability distributions $Q_{XY}$ which are absolutely continuous with respect to $P_{XY}$ we have
+      \begin{align}\label{eq:general-divergence}
+           \tfrac{1}{r}\D{Q_X}{P_X} + \tfrac{1}{s}\D{Q_Y}{P_Y} \le \D{Q_{XY}}{P_{XY}}.
+      \end{align}
+   \end{enumerate}
+\end{lemma}
+Finally we use the following lemma by Andoni et al.
+\begin{lemma}\label{lem:hypercontractive-to-lower-bound}
+   Let $Q$ and $U$ be some spaces and $\mathcal{P}_{QU}$ a probability distribution on $Q \times U$.
+   Consider any list-of-points data structure for $\mathcal{P}_{QU}$-random instances of $n$ points,
+   which uses expected space $n^{1 + \rho_u}$, has expected query time $n^{\rho_q - o_n(1)}$, 
+   and succeeds with probability at least $0.99$. Let $r, s \in [1, \infty]$
+   satisfy  
+   \begin{align}
+      \Ep_{(X, Y) \sim \mathcal{P}_{QU}}[f(X) g(Y)] \le \norm{f(X)}{L_r(\mathcal{P}_Q)} \norm{g(Y)}{L_s(\mathcal{P}_U)} \; ,
+   \end{align}
+   for all functions $f : Q \to \R$ and $g : U \to \R$. Then
+   \begin{align}
+      \frac{\rho_q}{r} + \frac{\rho_u}{r'} \ge \frac{1}{r} + \frac{1}{s} - 1,
+   \end{align}
+   where $r' = \frac{r}{r - 1}$ is the convex conjugate of $r$.
+\end{lemma}
+
+Tobias Christiani's LSF lemma:
+\begin{lemma}\label{lem:lsf}
+    Let $(X, D)$ be a space and let $\mathcal F$ be a
+   probability distribution over $\{(Q, U) | Q \subseteq X, U \subseteq X\}$.
+   We say that $\mathcal F$ is $(r, cr, p_1, p_2, p_q, p_u)$-sensitive if for all
+   points $x, y \in X$ and $(Q, U)$ sampled randomly from $\mathcal F$ 
+   the following holds:
+   \begin{enumerate}
+      \item If $D(x, y) \le r$ then $\Pr[x \in Q, y \in U] \ge p1$.
+      \item If $D(x, y) > cr$ then $\Pr[x \in Q, y \in U] \le p2$.
+      \item $Pr[x \in Q] \le p_q$ and $\Pr[x \in U] \le p_u$.
+   \end{enumerate}
+
+   Suppose we have access to a filter family that is $(r, cr, p_1, p_2, p_q, p_u)$-sensitive. Then we can construct a fully dynamic data structure that solves the $(r, cr)$-near neighbor problem. Assume that
+   $1/p1$,
+   $1/ log(p_q/p_2)$, and
+   $\exp(\log(1/p_1)/ \log(\min(p_q, p_u)/p_1))$
+   are $n^{o(1)}$, then the data structure has
+   query time $d n^{\rho_q +o(1)}$,
+   update time $n^{\rho_u+o(1)} + dn^{o(1)}$,
+   space usage $n^{1+\rho_u+o(1)} + dn + dn^{o(1)}$
+   where
+   \begin{align}
+      \rho_q = \frac{\log p_q/p_1}{\log p_q/p_2},\\
+      \rho_u =\frac{\log p_u/p_1}{\log p_q/p_2}.
+   \end{align}
+\end{lemma}
+
+Finally we need a little bit of Large Deviations
+\begin{lemma}\label{lem:sanov}
+   Some sort of Sanov's Lemma
+\end{lemma}
+
+\subsection{The proof}
+
+We first show the upper bound.
+
+\todo{Something about choosing $T$}
+
+We define a filter family using the Neyman-Pearson Test.
+The update filter is
+$f_u(x) \mapsto \log\frac{dT_U}{dP_U}(x) \ge \ell d_u$, for $x\in U^\ell$,
+and the query filter is
+$f_q(x) \mapsto \log\frac{dT_Q}{dP_Q}(x) \ge \ell d_q$, for $x\in Q^\ell$.
+
+By \Cref{lem:lsf} we need to upper bound
+$p_q = \Pr_{x\sim P_Q}[f_q(x)=1]$, 
+$p_u = \Pr_{x\sim P_U}[f_u(x)=1]$
+and
+$p_2 = \Pr_{x\sim P_U, y\sim P_Q}[f_u(x)=1, f_q(y)=1]$,
+while lower bounding
+$p_1 = \Pr_{(x,y)\sim P}[f_u(x)=1, f_q(y)=1]$.
+
+By independence, $p_2=p_qp_u$.
+We bound $p_q$. The proof for $p_u$ is the same by symmetry.
+Let $x_i$ be the $i$th coordinate of $x$.
+Define $v_i = \log\frac{dT_Q}{dP_Q}(x_i)$,
+then
+\begin{align}
+   p_q
+   = \Pr[\sum_i v_i \ge \ell d_q]
+ \le E_{P_Q}[\exp(\sum_i v_i)] / \exp(\ell d_q)
+ = \exp(-\ell d_q)
+ ,
+\end{align}
+since $E_{P_Q}\frac{dT_Q}{dP_Q} = 1$.
+
+The hard part is bounding $p_1$.
+Now $x_1,\dots,x_n\sim P$ with $x_i\in Q\times U$.
+%Define
+%$$\mathcal E=\{x : \log\tfrac{dS_1^n}{dP_1^n}(x) \ge n d_q, \log\tfrac{dS_2}{dP_2}(x)\ge d_u  \}.$$
+Define $v_i = 
+\left(\begin{smallmatrix}
+   \log\frac{dT_Q}{dP_Q}(x_i) \\
+   \log\frac{dT_U}{dP_U}(x_i)
+\end{smallmatrix}\right)$.
+and let
+$\gamma=(\begin{smallmatrix}d_q\\d_u\end{smallmatrix})$.
+Note that $\gamma=E_T[v_i]$.
+%Note that $\mathcal E = \{x : \}$.
+%Thus $\left(\begin{smallmatrix}
+   %\log\frac{dS_1^n}{dP_1^n}(x) \\
+   %\log\frac{dS_2^n}{dP_2^n}(x)
+%\end{smallmatrix}\right)
+   %=\sum_i v_i$.
+Now
+\begin{align}
+   p_1 =
+   \Pr\big[\tfrac1n \sum_i v_i \ge \gamma\big]
+   = \exp(-n \psi^*_P(d_q,d_u) + o(n))
+\end{align}
+where
+\begin{align}
+   \psi_P(\lambda) &= \log E_P[\exp\langle\lambda,v\rangle]
+   \\
+   \text{and}\quad
+   \psi^*_P(z) &= \sup_{\lambda\in\R^2}\langle z,\lambda\rangle - \psi_P(\lambda).
+\end{align}
+Maybe the optimum is always $\lambda=1$.
+
+We will bound the later quantity using \Cref{lem:divergence-legendre}.
+For this we define
+\begin{align}
+   \phi(x_i) = \langle z,v_i\rangle
+\end{align}
+Then the lemma tells us that
+\begin{align}
+   \psi^*_P(d_q, d_u) \le \D{T}{P},
+\end{align}
+which is what we wanted.
+
+We also used that $\gamma = E_T v$.
+
+\paragraph{Lower bound}
    For the lower bound, use the hypercontractive correspondence, like in the supermajority paper.
-\end{proof}
+   That is \cref{lem:hypercontractive-to-divergence}.
+
+\subsection{Discussion}
+
 
 This gives a general recipe to find optima Locality Sensitive data structures by finding good marginals $T_Q$, $T_U$.
 An interesting question is whether we can reduce the search space, to e.g. only exponentially tilted versions of $P_Q$ and $P_U$.
@@ -62,5 +243,14 @@ Such distributions should be enough to hit all values of $\D{T_Q}{P_Q}$ and $\D{
 
 We also solve problems like batch search over $n$ points from $\mathcal Q$ and $m$ points from $\mathcal U$ in minimal time $m^{1+\rho_u} + n m^{\rho_q}$ over $n$ and $m$.
 (Setting the two terms equal gives a requirement that can equivalently be used for optimizing $T_Q$ and $T_U$.)
+
+
+\subsection{Further work}
+The algorithm as stated gives a matching upper and lower bound in the list-of-points model, when searching on a background of random noise.
+It would be interesting to use data dependent methods to improve the upper bound in the case of searching on a background of points from a distribution other than random.
+It is unclear what upper bound we would be searching for, but it should be stronger than the natural data-independent bound we get from the simple analysis above.
+
+
+
 
 \end{document}

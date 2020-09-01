@@ -68,7 +68,11 @@ and $f(x)\mapsto x\le \mu$ if $\mu\le0$.
       \rho_u = \frac{\Delta-d_u}{d_u}
    \end{align}
    for any $d_q,d_u\ge 0$ where
-   $\Delta = \D{T}{P}$ for any choice of distribution $T \ll P$ such that $\D{T_Q}{P_Q}=d_q$ and $\D{T_U}{P_U}=d_u$.
+   $\Delta = \D{T}{P}$ for any choice of distribution $T \ll P$ such that $\D{T_Q}{P_Q}=d_q$ and $\D{T_U}{P_U}=d_u$.\footnote{
+      The algorithm only use the marginals of $T$, so an obvious choice is to simply take $T_Q$ and $T_U$ to be tilted versions of $P_Q$ and $P_U$ with the required divergences, and let $T=T_Q\times T_U$.
+      However, the performance of the algorithm depends on choosing $T$ to minimize $\D TP$.
+      Or at least a set of marginals for which an optimal such $T$ exists.
+   See also the discussion in the last section on.}
 
    Furthermore, for any $\alpha,\beta\ge 0$,
    assume

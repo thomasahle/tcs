@@ -26,18 +26,28 @@
       }
 \end{definition}
 
+We assume for now that $d$ is sufficiently large,
+or more realistically, that we have access to a generator of the distribution.
+For classical spherical LSH we have such a generator in taking random Gaussian inner products with the vectors.
+Later we will investigate using only $d\approx \log n$ samples for each point.\footnote{
+Note that even a brute force algorithm, iterating the entire database, for the PDP problem would also need $d\approx\log n$ to recover the right point with constant probability.}
+
+
 In this note we show how to solve the above problem using a Locality Sensitive data structure based on hypothesis testing.
 In particular we recall the following test:
 
 \begin{definition}[Neyman-Pearson Test]
    Given distributions $T\ll P$ over a set $\mathcal X$---that is $T$ is absolutely continuous with respect to $P$, meaning $P(X)>0$ whenever $T(X)>0$ for $X\subseteq\mathcal X$.
    Then we have the density Radon–Nikodym derivative $\frac{dT}{dP}$ and the KL-divergence
-   $\D TP = E_T\log\frac{dT}{dP}$,
+   $\D TP \coloneqq E_T\log\frac{dT}{dP}$,
    where $dT$ and $dP$ are the respective densities of $T$ and $P$ when the exist.
 
    We define the Neyman-Pearson (or Log-Likelihood) test, $f : \mathcal X \to \{0,1\}$, to be the function
    $f(x) \mapsto \log\frac{dT(x)}{dP(x)} \ge \D{T}{P}$.
 \end{definition}
+
+Note from the tensor property of KL-divergence that if $f : \mathcal X^n \to \{0,1\}$ is a test between $T^n$ and $P^n$, we have
+$f(x) \mapsto \log\frac{dT^n}{dP^n}(x)\ge\D{T^n}{P^n} = n\D{T}{P}$.
 
 \begin{example}
 Let $P$ be $N(0,1)$ and $T$ be $N(\mu,1)$.
@@ -51,26 +61,33 @@ and $f(x)\mapsto x\le \mu$ if $\mu\le0$.
 \end{example}
 
 \begin{theorem}
-   The problem can be solved in space $n^{1+\rho_u}$ and time $n^{\rho_q}$ where
+   The problem can be solved in space $n^{1+\rho_u+o(1)}$ and time $n^{\rho_q+o(1)}$ where
    \begin{align}
-      \rho_u = \frac{\Delta-d_q}{d_u}
+      \rho_q = \frac{\Delta-d_q}{d_u}
       ,\quad
-      \rho_q = \frac{\Delta-d_u}{d_u}
+      \rho_u = \frac{\Delta-d_u}{d_u}
    \end{align}
    for any $d_q,d_u\ge 0$ where
-   $$\Delta = \min\{\D{T}{P} : T \ll P \text{ and } \D{T_Q}{P_Q}=d_q,\, \D{T_U}{P_U}=d_u\}
-      $$
+   $\Delta = \D{T}{P}$ for any choice of distribution $T \ll P$ such that $\D{T_Q}{P_Q}=d_q$ and $\D{T_U}{P_U}=d_u$.
 
-   Furthermore, if $d$ is sufficiently large, and $T_Q, T_U$ are chosen to minimize
-   \begin{align}
-      opt := \alpha \rho_q + \beta \rho_u
-   \end{align}
-   for some $\alpha,\beta\ge 0$,
-   that algorithm is optimal in the sense that
+   Furthermore, for any $\alpha,\beta\ge 0$,
+   assume
+   %$d$ is sufficiently large, and
+   $d_q, d_u$ are chosen to minimize a trade-off,
+   %\begin{align}
+      %opt \coloneqq
+   $
+      \alpha \rho_q + \beta \rho_u
+      $,
+      %= \alpha \tfrac{\Delta-d_q}{d_u} + \beta \tfrac{\Delta-d_u}{d_u}
+   %\end{align}
+      and $T$ is chosen to minimize $\D{T}{P}$.
+   Then the resulting algorithm is optimal, in the sense that
    any list-of-points algorithm solving the problem in time $n^{\varrho_q-o(1)}$ and space $n^{1+\varrho_u-o(1)}$ must have
-   \begin{align}
-      \alpha \varrho_q + \beta \varrho_u \ge opt.
-   \end{align}
+   %\begin{align}
+   $   \alpha \varrho_q + \beta \varrho_u$
+   %\end{align}
+   at least as big.
 \end{theorem}
 
 \subsection{A bunch of Lemmas}
@@ -79,8 +96,9 @@ For the proof, we will use the following lemma from Ahle and Knudsen:
    Let $P$ be a probability distribution on a space $\Omega$, $T$ a probability which is absolutely continuous with respect to $P$,
    and $\phi : \Omega \to \R$ a function such that $\Ep_P \exp(\phi(X)) < \infty$. Then
    \begin{align}
-       \D{T}{P} + \log \Ep_{X \sim P}\exp(\phi(X))
-           \ge \Ep_{X \sim T}\phi(X),
+           \Ep_{X \sim T}\phi(X)
+           - \log \Ep_{X \sim P}\exp(\phi(X))
+           \le \D{T}{P},
    \end{align}
    and we have equality if and only if $\frac{d T}{d P}(x) = \frac{\exp(\phi(x))}{\Ep_{X \sim P}\exp(\phi(X))}$.
 \end{lemma}
@@ -117,7 +135,8 @@ Finally we use the following lemma by Andoni et al.
    where $r' = \frac{r}{r - 1}$ is the convex conjugate of $r$.
 \end{lemma}
 
-Tobias Christiani's LSF lemma:
+Tobias Christiani's LSF lemma.
+Actually we probably want something slightly different, that handles the case where we have very few samples, as well as not being stated in terms of distances.
 \begin{lemma}\label{lem:lsf}
     Let $(X, D)$ be a space and let $\mathcal F$ be a
    probability distribution over $\{(Q, U) | Q \subseteq X, U \subseteq X\}$.
@@ -125,14 +144,14 @@ Tobias Christiani's LSF lemma:
    points $x, y \in X$ and $(Q, U)$ sampled randomly from $\mathcal F$ 
    the following holds:
    \begin{enumerate}
-      \item If $D(x, y) \le r$ then $\Pr[x \in Q, y \in U] \ge p1$.
-      \item If $D(x, y) > cr$ then $\Pr[x \in Q, y \in U] \le p2$.
+      \item If $D(x, y) \le r$ then $\Pr[x \in Q, y \in U] \ge p_1$.
+      \item If $D(x, y) > cr$ then $\Pr[x \in Q, y \in U] \le p_2$.
       \item $Pr[x \in Q] \le p_q$ and $\Pr[x \in U] \le p_u$.
    \end{enumerate}
 
    Suppose we have access to a filter family that is $(r, cr, p_1, p_2, p_q, p_u)$-sensitive. Then we can construct a fully dynamic data structure that solves the $(r, cr)$-near neighbor problem. Assume that
-   $1/p1$,
-   $1/ log(p_q/p_2)$, and
+   $1/p_1$,
+   $1/\log(p_q/p_2)$, and
    $\exp(\log(1/p_1)/ \log(\min(p_q, p_u)/p_1))$
    are $n^{o(1)}$, then the data structure has
    query time $d n^{\rho_q +o(1)}$,
@@ -140,7 +159,7 @@ Tobias Christiani's LSF lemma:
    space usage $n^{1+\rho_u+o(1)} + dn + dn^{o(1)}$
    where
    \begin{align}
-      \rho_q = \frac{\log p_q/p_1}{\log p_q/p_2},\\
+      \rho_q = \frac{\log p_q/p_1}{\log p_q/p_2},\quad
       \rho_u =\frac{\log p_u/p_1}{\log p_q/p_2}.
    \end{align}
 \end{lemma}
@@ -153,14 +172,17 @@ Finally we need a little bit of Large Deviations
 \subsection{The proof}
 
 We first show the upper bound.
-
-\todo{Something about choosing $T$}
-
+%
+We choose $T$ as described in the theorem.
+%\todo{Something about choosing $T$}
+%
 We define a filter family using the Neyman-Pearson Test.
-The update filter is
-$f_u(x) \mapsto \log\frac{dT_U}{dP_U}(x) \ge \ell d_u$, for $x\in U^\ell$,
+Recall that we assume for now sample access to the distributions in the database.
+The update filter is then
+a random function
+$f_u(x) \mapsto \log\frac{dT_U}{dP_U}(X) \ge \ell d_u$, for $X\in U^\ell$ sampled from $x$,
 and the query filter is
-$f_q(x) \mapsto \log\frac{dT_Q}{dP_Q}(x) \ge \ell d_q$, for $x\in Q^\ell$.
+$f_q(x) \mapsto \log\frac{dT_Q}{dP_Q}(X) \ge \ell d_q$, for $X\in Q^\ell$ sampled from $x$.
 
 By \Cref{lem:lsf} we need to upper bound
 $p_q = \Pr_{x\sim P_Q}[f_q(x)=1]$, 
@@ -172,30 +194,30 @@ $p_1 = \Pr_{(x,y)\sim P}[f_u(x)=1, f_q(y)=1]$.
 
 By independence, $p_2=p_qp_u$.
 We bound $p_q$. The proof for $p_u$ is the same by symmetry.
-Let $x_i$ be the $i$th coordinate of $x$.
-Define $v_i = \log\frac{dT_Q}{dP_Q}(x_i)$,
-then
+Let $X_i$ be the $i$th sample of $x$.
+Define $v_i = \log\frac{dT_Q}{dP_Q}(X_i)$,
+then by Markov's inequality
 \begin{align}
    p_q
    = \Pr[\sum_i v_i \ge \ell d_q]
  \le E_{P_Q}[\exp(\sum_i v_i)] / \exp(\ell d_q)
- = \exp(-\ell d_q)
- ,
+ = \big(E_{P_Q}\tfrac{dT_Q}{dP_Q}\big)^\ell/\exp(\ell d_q)
+ = \exp(-\ell d_q),
 \end{align}
-since $E_{P_Q}\frac{dT_Q}{dP_Q} = 1$.
+where $E_{P_Q}\frac{dT_Q}{dP_Q} = \int \frac{dT_Q}{dP_Q}dP_Q = 1$ follows from $T_Q$ being a probability distribution.
 
 The hard part is bounding $p_1$.
-Now $x_1,\dots,x_n\sim P$ with $x_i\in Q\times U$.
-%Define
-%$$\mathcal E=\{x : \log\tfrac{dS_1^n}{dP_1^n}(x) \ge n d_q, \log\tfrac{dS_2}{dP_2}(x)\ge d_u  \}.$$
+Now $X_1,\dots,X_n\sim P$ with $X_i\in Q\times U$.
 Define $v_i = 
-\left(\begin{smallmatrix}
-   \log\frac{dT_Q}{dP_Q}(x_i) \\
-   \log\frac{dT_U}{dP_U}(x_i)
-\end{smallmatrix}\right)$.
+\Big(\begin{smallmatrix}
+   \log\frac{dT_Q}{dP_Q}(X_i) \\
+   \log\frac{dT_U}{dP_U}(X_i)
+\end{smallmatrix}\Big)$
 and let
 $\gamma=(\begin{smallmatrix}d_q\\d_u\end{smallmatrix})$.
-Note that $\gamma=E_T[v_i]$.
+Note that $\gamma=E_T[v_i]$
+by the requirement $\D{T_Q}{P_Q}=d_q$ and $\D{T_U}{P_U}=d_u$
+on the $T$ chosen in the theorem.
 %Note that $\mathcal E = \{x : \}$.
 %Thus $\left(\begin{smallmatrix}
    %\log\frac{dS_1^n}{dP_1^n}(x) \\
@@ -205,9 +227,10 @@ Note that $\gamma=E_T[v_i]$.
 Now
 \begin{align}
    p_1 =
-   \Pr\big[\tfrac1n \sum_i v_i \ge \gamma\big]
-   = \exp(-n \psi^*_P(d_q,d_u) + o(n))
+   \Pr\big[\tfrac1\ell \sum_i v_i \ge \gamma\big]
+   = \exp(-\ell\psi^*_P(\gamma) + o(\ell))
 \end{align}
+by Sanov's theorem,
 where
 \begin{align}
    \psi_P(\lambda) &= \log E_P[\exp\langle\lambda,v\rangle]
@@ -215,41 +238,112 @@ where
    \text{and}\quad
    \psi^*_P(z) &= \sup_{\lambda\in\R^2}\langle z,\lambda\rangle - \psi_P(\lambda).
 \end{align}
-Maybe the optimum is always $\lambda=1$.
 
 We will bound the later quantity using \Cref{lem:divergence-legendre}.
 For this we define
+$\phi_\lambda(X_i) = \langle v_i, \lambda\rangle $.
+Then $E_T[\phi_\lambda(X_i)] = \langle\gamma,\lambda\rangle$ and
+the lemma tells us that
 \begin{align}
-   \phi(x_i) = \langle z,v_i\rangle
-\end{align}
-Then the lemma tells us that
-\begin{align}
-   \psi^*_P(d_q, d_u) \le \D{T}{P},
+   \psi^*_P(\gamma)
+   = \sup_{\lambda\in\R^2} E_T \phi_\lambda(X_i) - \log E_P \exp(\phi_\lambda(X_i))
+   \le \D{T}{P},
 \end{align}
 which is what we wanted.
+Note that for the upper bound we didn't need that $T$ was the distribution with the smallest $\D{T}{P}$.
+This will only be needed for the lower bound.
 
-We also used that $\gamma = E_T v$.
+Combining the bounds thus shown, we have by the LSF theorem:
+\begin{align}
+   \rho_q &= \frac{\log p_q/p_1}{\log p_q/p_2}
+      \le \frac{\ell \D TP - \ell d_q + o(\ell)}{\ell d_u}
+      = \frac{\D TP - d_q}{d_u} + o(1)
+      \\\text{and}\quad
+      \rho_u &=\frac{\log p_u/p_1}{\log p_q/p_2}
+      \le \frac{\ell \D TP - \ell d_u + o(\ell)}{\ell d_u}
+      = \frac{\D TP - d_u}{d_u} + o(1)
+      .
+\end{align}
+The LSF theorem further requires that all of
+   $1/p_1$,
+   $1/\log(p_q/p_2)$, and
+   $$\exp(\log(1/p_1)/ \log(\min(p_q, p_u)/p_1))
+   = \exp\left(\frac{\ell \D TP + o(\ell)}{\ell \D TP-\ell\max(d_q,d_u)+o(\ell)}\right)
+   %= \exp(O(1))
+   $$
+   are $n^{o(1)}$.
+   Assuming $d_q$, $d_u$ and $\D TP$ are constants,
+   we get this by letting $\ell=\omega(1)\cap o(\log n)$.
+
 
 \paragraph{Lower bound}
-   For the lower bound, use the hypercontractive correspondence, like in the supermajority paper.
-   That is \cref{lem:hypercontractive-to-divergence}.
+   For the lower bound
+   recall that $d_q, d_u$ are chosen to minimize
+   \begin{align}
+      %opt \coloneqq
+      \alpha \rho_q + \beta \rho_u
+      = \alpha \tfrac{\D TP-d_q}{d_u} + \beta \tfrac{\D TP-d_u}{d_u}
+      \label{eq:opt}
+   \end{align}
+   for some $\alpha,\beta\ge 0$,
+   where $\D TP$ is the smallest such value among all distributions with $\D {T_Q}{P_Q}=d_q$ and $\D {T_U}{P_U}=d_u$.
+   Since the expression is increasing in $\D TP$,
+   we can equivalently state this as minimizing \eqref{eq:opt} over all distributions $T\ll P$.
+
+   Define $z$ to be the value achieved by the minimization.
+   % TODO: Expand on this.
+   % We need that T is the distribution minimiing DTP
+   Then we have for any distribution $T$ the inequality
+   \begin{align}
+      z \le \alpha \tfrac{\D TP-\D {T_Q}{P_Q}}{\D{T_U}{P_U}} + \beta \tfrac{\D TP-\D{T_U}{P_U}}{\D{T_U}{P_U}}
+   \end{align}
+   which we can rearrange to
+   \begin{align}
+      (z+\beta)\, \D{T_U}{P_U} + \alpha \D{T_Q}{P_Q} \le (\alpha+\beta)\D TP,
+   \end{align}
+   still valid for all distributions $T \ll P$.
+
+   By \Cref{lem:hypercontractive-to-divergence} this is equivalent with
+   $r,s\coloneqq(\frac{\alpha+\beta}{z+\beta}, \frac{\alpha+\beta}{\alpha})$
+   being hypercontractive parameters for $P$, and so by \Cref{lem:hypercontractive-to-lower-bound}
+   any list-of-points algorithm solving the problem in time $n^{\varrho_q-o(1)}$ and space $n^{1+\varrho_u-o(1)}$ must have
+   \begin{align}
+      \frac{\varrho_q}{r} + \frac{\varrho_u}{r'} \ge \frac{1}{r} + \frac{1}{s} - 1
+   \end{align}
+   which we rearrange to say
+   \begin{align}
+      \alpha \varrho_q + \beta \varrho_u \ge z.
+   \end{align}
+   In summary: 
+   For any $\alpha,\beta\ge 0$,
+   assuming optimal values for $d_q$ and $d_u$, the algorithm as described achieves the best possible trade-off $\alpha\rho_q + \beta\rho_u$.
 
 \subsection{Discussion}
 
 
-This gives a general recipe to find optima Locality Sensitive data structures by finding good marginals $T_Q$, $T_U$.
-An interesting question is whether we can reduce the search space, to e.g. only exponentially tilted versions of $P_Q$ and $P_U$.
-Such distributions should be enough to hit all values of $\D{T_Q}{P_Q}$ and $\D{T_U}{P_U}$, but the question is whether the induced $T$ always hits the best possible.
 
 We also solve problems like batch search over $n$ points from $\mathcal Q$ and $m$ points from $\mathcal U$ in minimal time $m^{1+\rho_u} + n m^{\rho_q}$ over $n$ and $m$.
 (Setting the two terms equal gives a requirement that can equivalently be used for optimizing $T_Q$ and $T_U$.)
 
 
 \subsection{Further work}
+
+The algorithm gives a general recipe to find optima Locality Sensitive data structures by finding good distributions $T$.
+An interesting question is whether we can say something about those distributions that makes the best one easier to find given $P$.
+A possible candidate are the tilted $P$ distributions with some tilting function $\phi$.
+%what we can say about those dwhether we can reduce the search space, to e.g. only exponentially tilted versions of $P_Q$ and $P_U$.
+%Such distributions should be enough to hit all values of $\D{T_Q}{P_Q}$ and $\D{T_U}{P_U}$, but the question is whether the induced $T$ always hits the best possible.
+%Can we say anything about the $T$'s that minimize $\D TP$ given fixed marginal KL-Divergences?
+%That would make the algorithm more constructive and practical.
+
+
+The algorithm as currently stated requires access to lots of samples from the given distributions.
+It should be possible to reduce this to a number logarithmic in $n$ using hashing techniques.
+
+
 The algorithm as stated gives a matching upper and lower bound in the list-of-points model, when searching on a background of random noise.
 It would be interesting to use data dependent methods to improve the upper bound in the case of searching on a background of points from a distribution other than random.
 It is unclear what upper bound we would be searching for, but it should be stronger than the natural data-independent bound we get from the simple analysis above.
-
 
 
 

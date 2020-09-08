@@ -5,24 +5,25 @@
 \title{
    Equivalence between Locality Sensitive Hashing and Hypothesis Testing
 }
-\author{Thomas Dybdahl Ahle, Jakob Bæk Tejs Knudsen}
+\author{Thomas Dybdahl Ahle, Jakob Bæk Tens Knudsen}
 \maketitle
 \section{The Planted Distribution Problem}
+
+In this note we give a general, quite constructive, optimal solution to the following
+``distributional'' version of the NNS problem:
 
 \begin{definition}[Planted Distribution Problem]
    Let $\mathcal U$ and $\mathcal Q$ be some sets, and let
    $P$ be a distribution on $\mathcal U \times \mathcal Q$.
-   Let $P_U$ and $P_Q$ be the marginal distributions.
+   We denote the marginal distributions by $P_U$ and $P_Q$ respectively.
 
-   Let $M$ be a database of $n$ independently sampled vectors $\in \mathcal Y^d$ sampled from the marginal $P_U^d$.
-   Let $p,q \sim P^d$ and put p in $M$.
+   Let $M$ be a database of $n$ independently sampled vectors from $\mathcal U^d$ sampled from $P_U^d$.
+   %Further, sample $(p,q)$ from the joint distribution $P^d$, and put p in $M$ while setting $q$ aside.
 
-   The problem is to determine, given $M$ and $q$ whether there is a $p\in M$ such that $p,q$ is sampled jointly from $P^d$, or if all $p$ in $M$ are independent from $q$.
+   The problem is to determine, given $M$ and $q$, whether there is a $p\in M$ such that $p,q$ is sampled jointly from $P^d$, or if all $p$ in $M$ are independent from $q$.
    \footnote{
-      Another version:
-      Sample $Q$ from $P_Q$.
-      Sample $n-1$ from $P^{(1)}_{U|q}$ and one point from $P^{(2)}_{U|q}$.
-      Then we still get the algorithm, but not the proof of optimality.
+      We can also solve the two distribution version, where $q$ has joint distribution $P'$ with all points in $M$ except possibly the planted point.
+      However, for this version the algorithm isn't optimal, as shown by data-dependent LSH.
       }
 \end{definition}
 
@@ -37,7 +38,7 @@ In this note we show how to solve the above problem using a Locality Sensitive d
 In particular we recall the following test:
 
 \begin{definition}[Neyman-Pearson Test]
-   Given distributions $T\ll P$ over a set $\mathcal X$---that is $T$ is absolutely continuous with respect to $P$, meaning $P(X)>0$ whenever $T(X)>0$ for $X\subseteq\mathcal X$.
+   Given distinct distributions $T\ll P$ over a set $\mathcal X$---that is $T$ is absolutely continuous with respect to $P$, meaning $P(X)>0$ whenever $T(X)>0$ for $X\subseteq\mathcal X$.
    Then we have the density Radon–Nikodym derivative $\frac{dT}{dP}$ and the KL-divergence
    $\D TP \coloneqq E_T\log\frac{dT}{dP}$,
    where $dT$ and $dP$ are the respective densities of $T$ and $P$ when the exist.
@@ -50,14 +51,13 @@ Note from the tensor property of KL-divergence that if $f : \mathcal X^n \to \{0
 $f(x) \mapsto \log\frac{dT^n}{dP^n}(x)\ge\D{T^n}{P^n} = n\D{T}{P}$.
 
 \begin{example}
-Let $P$ be $N(0,1)$ and $T$ be $N(\mu,1)$.
+Let $P$ be $N(0,1)$ and $T$ be $N(\mu,1)$, where $\mu\neq 0$.
 Then we have $dP(x) = e^{-x^2/2}/\sqrt\pi$, $dT(x) = e^{-(x-\mu)^2/2}/\sqrt\pi$,
 and $\D{T}{P} = \mu^2/2$.
 Hence the test is
 $f(x) \mapsto -(x-\mu)^2/2+x^2/2 \ge \mu^2/2$ which is equivalent
-with $f(x)\mapsto x\ge \mu$ if $\mu\ge0$
-and $f(x)\mapsto x\le \mu$ if $\mu\le0$.
-\todo{What if $\mu=0$ or, in other words, $P=T$?}
+with $f(x)\mapsto x\ge \mu$ if $\mu>0$
+and $f(x)\mapsto x\le \mu$ if $\mu<0$.
 \end{example}
 
 \begin{theorem}
@@ -95,7 +95,7 @@ and $f(x)\mapsto x\le \mu$ if $\mu\le0$.
 \end{theorem}
 
 \subsection{A bunch of Lemmas}
-For the proof, we will use the following lemma from Ahle and Knudsen:
+For the proof, we will use the following lemma from Ahle and Knudsen (actually it appears to be a theorem of Donsker and Varadhan~\cite{donsker1976asymptotic}):
 \begin{lemma}\label{lem:divergence-legendre}
    Let $P$ be a probability distribution on a space $\Omega$, $T$ a probability which is absolutely continuous with respect to $P$,
    and $\phi : \Omega \to \R$ a function such that $\Ep_P \exp(\phi(X)) < \infty$. Then
@@ -107,7 +107,7 @@ For the proof, we will use the following lemma from Ahle and Knudsen:
    and we have equality if and only if $\frac{d T}{d P}(x) = \frac{\exp(\phi(x))}{\Ep_{X \sim P}\exp(\phi(X))}$.
 \end{lemma}
 
-The lemma has the following consequence, first noted by Nair:
+The lemma has the following consequence, first noted by Nair and Fridegut:
 \begin{lemma}\label{lem:hypercontractive-to-divergence}
    Let $P_{XY}$ be a probability distribution on a space $\Omega_X \times \Omega_Y$ and let $P_X$ and $P_Y$ be the
    marginal distributions on the spaces $\Omega_X$ and $\Omega_Y$ respectively. Let $s, r \in [1, \infty)$, then the following is equivalent
@@ -141,6 +141,7 @@ Finally we use the following lemma by Andoni et al.
 
 Tobias Christiani's LSF lemma.
 Actually we probably want something slightly different, that handles the case where we have very few samples, as well as not being stated in terms of distances.
+For now it's just nice to not have to handle to practicalities.
 \begin{lemma}\label{lem:lsf}
     Let $(X, D)$ be a space and let $\mathcal F$ be a
    probability distribution over $\{(Q, U) | Q \subseteq X, U \subseteq X\}$.
@@ -168,9 +169,19 @@ Actually we probably want something slightly different, that handles the case wh
    \end{align}
 \end{lemma}
 
-Finally we need a little bit of Large Deviations
+Finally we need some Large Deviations by Sanov
 \begin{lemma}\label{lem:sanov}
-   Some sort of Sanov's Lemma
+   Let $V_i\in\R^k$ be a sequence of iid. random variables.
+   Let $\gamma\in\R^k$ be in the top quadrant, such that $E[V_i] < \gamma$, where the less-than is taken entry wise.
+   Then
+   \begin{align}
+      \lim_{n\to\infty}\log\Pr\Big[\frac{1}{n}\sum_{i=1}^{n}V_i > \gamma\Big]
+      = -n \psi^*_P(\gamma),
+   \end{align}
+   where
+      $\psi^*_P(z) = \sup_{\lambda\in\R^k}\langle z,\lambda\rangle - \psi_P(\lambda)$
+      and
+      $\psi_P(\lambda) = \log E_P[\exp\langle\lambda,v\rangle]$.
 \end{lemma}
 
 \subsection{The proof}
@@ -350,5 +361,7 @@ It would be interesting to use data dependent methods to improve the upper bound
 It is unclear what upper bound we would be searching for, but it should be stronger than the natural data-independent bound we get from the simple analysis above.
 
 
+\bibliographystyle{plain}
+\bibliography{hyplsf}
 
 \end{document}

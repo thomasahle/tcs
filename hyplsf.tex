@@ -5,7 +5,7 @@
 \title{
    Equivalence between Locality Sensitive Hashing and Hypothesis Testing
 }
-\author{Thomas Dybdahl Ahle, Jakob Bæk Tens Knudsen}
+\author{Thomas Dybdahl Ahle, Jakob Bæk Tejs Knudsen}
 \maketitle
 \section{The Planted Distribution Problem}
 
@@ -17,10 +17,10 @@ In this note we give a general, quite constructive, optimal solution to the foll
    $P$ be a distribution on $\mathcal U \times \mathcal Q$.
    We denote the marginal distributions by $P_U$ and $P_Q$ respectively.
 
-   Let $M$ be a database of $n$ independently sampled vectors from $\mathcal U^d$ sampled from $P_U^d$.
-   %Further, sample $(p,q)$ from the joint distribution $P^d$, and put p in $M$ while setting $q$ aside.
+   Let $M$ be a database of $n-1$ independently sampled vectors from $\mathcal U^d$ sampled from $P_U^d$.
+   Further, sample $(p,q)$ from the joint distribution $P^d$, and put $p$ in $M$ while setting $q$ aside.
 
-   The problem is to determine, given $M$ and $q$, whether there is a $p\in M$ such that $p,q$ is sampled jointly from $P^d$, or if all $p$ in $M$ are independent from $q$.
+   The problem is to determine, given $M$ and $q$, whether there is a $p\in M$ such that $(p,q)$ is sampled jointly from $P^d$, or if all $p$ in $M$ are independent from $q$.
    \footnote{
       We can also solve the two distribution version, where $q$ has joint distribution $P'$ with all points in $M$ except possibly the planted point.
       However, for this version the algorithm isn't optimal, as shown by data-dependent LSH.
@@ -44,35 +44,41 @@ In particular we recall the following test:
    where $dT$ and $dP$ are the respective densities of $T$ and $P$ when the exist.
 
    We define the Neyman-Pearson (or Log-Likelihood) test, $f : \mathcal X \to \{0,1\}$, to be the function
-   $f(x) \mapsto \log\frac{dT(x)}{dP(x)} \ge \D{T}{P}$.
+   $f(x) \mapsto \left[\log\frac{dT(x)}{dP(x)} \ge \D{T}{P}\right]$.
+   That is, 1 if the log-likelihood is bigger than the KL-divergence, 0 otherwise.
 \end{definition}
 
-Note from the tensor property of KL-divergence that if $f : \mathcal X^n \to \{0,1\}$ is a test between $T^n$ and $P^n$, we have
-$f(x) \mapsto \log\frac{dT^n}{dP^n}(x)\ge\D{T^n}{P^n} = n\D{T}{P}$.
+Note from the tensor property of KL-divergence that
+$\D{T^n}{P^n} = n\D{T}{P}$, so if $f : \mathcal X^n \to \{0,1\}$ is a test between $T^n$ and $P^n$, we have $f(x) \mapsto \left[\log\frac{dT^n}{dP^n}(x)\ge n\D{T}{P}\right]$.
 
-\begin{example}
-Let $P$ be $N(0,1)$ and $T$ be $N(\mu,1)$, where $\mu\neq 0$.
+\begin{example}\label{ex:normal}
+Let $P$ be the distribution $N(0,1)$ and $T=N(\mu,1)$, where $\mu\neq 0$.
 Then we have $dP(x) = e^{-x^2/2}/\sqrt\pi$, $dT(x) = e^{-(x-\mu)^2/2}/\sqrt\pi$,
 and $\D{T}{P} = \mu^2/2$.
 Hence the test is
-$f(x) \mapsto -(x-\mu)^2/2+x^2/2 \ge \mu^2/2$ which is equivalent
-with $f(x)\mapsto x\ge \mu$ if $\mu>0$
-and $f(x)\mapsto x\le \mu$ if $\mu<0$.
+$f(x) \mapsto \left[-(x-\mu)^2/2+x^2/2 \ge \mu^2/2\right]$ which is equivalent
+with $f(x)\mapsto [x\ge \mu]$ if $\mu>0$
+and $f(x)\mapsto [x\le \mu]$ if $\mu<0$.
 \end{example}
 
+If generalized to $d$ dimensions, \Cref{ex:normal} corresponds to the test used by spherical cap LSF, which is known to be optimal for data that is roughly normally distributed.
+
+We continue to state our main theorem.
+
 \begin{theorem}
-   The problem can be solved in space $n^{1+\rho_u+o(1)}$ and time $n^{\rho_q+o(1)}$ where
+   The Planted Distribution Problem can be solved in space $n^{1+\rho_u+o(1)}$ and time $n^{\rho_q+o(1)}$ where
    \begin{align}
       \rho_q = \frac{\Delta-d_q}{d_u}
       ,\quad
       \rho_u = \frac{\Delta-d_u}{d_u}
    \end{align}
    for any $d_q,d_u\ge 0$ where
-   $\Delta = \D{T}{P}$ for any choice of distribution $T \ll P$ such that $\D{T_Q}{P_Q}=d_q$ and $\D{T_U}{P_U}=d_u$.\footnote{
-      The algorithm only use the marginals of $T$, so an obvious choice is to simply take $T_Q$ and $T_U$ to be tilted versions of $P_Q$ and $P_U$ with the required divergences, and let $T=T_Q\times T_U$.
-      However, the performance of the algorithm depends on choosing $T$ to minimize $\D TP$.
-      Or at least a set of marginals for which an optimal such $T$ exists.
-   See also the discussion in the last section on.}
+   $\Delta = \D{T}{P}$ for any choice of distribution $T \ll P$ such that $\D{T_Q}{P_Q}=d_q$ and $\D{T_U}{P_U}=d_u$.
+   %\footnote{
+   %The algorithm only use the marginals of $T$, so an obvious choice is to simply take $T_Q$ and $T_U$ to be tilted versions of $P_Q$ and $P_U$ with the required divergences, and let $T=T_Q\times T_U$.
+   %   However, the performance of the algorithm depends on choosing $T$ to minimize $\D TP$.
+   %   Or at least a set of marginals for which an optimal such $T$ exists.
+   %See also the discussion in the last section on.}
 
    Furthermore, for any $\alpha,\beta\ge 0$,
    assume
@@ -93,6 +99,23 @@ and $f(x)\mapsto x\le \mu$ if $\mu<0$.
    %\end{align}
    at least as big.
 \end{theorem}
+We note that $\D{T}{P}$ is convex in $T$ (see~\cite{polyanskiy2014lecture} Theorem 2.1).
+Furthermore the requirements $\D{T_Q}{P_Q}\ge d_q$ and $\D{T_U}{P_U}\ge d_u$ also suffice, so the region optimized on is convex.
+This means that for a finite distribution $P$, we can commute $T$ efficiently using gradient descent.
+
+\begin{example}[Gaussian vectors]
+   Let $P=N(0, \Sigma)$ where $\Sigma=(\begin{smallmatrix}1 & \nu\\\nu & 1\end{smallmatrix})$ and $\nu^2=1-1/c^2$.
+   Then $P_Q=P_U=N(0,1)$, that is $P_Q^d=P_U^d$ is the approximately uniform distribution on the sphere.
+   % Something about the distance between far points being cr=sqrt(2) and close points being r
+   By the Bonami theorem (together with \Cref{lem:hypercontractive-to-divergence} below) we have that $\tfrac{1}{r}\D{T_Q}{P_Q} + \tfrac{1}{s}\D{T_U}{P_U} \le \D{T}{P}$ for any distribution $T$, whenever $0\le\nu\le\sqrt{rs}$.
+
+\end{example}
+
+Other examples:
+  - L1
+  - Sparse Gaussian vectors
+  - Gaussian matrices.
+
 
 \subsection{A bunch of Lemmas}
 For the proof, we will use the following lemma from Ahle and Knudsen (actually it appears to be a theorem of Donsker and Varadhan~\cite{donsker1976asymptotic}):
@@ -107,7 +130,7 @@ For the proof, we will use the following lemma from Ahle and Knudsen (actually i
    and we have equality if and only if $\frac{d T}{d P}(x) = \frac{\exp(\phi(x))}{\Ep_{X \sim P}\exp(\phi(X))}$.
 \end{lemma}
 
-The lemma has the following consequence, first noted by Nair and Fridegut:
+The lemma has the following consequence, related to results by Nair~\cite{nair2014equivalent} and Friedgut~\cite{friedgut2015information}.
 \begin{lemma}\label{lem:hypercontractive-to-divergence}
    Let $P_{XY}$ be a probability distribution on a space $\Omega_X \times \Omega_Y$ and let $P_X$ and $P_Y$ be the
    marginal distributions on the spaces $\Omega_X$ and $\Omega_Y$ respectively. Let $s, r \in [1, \infty)$, then the following is equivalent
@@ -122,7 +145,7 @@ The lemma has the following consequence, first noted by Nair and Fridegut:
       \end{align}
    \end{enumerate}
 \end{lemma}
-Finally we use the following lemma by Andoni et al.
+Finally we use the following lemma by Andoni et al.~\cite{andoni2017optimal}:
 \begin{lemma}\label{lem:hypercontractive-to-lower-bound}
    Let $Q$ and $U$ be some spaces and $\mathcal{P}_{QU}$ a probability distribution on $Q \times U$.
    Consider any list-of-points data structure for $\mathcal{P}_{QU}$-random instances of $n$ points,
@@ -139,7 +162,7 @@ Finally we use the following lemma by Andoni et al.
    where $r' = \frac{r}{r - 1}$ is the convex conjugate of $r$.
 \end{lemma}
 
-Tobias Christiani's LSF lemma.
+Next we state Christiani's LSF lemma.~\cite{christiani2017framework}.
 Actually we probably want something slightly different, that handles the case where we have very few samples, as well as not being stated in terms of distances.
 For now it's just nice to not have to handle to practicalities.
 \begin{lemma}\label{lem:lsf}

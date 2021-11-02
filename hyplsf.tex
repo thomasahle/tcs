@@ -111,10 +111,27 @@ This means that for a finite distribution $P$, we can commute $T$ efficiently us
 
 \end{example}
 
-Other examples:
-  - L1
-  - Sparse Gaussian vectors
-  - Gaussian matrices.
+
+\begin{example}[Product distributions]
+   If the distribution is a product distribution (kronecker product of two distributions),
+   the difficulty will be equal to the easiest of the two distributions.
+\end{example}
+
+\begin{example}[Sparsity]
+   Assume some distribution for $(X,Y)$ and say that each entry is turned into a 0 with some probability.
+   We can show that this doesn't change the $\rho$ values in either direction.
+   In practice data with, say, sparse Gaussian distribution, is very common, and previous methods weren't able to handle it.
+\end{example}
+
+\begin{example}[L1]
+   Can we find the right distributions for the exponential distribution?
+\end{example}
+
+\begin{example}[Vectors]
+   Bag-of-vector models, such as SIFT, usually sum the vectors to produce a single gaussian-like vector that can be plugged into the standard data structures.
+   However in our more general framework, we can handle the bag-of-vectors model directly and optimally.
+   At least if we can determine the right distributions :-)
+\end{example}
 
 
 \subsection{A bunch of Lemmas}

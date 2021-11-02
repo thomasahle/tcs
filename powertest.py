@@ -462,22 +462,38 @@ def dumb_descent(lo, hi, method=boyd):
 
 # Make a positive matrix
 np.random.seed(23425)
-#n = 10
-#P = norm(np.exp(np.random.randn(n,n)), 1)
+n = 10
+P = norm(np.exp(np.random.randn(n,n)), 1)
 # Make it symmetric?
 #P = norm(P+P.T, 1)
 
 # Let's do a simple +/-1 vector.
 # Note that our algorithm doesn't actually care about the values themselves.
-P = norm(np.array([[1, .5], [.5, 1]]), 1)
+P = norm(np.array([[1, .2], [.2, 1]]), 1)
 print(P)
 #cov = EXY - EXEY
 cov = P[0,0]+P[1,1]-P[0,1]-P[1,0] \
         - (P[0,0]+P[0,1]-P[1,0]-P[1,1]) \
         * (P[0,0]+P[1,0]-P[0,1]-P[1,1])
 print(f'{cov=}')
-n, n = P.shape
 print(f'rho {(1-cov)/(1+cov)=}')
+# Let's make it sparse
+s = .95
+P = np.kron(P, np.outer([1-s,s],[1-s,s]))
+P[2] += P[3]     # Collapse last two rows
+P[:,2] += P[:,3] # Collapse last two columns
+P = P[:3,:3]
+assert np.isclose(P.sum(), 1)
+# Interesting. Sparsity seems to make no difference, neither good nor bad.
+
+#P = np.kron(P, norm(np.array([[1, .1], [.1, 1]]), 1))
+# Cool! It seems that if the distribution is mixed (kronecker
+# product of different distributions), the optimal choice is to
+# just focus on the easiest one of them, and our method automatically
+# does just that!
+
+print(P)
+n, n = P.shape
 
 #contour_plot(P)
 

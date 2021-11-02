@@ -1,4 +1,4 @@
-\input{../header}
+\input{header}
 
 \begin{document}
 
@@ -355,6 +355,41 @@ The LSF theorem further requires that all of
    In summary: 
    For any $\alpha,\beta\ge 0$,
    assuming optimal values for $d_q$ and $d_u$, the algorithm as described achieves the best possible trade-off $\alpha\rho_q + \beta\rho_u$.
+
+
+\subsection{Algorithm}
+
+To find the distributions $Q_X$ and $Q_Y$ we use Boyd's algorithm as follows:
+
+\begin{algorithm}[H]
+   \caption{
+      Given a distribution $P$ with marginals $P_X$ and $P_Y$,
+      compute vectors $x,y$ minimizing $xPy$ given $\|x\|_{L_r(P_X)}=\|y\|_{L_s(P_Y)}=1$.
+   }\label{alg:Mersenne}
+   \begin{algorithmic}
+      \State $x\sim \text{Log-Normal}(0,1)^n$
+      \State $y\sim \text{Log-Normal}(0,1)^n$
+      \For{$i=1$ to $10$}
+         \State $x\gets (P \cdot y / P_X)^{1/(r-1)}$
+         \State $x\gets x / \|x\|_{L_r(P_X)}$
+         \State $y\gets (x \cdot P / P_Y)^{1/(s-1)}$
+         \State $y\gets y / \|y\|_{L_s(P_Y)}$
+      \EndFor
+      \State \Return $(xPy, x^r\circ P_X, y^s \circ P_Y)$
+   \end{algorithmic}
+\end{algorithm}
+
+The algorithm also returns the two distributions $Q_X$ and $Q_Y$ which we need for the hypothesis testing LSF.
+It can be beneficial to do a couple of random restarts to find the smallest possible value for $xPy$.
+
+If we are on the critical band of $r,s$ for $P$, the algorithm should return $xPy=1$.
+If $xPy \le 1$ you should decrease $r$ and $s$, and if $xPy>1$ increase them.
+This can be done with a simple binary search.
+
+
+It may be possible to run the algorithm with just one vector, rather than two, using the dual formulation.
+
+
 
 \subsection{Discussion}
 

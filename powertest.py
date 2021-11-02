@@ -1,6 +1,7 @@
 import numpy as np
 from matplotlib import pyplot as plt
 import scipy.optimize as opt
+from scipy.special import logsumexp
 import scipy
 
 
@@ -76,6 +77,116 @@ def scipy_minimize_single(P, p, q, verbose=False):
     return best
 
 
+
+def scipy_minimize_DP_rank1(P, p, q, verbose=False):
+    """ Find the smallest `c` such that
+        1/p D(Q_X|P_X) + 1/q D(Q_Y|P_Y) <= c D(Q_XY|P_XY)
+        for all distributions Q.
+        """
+    n, m = P.shape
+    assert n == m
+    P1 = P.sum(axis=1)
+    P2 = P.sum(axis=0)
+    logP = np.log(P)
+
+    def makeQ(x):
+        x = np.clip(x, -20, 20)
+        x, y = x[:n], x[n:]
+        Q0 = np.add.outer(x, y)
+        Q = np.exp(logP + Q0)
+        return norm(Q, 1)
+
+    def inner(x):
+        Q = makeQ(x)
+        Q1 = Q.sum(axis=1)
+        Q2 = Q.sum(axis=0)
+        d1_old = np.sum(scipy.special.rel_entr(Q1, P1))
+        d2_old = np.sum(scipy.special.rel_entr(Q2, P2))
+        d_old = np.sum(scipy.special.rel_entr(Q, P))
+
+
+        x = np.clip(x, -20, 20)
+        x, y = x[:n], x[n:]
+        # Normalize
+        outer = np.add.outer(x, y)
+        K = logsumexp(np.add.outer(x, y), b=P) # log E_P[e^{A+B}]
+
+        d = np.einsum('ij,ij,ij',
+                (np.add.outer(x, y) - K),
+                np.exp(np.add.outer(x, y) - K),
+                P)
+        assert np.isclose(d, d_old)
+
+        Q_new = np.exp(np.add.outer(x, y) - K) * P
+        Q1_new = Q_new.sum(axis=1)
+        Q2_new = Q_new.sum(axis=0)
+
+        # The funny thing seems to be, that when optimizing the KL-formulation
+        # we end up having to normalize with the complete P, rather than just
+        # the marginals, even though we are using a rank1 type tilt on Q.
+
+        # Meanwhile, the Boyd method appears to find the marginals of Q directly,
+        # but as far as I can tell can't easily be used to find the actual Q.
+        # This is odd, but maybe to be expected, that we can't use the same tilting
+        # for both the marginals and the main.
+
+        #print('norm1, norm2')
+        #print(x - np.log(Q1_new / P1))
+        #print(logsumexp(x, b=P1))
+        #print(y - np.log(Q2_new / P2))
+        #Kx = (x - np.log(Q1_new / P1)).mean()
+        #d1 = np.einsum('i,i,i', x-Kx, np.exp(x-Kx), P1)
+        #print(d1, d1_old)
+        #assert np.isclose(d1, d1_old)
+        #print((np.log(Q1_new / P1) - x)*
+        #print((np.log(Q2_new / P2) - y)*
+
+        d1 = np.sum(scipy.special.rel_entr(Q1_new, P1))
+        d2 = np.sum(scipy.special.rel_entr(Q2_new, P2))
+
+        if d2 < 0:
+            print(y)
+            print(y*np.exp(y)*P2)
+        assert d > 0 and d1 > 0 and d2 > 0
+        if np.isinf(d1) or np.isinf(d2) or np.isinf(d):
+            return np.inf
+        return d/(d1/p + d2/q)
+
+    # Take the minimum of some random starting points
+    best_res = None
+    successes = 0
+    runs = 100
+    for _ in range(runs):
+        x0 = np.random.randn(2*n)
+        res = opt.minimize(inner, x0)
+        if verbose:
+            print(res.fun, res.success, res.message, np.linalg.norm(res.x))
+        if res.success:
+            successes += 1
+            x, y = res.x[:n], res.x[n:]
+            if best_res is None or res.fun < best_res.fun:
+                best_res = res
+
+                # print(logsumexp(x, b=P1), logsumexp(y, b=P2))
+                # K = logsumexp(np.add.outer(x, y), b=P) # log E_P[e^{A+B}]
+                # Q_new = np.exp(np.add.outer(x, y) - K) * P
+                # Q1_new = Q_new.sum(axis=1)
+                # Q2_new = Q_new.sum(axis=0)
+                # print(x - np.log(Q1_new / P1))
+                # print(y - np.log(Q2_new / P2))
+
+    print(f'Optimization success rate: {successes/runs}.')
+
+    if verbose:
+        print(best_res)
+
+    Q = makeQ(best_res.x)
+    print(f'{np.sum(Q)}')
+    return best_res.fun, Q
+
+
+
+
 def scipy_minimize_DP(P, p, q, rank1=False, verbose=False):
     """ Find the smallest `c` such that
         1/p D(Q_X|P_X) + 1/q D(Q_Y|P_Y) <= c D(Q_XY|P_XY)
@@ -95,11 +206,10 @@ def scipy_minimize_DP(P, p, q, rank1=False, verbose=False):
         x = np.clip(x, -20, 20)
         if rank1:
             x, y = x[:n], x[n:]
-            Q0 = np.outer(x, y)
+            Q0 = np.add.outer(x, y)
         else:
             Q0 = np.reshape(x, (n, n))
-        #Q = np.exp(logP + Q0)
-        Q = np.exp(Q0)
+        Q = np.exp(logP + Q0)
         return norm(Q, 1)
 
     def inner(x):
@@ -115,7 +225,6 @@ def scipy_minimize_DP(P, p, q, rank1=False, verbose=False):
         return d/(d1/p + d2/q)
 
     # Take the minimum of some random starting points
-    best = np.inf
     best_res = None
     successes = 0
     runs = 100
@@ -126,8 +235,7 @@ def scipy_minimize_DP(P, p, q, rank1=False, verbose=False):
         if verbose:
             print(res.fun, res.success, res.message, np.linalg.norm(res.x))
         successes += bool(res.success)
-        if res.success and res.fun < best:
-            best = res.fun
+        if res.success and (best_res is None or res.fun < best_res.fun):
             best_res = res
 
     print(f'Optimization success rate: {successes/runs}.')
@@ -172,21 +280,67 @@ def it(P, f, g, p, q):
 
     f2 = (P @ np.abs(g) / PX)**(1/(p-1)) * np.sign(g)
     # For some reason f2 here is _much_ better than f
+    f2 = norm(f2, p, mu=PX)
     g2 = (np.abs(f2) @ P / PY)**(1/(q-1)) * np.sign(f2)
-    return norm(f2, p, mu=PX), norm(g2, q, mu=PY)
+    g2 = norm(g2, q, mu=PY)
+    # We can normalize after, or in-between. It doesnt matter.
+    return f2, g2
 
-def boyd(P, p, q, its=10, reps=30):
+
+def boyd(P, p, q, its=10, reps=10, return_fg=False):
+    PX = P.sum(axis=1)
+    PY = P.sum(axis=0)
     best = 0
+    bestfg = None
     for _ in range(reps):
-        #f = norm(np.random.randn(n), p, mu=P.sum(axis=1))
-        #g = norm(np.random.randn(n), q, mu=P.sum(axis=0))
         # We can assume that f and g are non-negative
-        f = norm(np.exp(np.random.randn(n)), p, mu=P.sum(axis=1))
-        g = norm(np.exp(np.random.randn(n)), q, mu=P.sum(axis=0))
+        f = norm(PX * np.exp(np.random.randn(n)), p, mu=PX)
+        g = norm(PY * np.exp(np.random.randn(n)), q, mu=PY)
         for _ in range(its):
             f, g = it(P, f, g, p, q)
-            best = max(f @ P @ g, best)
+            if (res := f @ P @ g) >= best:
+                best = res
+                bestfg = (f, g)
+    if return_fg:
+        return best, bestfg
     return best
+
+
+def log_it(P, f, g, p, q):
+    """ Boyd’s nonlinear power method - logarithmic edition.
+        We differentiate with respect to g and f
+        and iterate the fixed point. """
+    PX = P.sum(axis=1)
+    PY = P.sum(axis=0)
+
+    f2 = np.log(P @ np.exp(g) / PX)/(p-1)
+    # Normalize...
+    f2 -= logsumexp(f2*p, b=PX)/p # np.log(PX @ np.exp(f2*p))/p
+
+    g2 = np.log(np.exp(f2) @ P / PY)/(q-1)
+    g2 -= logsumexp(g2*q, b=PY)/q # np.log(PY @ np.exp(g2*q))/q
+
+    return f2, g2
+
+
+
+def log_boyd(P, p, q, its=10, reps=10, return_fg=False):
+    best = 0
+    bestfg = None
+    for _ in range(reps):
+        # We can assume that f and g are non-negative
+        f = np.log(norm(np.exp(np.random.randn(n)), 1))
+        g = np.log(norm(np.exp(np.random.randn(n)), 1))
+        for _ in range(its):
+            f, g = log_it(P, f, g, p, q)
+            if (res := np.exp(f) @ P @ np.exp(g)) >= best:
+                best = res
+                bestfg = (np.exp(f), np.exp(g))
+    if return_fg:
+        return best, bestfg
+    return best
+
+
 
 def curve(P, p, q, verbose=False):
     """ Plot a bunch of convergence curves for Boyd’s nonlinear power method. """
@@ -203,7 +357,7 @@ def curve(P, p, q, verbose=False):
     for _ in range(100):
         f = norm(np.exp(np.random.randn(n)), p, mu=P1)
         g = norm(np.exp(np.random.randn(n)), q, mu=P2)
-        xs = range(20)
+        xs = range(10)
         ys = []
         for _ in xs:
             y = f @ P @ g
@@ -272,9 +426,9 @@ def contour_plot(P, method=boyd):
     fig,ax=plt.subplots(1,1)
     cp = ax.contourf(X, Y, Z)
     fig.colorbar(cp) # Add a colorbar to a plot
-    ax.set_title('Filled Contours Plot')
-    #ax.set_xlabel('x (cm)')
-    ax.set_ylabel('y (cm)')
+    ax.set_title('log(xPy)')
+    ax.set_xlabel('r (or p)')
+    ax.set_ylabel('s (or q)')
     plt.show()
 
 def noisy_binary_search(lo=1, hi=2, method=scipy_minimize_single):
@@ -283,7 +437,7 @@ def noisy_binary_search(lo=1, hi=2, method=scipy_minimize_single):
         #c = scipy_minimize(P, m, m)
         #c = scipy_minimize_single(P, m, m)
         c = method(P, m, m)
-        print(m, c)
+        #print(m, c)
         if c > 1:
             # m is too small
             # Somewhat more careful binary search, due to noise
@@ -298,62 +452,92 @@ def dumb_descent(lo, hi, method=boyd):
     step = (hi - lo)/10
     for _ in range(100):
         c = method(P, mid, mid)
-        print(mid, c)
-        if c >= 1:
-            mid -= step
-        else:
+        #print(mid, c)
+        if c > 1 or np.isnan(c):
             mid += step
-        step *= .99
+        else:
+            mid -= step
+        step *= .9
     return mid
 
 # Make a positive matrix
-#np.random.seed(23425)
-n = 5
-P = norm(np.abs(np.random.randn(n,n)), 1)
+np.random.seed(23425)
+n = 100
+P = norm(np.exp(np.random.randn(n,n)), 1)
 # Make it symmetric?
 #P = norm(P+P.T, 1)
 
-#contour_plot(P)
+contour_plot(P)
 
 # Find the largest 'm' such that the matrix is m,m contractive
 print("Running binary search")
-m = noisy_binary_search(1, 2, method=scipy_minimize_single)
-print(f'Bin search suggest: {m}')
-#m2 = dumb_descent(1, 2, boyd)
-#print(f'Boyd rw suggests: {m2}')
+#m = noisy_binary_search(1, 2, method=scipy_minimize_single)
+#print(f'Bin search suggest: {m}')
+m2 = dumb_descent(1, 2, log_boyd)
+print(f'Boyd rw suggests: {m2}')
+m = m2
 
 # Simple test to see that our "single" version gives the same result.
 # print(scipy_minimize_single(P, m, m), scipy_minimize(P, m, m))
 # assert np.isclose(scipy_minimize_single(P, m, m), scipy_minimize(P, m, m))
 
 
-print('Running DP method')
-rat, Q = scipy_minimize_DP(P, m, m, rank1=False)
-print(f'Got: {1/rat} with full rank')
-#Q0 = np.log(Q) - np.log(P)
-#uhs, svs, vhs = np.linalg.svd(Q0)
-#print(f'{svs=}')
-#print(uhs)
-#print(vhs)
-#plt.imshow(Q0)
-#plt.show()
+def recreate_Q():
+    print('Running DP method')
+    rat, Qr2 = scipy_minimize_DP_rank1(P, m, m)
+    print(f'Got: {rat} with rank1, specialized')
+    rat, Qr1 = scipy_minimize_DP(P, m, m, rank1=True)
+    print(f'Got: {rat} with rank1')
+    rat, Q = scipy_minimize_DP(P, m, m, rank1=False)
+    print(f'Got: {rat} with full rank')
 
-_, f, g = scipy_minimize(P, m, m, return_fg=True)
-f = norm(f, m, P.sum(axis=1))
-g = norm(g, m, P.sum(axis=0))
-# The optimal QX and QY distributions for the algorithm are just f and g
-QX = f**m * P.sum(axis=1)
-QY = g**m * P.sum(axis=0)
-print()
-print(f'{QX=}')
-print(f'{Q.sum(axis=1)=}')
-print()
-print(f'{QY=}')
-print(f'{Q.sum(axis=0)=}')
+    #_, (f, g) = boyd(P, m, m, return_fg=True, its=100, reps=100)
+    _, (f, g) = log_boyd(P, m, m, return_fg=True, its=100, reps=100)
+    f = norm(f, m, P.sum(axis=1))
+    g = norm(g, m, P.sum(axis=0))
 
-print('Is this Q?')
-print('New', norm(np.outer(f**m, g**m) * P, 1))
-print('Q', Q)
+    # The optimal QX and QY distributions for the algorithm are just f and g
+    # This says that the marginals of Q are a tilting of the marginals of P.
+    QX = f**m * P.sum(axis=1)
+    QY = g**m * P.sum(axis=0)
+    print()
+    print('Testing marginal Qs based on f and g:')
+    print(f'{QX - Q.sum(axis=1)=}')
+    print(f'{QY - Q.sum(axis=0)=}')
+    #assert np.isclose(QY, Q.sum(axis=0), rtol=1e-3).all()
+    print()
+
+
+    def testQ(Q, p, q):
+        P1 = P.sum(axis=1)
+        P2 = P.sum(axis=0)
+        Q1 = Q.sum(axis=1)
+        Q2 = Q.sum(axis=0)
+        d1 = np.sum(scipy.special.rel_entr(Q1, P1))
+        d2 = np.sum(scipy.special.rel_entr(Q2, P2))
+        d = np.sum(scipy.special.rel_entr(Q, P))
+        assert d > 0 and d1 > 0 and d2 > 0
+        if np.isinf(d1) or np.isinf(d2) or np.isinf(d):
+            return np.inf
+        return d/(d1/p + d2/q)
+
+    print('Testing the complete Q created from f and g:')
+    myQ = norm(np.outer(f**m, g**m) * P, 1)
+    print('New', myQ)
+    print(testQ(myQ, m, m))
+    print('Q', Q)
+    print(testQ(Q, m, m))
+    print('Qr1', Qr1)
+    print(testQ(Qr1, m, m))
+    print('Qr2', Qr2)
+    print(testQ(Qr2, m, m))
+    # We should also be able to go the other way and recover f ang g from Q
+    alt_f = Q.sum(axis=1)/P.sum(axis=1)
+    alt_g = Q.sum(axis=0)/P.sum(axis=0)
+    alt_Q = norm(np.outer(alt_f**m, alt_g**m) * P, 1)
+    print('Alt', alt_Q)
+    print(testQ(alt_Q, m, m))
+
 
 # We run some power iterations with the critical norm we found.
 curve(P, m, m)

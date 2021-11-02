@@ -462,12 +462,24 @@ def dumb_descent(lo, hi, method=boyd):
 
 # Make a positive matrix
 np.random.seed(23425)
-n = 100
-P = norm(np.exp(np.random.randn(n,n)), 1)
+#n = 10
+#P = norm(np.exp(np.random.randn(n,n)), 1)
 # Make it symmetric?
 #P = norm(P+P.T, 1)
 
-contour_plot(P)
+# Let's do a simple +/-1 vector.
+# Note that our algorithm doesn't actually care about the values themselves.
+P = norm(np.array([[1, .5], [.5, 1]]), 1)
+print(P)
+#cov = EXY - EXEY
+cov = P[0,0]+P[1,1]-P[0,1]-P[1,0] \
+        - (P[0,0]+P[0,1]-P[1,0]-P[1,1]) \
+        * (P[0,0]+P[1,0]-P[0,1]-P[1,1])
+print(f'{cov=}')
+n, n = P.shape
+print(f'rho {(1-cov)/(1+cov)=}')
+
+#contour_plot(P)
 
 # Find the largest 'm' such that the matrix is m,m contractive
 print("Running binary search")
@@ -481,6 +493,18 @@ m = m2
 # print(scipy_minimize_single(P, m, m), scipy_minimize(P, m, m))
 # assert np.isclose(scipy_minimize_single(P, m, m), scipy_minimize(P, m, m))
 
+def calc_rho(p, q):
+    _, (f, g) = log_boyd(P, p, q, return_fg=True, its=100, reps=100)
+    f = norm(f, p, P.sum(axis=1))
+    g = norm(g, q, P.sum(axis=0))
+    PX = P.sum(axis=1)
+    PY = P.sum(axis=0)
+    QX = f**p * PX
+    QY = g**q * PY
+    dx = np.sum(scipy.special.rel_entr(QX, PX))
+    dy = np.sum(scipy.special.rel_entr(QY, PY))
+    d = dx/p + dy/q
+    return (d - dx)/dy, (d - dy)/dy
 
 def recreate_Q():
     print('Running DP method')
@@ -538,6 +562,8 @@ def recreate_Q():
     print('Alt', alt_Q)
     print(testQ(alt_Q, m, m))
 
+rho_q, rho_u = calc_rho(m, m)
+print(f'{rho_q=}, {rho_u=}')
 
 # We run some power iterations with the critical norm we found.
 curve(P, m, m)

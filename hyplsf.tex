@@ -352,7 +352,7 @@ The LSF theorem further requires that all of
    \begin{align}
       \alpha \varrho_q + \beta \varrho_u \ge z.
    \end{align}
-   In summary: 
+   In summary:
    For any $\alpha,\beta\ge 0$,
    assuming optimal values for $d_q$ and $d_u$, the algorithm as described achieves the best possible trade-off $\alpha\rho_q + \beta\rho_u$.
 
@@ -370,9 +370,10 @@ To find the distributions $Q_X$ and $Q_Y$ we use Boyd's algorithm as follows:
       \State $x\sim \text{Log-Normal}(0,1)^n$
       \State $y\sim \text{Log-Normal}(0,1)^n$
       \For{$i=1$ to $10$}
-         \State $x\gets (P \cdot y / P_X)^{1/(r-1)}$
+         \State $x\gets (P y \circ P_X^{-1})^{1/(r-1)}$
          \State $x\gets x / \|x\|_{L_r(P_X)}$
-         \State $y\gets (x \cdot P / P_Y)^{1/(s-1)}$
+         \State $y\gets (x P \circ P_Y^{-1})^{1/(s-1)}$
+         %\Comment Note this uses the new $x$ value
          \State $y\gets y / \|y\|_{L_s(P_Y)}$
       \EndFor
       \State \Return $(xPy, x^r\circ P_X, y^s \circ P_Y)$

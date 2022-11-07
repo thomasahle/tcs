@@ -1,5 +1,4 @@
 \input{header}
-
 \begin{document}
 
 \title{
@@ -138,13 +137,13 @@ This means that for a finite distribution $P$, we can commute $T$ efficiently us
 For the proof, we will use the following lemma from Ahle and Knudsen (actually it appears to be a theorem of Donsker and Varadhan~\cite{donsker1976asymptotic}):
 \begin{lemma}\label{lem:divergence-legendre}
    Let $P$ be a probability distribution on a space $\Omega$, $T$ a probability which is absolutely continuous with respect to $P$,
-   and $\phi : \Omega \to \R$ a function such that $\Ep_P \exp(\phi(X)) < \infty$. Then
+   and $\phi : \Omega \to \R$ a function such that $\E_P \exp(\phi(X)) < \infty$. Then
    \begin{align}
-           \Ep_{X \sim T}\phi(X)
-           - \log \Ep_{X \sim P}\exp(\phi(X))
+           \E_{X \sim T}\phi(X)
+           - \log \E_{X \sim P}\exp(\phi(X))
            \le \D{T}{P},
    \end{align}
-   and we have equality if and only if $\frac{d T}{d P}(x) = \frac{\exp(\phi(x))}{\Ep_{X \sim P}\exp(\phi(X))}$.
+   and we have equality if and only if $\frac{d T}{d P}(x) = \frac{\exp(\phi(x))}{\E_{X \sim P}\exp(\phi(X))}$.
 \end{lemma}
 
 The lemma has the following consequence, related to results by Nair~\cite{nair2014equivalent} and Friedgut~\cite{friedgut2015information}.
@@ -154,7 +153,7 @@ The lemma has the following consequence, related to results by Nair~\cite{nair20
    \begin{enumerate}
       \item For all functions $f : \Omega_X \to \R$ and $g : \Omega_Y \to \R$ we have
       \begin{align}\label{eq:general-hypercontractive}
-         \Ep_{(X, Y) \sim P_{XY}}[f(X) g(Y)] \le \norm{f(X)}{L_r(P_X)} \norm{g(Y)}{L_s(P_Y)}.
+         \E_{(X, Y) \sim P_{XY}}[f(X) g(Y)] \le \norm{f(X)}{L_r(P_X)} \norm{g(Y)}{L_s(P_Y)}.
       \end{align}
       \item For all probability distributions $Q_{XY}$ which are absolutely continuous with respect to $P_{XY}$ we have
       \begin{align}\label{eq:general-divergence}
@@ -170,7 +169,7 @@ Finally we use the following lemma by Andoni et al.~\cite{andoni2017optimal}:
    and succeeds with probability at least $0.99$. Let $r, s \in [1, \infty]$
    satisfy  
    \begin{align}
-      \Ep_{(X, Y) \sim \mathcal{P}_{QU}}[f(X) g(Y)] \le \norm{f(X)}{L_r(\mathcal{P}_Q)} \norm{g(Y)}{L_s(\mathcal{P}_U)} \; ,
+      \E_{(X, Y) \sim \mathcal{P}_{QU}}[f(X) g(Y)] \le \norm{f(X)}{L_r(\mathcal{P}_Q)} \norm{g(Y)}{L_s(\mathcal{P}_U)} \; ,
    \end{align}
    for all functions $f : Q \to \R$ and $g : U \to \R$. Then
    \begin{align}

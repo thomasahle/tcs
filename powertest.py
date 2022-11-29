@@ -56,12 +56,14 @@ def scipy_minimize_single(P, p, q, verbose=False):
     # = sum px_i f_i (T*_i g)
     # = sum f_i <T*_i/px_i, g>
     # So P = T*/px and T* = P*px where we multiply onto the rows
-    T = P / PX.reshape(-1,1)
-    # Hopefully this multiplies onto the rows
+    T = P / PX.reshape(-1,1) # this multiplies onto the rows
+    # A test to make sure we did it right
     f, g = np.random.randn(n), np.random.randn(n)
     assert np.isclose(f @ P @ g, (PX * f) @ T @ g)
     pm = p/(p-1) # The Hoelder converse
     def inner(g):
+        # Compute ||Tg||_Lp'(PX) / ||g||_Lq(PY).
+        # Note q <= 2 <= p'
         lhs = (PX @ np.abs(T @ g)**pm)**(1/pm)
         rhs = (PY @ np.abs(g)**q)**(1/q)
         return - lhs/rhs
@@ -274,14 +276,14 @@ def it(P, f, g, p, q):
     PX = P.sum(axis=1)
     PY = P.sum(axis=0)
 
-    # f2 = (P @ g / PX)**(1/(p-1))
-    # # For some reason f2 here is _much_ better than f
-    # g2 = (f2 @ P / PY)**(1/(q-1))
+    # We just assume f and g are non-negative
+    # f2 = (P @ np.abs(g) / PX)**(1/(p-1)) * np.sign(g)
+    # g2 = (np.abs(f2) @ P / PY)**(1/(q-1)) * np.sign(f2)
 
-    f2 = (P @ np.abs(g) / PX)**(1/(p-1)) * np.sign(g)
     # For some reason f2 here is _much_ better than f
+    f2 = (P @ g / PX)**(1/(p-1))
     f2 = norm(f2, p, mu=PX)
-    g2 = (np.abs(f2) @ P / PY)**(1/(q-1)) * np.sign(f2)
+    g2 = (f2 @ P / PY)**(1/(q-1))
     g2 = norm(g2, q, mu=PY)
     # We can normalize after, or in-between. It doesnt matter.
     return f2, g2
@@ -294,48 +296,18 @@ def boyd(P, p, q, its=10, reps=10, return_fg=False):
     bestfg = None
     for _ in range(reps):
         # We can assume that f and g are non-negative
-        f = norm(PX * np.exp(np.random.randn(n)), p, mu=PX)
-        g = norm(PY * np.exp(np.random.randn(n)), q, mu=PY)
+        #f = norm(PX * np.exp(np.random.randn(n)), p, mu=PX)
+        #g = norm(PY * np.exp(np.random.randn(n)), q, mu=PY)
+        #f = np.exp(np.random.randn(n))
+        #g = np.exp(np.random.randn(n))
+        f = np.random.dirichlet(PX)**(1/p)
+        g = np.random.dirichlet(PY)**(1/q)
         for _ in range(its):
             f, g = it(P, f, g, p, q)
+            #f, g = norm(f, p, mu=PX), norm(g, q, mu=PY) # What if we only normalize in the end?
             if (res := f @ P @ g) >= best:
                 best = res
                 bestfg = (f, g)
-    if return_fg:
-        return best, bestfg
-    return best
-
-
-def log_it(P, f, g, p, q):
-    """ Boyd’s nonlinear power method - logarithmic edition.
-        We differentiate with respect to g and f
-        and iterate the fixed point. """
-    PX = P.sum(axis=1)
-    PY = P.sum(axis=0)
-
-    f2 = np.log(P @ np.exp(g) / PX)/(p-1)
-    # Normalize...
-    f2 -= logsumexp(f2*p, b=PX)/p # np.log(PX @ np.exp(f2*p))/p
-
-    g2 = np.log(np.exp(f2) @ P / PY)/(q-1)
-    g2 -= logsumexp(g2*q, b=PY)/q # np.log(PY @ np.exp(g2*q))/q
-
-    return f2, g2
-
-
-
-def log_boyd(P, p, q, its=10, reps=10, return_fg=False):
-    best = 0
-    bestfg = None
-    for _ in range(reps):
-        # We can assume that f and g are non-negative
-        f = np.log(norm(np.exp(np.random.randn(n)), 1))
-        g = np.log(norm(np.exp(np.random.randn(n)), 1))
-        for _ in range(its):
-            f, g = log_it(P, f, g, p, q)
-            if (res := np.exp(f) @ P @ np.exp(g)) >= best:
-                best = res
-                bestfg = (np.exp(f), np.exp(g))
     if return_fg:
         return best, bestfg
     return best
@@ -431,29 +403,58 @@ def contour_plot(P, method=boyd):
     ax.set_ylabel('s (or q)')
     plt.show()
 
-def noisy_binary_search(lo=1, hi=2, method=scipy_minimize_single):
-    for _ in range(20):
+
+def one_sided_binary_search(lo=1, hi=2, method=scipy_minimize_single, reps=20, verbose=False):
+    # The idea is to keep track of low, and repeatedly try a sequence
+    # lo+eps, lo+eps/2, lo+eps/4, etc.
+    # and if we find a large norm, set lo=that and restart.
+    eps0 = eps = .2
+    lo = 1
+    for _ in range(reps):
+        m = lo + eps
+        c = method(P, m, m, its=30, reps=100)
+        if verbose:
+            print(m, c)
+        if c > 1+1e-8:
+            lo = m
+            #eps = eps0
+        else:
+            eps *= .5
+    return lo
+
+
+
+def noisy_binary_search(lo=1, hi=2, method=scipy_minimize_single, reps=20, verbose=False):
+    for _ in range(reps):
         m = (lo + hi) / 2
         #c = scipy_minimize(P, m, m)
         #c = scipy_minimize_single(P, m, m)
-        c = method(P, m, m)
-        #print(m, c)
-        if c > 1:
+        c = method(P, m, m, its=30, reps=100)
+        if verbose:
+            print(m, c)
+        if c > 1+1e-8:
             # m is too small
             # Somewhat more careful binary search, due to noise
             # TODO: Can you really do noise robust binary search like this?
-            lo = (2*lo + hi)/3
+            lo = m # We trust large values
         else:
-            hi = (lo + 2*hi)/3
+            hi = (lo + 9*hi)/10 # We don't trust low values
     return m
 
-def dumb_descent(lo, hi, method=boyd):
+def dumb_descent(lo, hi, method=boyd, verbose=False):
     mid = (lo + hi)/2
     step = (hi - lo)/10
-    for _ in range(100):
-        c = method(P, mid, mid)
-        #print(mid, c)
-        if c > 1 or np.isnan(c):
+    for t in range(100):
+        r = 10+t#
+        c = method(P, mid, mid, its=int(10+t**.5), reps=10+t)
+        #c = method(P, mid, mid)
+        # TODO: We should trust large values as being too big:
+        # If we found a large norm, it must be possible to be that big.
+        # However, we don't necessarily trust values that are small (<= 1)
+        # since that might just mean we failed in the optimization problem.
+        if verbose:
+            print(mid, c)
+        if c > 1+1e-8 or np.isnan(c):
             mid += step
         else:
             mid -= step
@@ -462,29 +463,48 @@ def dumb_descent(lo, hi, method=boyd):
 
 # Make a positive matrix
 np.random.seed(23425)
-n = 10
-P = norm(np.exp(np.random.randn(n,n)), 1)
+n = 10 # Luckily it seems not too hard to solve ns in the 1000s.
+#P = norm(np.exp(np.random.randn(n,n)), 1) # This is boltzmann distribution
+P = np.random.dirichlet([1]*n**2).reshape(n,n) # dirichlet seems harder than softmax.
 # Make it symmetric?
 #P = norm(P+P.T, 1)
 
-# Let's do a simple +/-1 vector.
-# Note that our algorithm doesn't actually care about the values themselves.
-P = norm(np.array([[1, .2], [.2, 1]]), 1)
-print(P)
-#cov = EXY - EXEY
-cov = P[0,0]+P[1,1]-P[0,1]-P[1,0] \
-        - (P[0,0]+P[0,1]-P[1,0]-P[1,1]) \
-        * (P[0,0]+P[1,0]-P[0,1]-P[1,1])
-print(f'{cov=}')
-print(f'rho {(1-cov)/(1+cov)=}')
-# Let's make it sparse
-s = .95
-P = np.kron(P, np.outer([1-s,s],[1-s,s]))
-P[2] += P[3]     # Collapse last two rows
-P[:,2] += P[:,3] # Collapse last two columns
-P = P[:3,:3]
-assert np.isclose(P.sum(), 1)
-# Interesting. Sparsity seems to make no difference, neither good nor bad.
+# # Let's do a simple +/-1 vector.
+# # Note that our algorithm doesn't actually care about the values themselves.
+# P = norm(np.array([[1, .2], [.2, 1]]), 1)
+# print(P)
+# #cov = EXY - EXEY
+# cov = P[0,0]+P[1,1]-P[0,1]-P[1,0] \
+#         - (P[0,0]+P[0,1]-P[1,0]-P[1,1]) \
+#         * (P[0,0]+P[1,0]-P[0,1]-P[1,1])
+# print(f'{cov=}')
+# print(f'rho {(1-cov)/(1+cov)=}')
+# # Let's make it sparse
+# s = .95
+# P = np.kron(P, np.outer([1-s,s],[1-s,s]))
+# P[2] += P[3]     # Collapse last two rows
+# P[:,2] += P[:,3] # Collapse last two columns
+# P = P[:3,:3]
+# assert np.isclose(P.sum(), 1)
+# # Interesting. Sparsity seems to make no difference, neither good nor bad.
+
+# # What about something like what you get with product-quantization?
+# # n = 8
+# # P = norm(np.ones((n, n)) + 5*np.eye(n), 1)
+# # Here is an array I got from PQ on Glove:
+# P = np.array(
+# [[0.037, 0.001, 0.001, 0.011, 0.021, 0.005, 0.009, 0.   ],
+#  [0.   , 0.039, 0.001, 0.016, 0.004, 0.02 , 0.   , 0.008],
+#  [0.002, 0.001, 0.047, 0.002, 0.022, 0.024, 0.014, 0.013],
+#  [0.012, 0.014, 0.002, 0.058, 0.018, 0.02 , 0.001, 0.001],
+#  [0.02 , 0.003, 0.015, 0.015, 0.08 , 0.036, 0.019, 0.005],
+#  [0.004, 0.015, 0.018, 0.023, 0.04 , 0.071, 0.004, 0.017],
+#  [0.009, 0.   , 0.014, 0.001, 0.022, 0.004, 0.043, 0.001],
+#  [0.001, 0.01 , 0.015, 0.002, 0.006, 0.025, 0.001, 0.036]]
+# )
+# # We can't have P values that are 0. That breaks the KL divergence comp.
+# # This is nothing fundemental, just a lazy KL-div implementation.
+# P = norm(P + 1e-9, 1)
 
 #P = np.kron(P, norm(np.array([[1, .1], [.1, 1]]), 1))
 # Cool! It seems that if the distribution is mixed (kronecker
@@ -499,27 +519,48 @@ n, n = P.shape
 
 # Find the largest 'm' such that the matrix is m,m contractive
 print("Running binary search")
-#m = noisy_binary_search(1, 2, method=scipy_minimize_single)
+#m = noisy_binary_search(1, 2, method=scipy_minimize_single, verbose=True)
 #print(f'Bin search suggest: {m}')
-m2 = dumb_descent(1, 2, log_boyd)
-print(f'Boyd rw suggests: {m2}')
-m = m2
+#m = noisy_binary_search(1, 2, method=boyd, reps=30, verbose=True)
+m = one_sided_binary_search(1, 2, method=boyd, reps=30, verbose=True)
+#m = dumb_descent(1, 2, boyd, verbose=True)
+print(f'Boyd rw suggests: {m}')
 
 # Simple test to see that our "single" version gives the same result.
 # print(scipy_minimize_single(P, m, m), scipy_minimize(P, m, m))
 # assert np.isclose(scipy_minimize_single(P, m, m), scipy_minimize(P, m, m))
 
 def calc_rho(p, q):
-    _, (f, g) = log_boyd(P, p, q, return_fg=True, its=100, reps=100)
+    while True:
+        v, (f, g) = boyd(P, p, q, return_fg=True, its=30, reps=100)
+        print(f'{v=}')
+        # In the v >= 1 area, all pairs (f,g) are equally good,
+        # so they convey no information. For this reason we need to lower p,g a tiny bit.
+        if v > 1+1e-8:
+            break
+        p, q = p*(1-1e-5), q*(1-1e-5)
     f = norm(f, p, P.sum(axis=1))
     g = norm(g, q, P.sum(axis=0))
     PX = P.sum(axis=1)
     PY = P.sum(axis=0)
     QX = f**p * PX
     QY = g**q * PY
+    # For large n it seems we often have very high sparsity.
+    # Basically the model is just focusing on counting a single event.
+    # How can we interpret that?
+    print('QX sparsity')
+    for (a,b) in [(1,.1), (.1, .01), (.01, .001), (.001, 0)]:
+        print((a,b), ((QX <= a).sum() - (QX < b).sum())/n)
+    #QX[QX<.1] = 0 # let's try to sparsify, and see what happens
+    #QY[QY<.1] = 0
+    #QX, QY = norm(QX, 1), norm(QY, 1)
+    #print(f'{PX.round(2)=}')
+    #print(f'{QX.round(2)=}')
+    #print(f'{(f**p).round(2)=}')
     dx = np.sum(scipy.special.rel_entr(QX, PX))
     dy = np.sum(scipy.special.rel_entr(QY, PY))
     d = dx/p + dy/q
+    print(f'{d=}, {dx=}, {dy=}')
     return (d - dx)/dy, (d - dy)/dy
 
 def recreate_Q():
@@ -532,7 +573,7 @@ def recreate_Q():
     print(f'Got: {rat} with full rank')
 
     #_, (f, g) = boyd(P, m, m, return_fg=True, its=100, reps=100)
-    _, (f, g) = log_boyd(P, m, m, return_fg=True, its=100, reps=100)
+    _, (f, g) = boyd(P, m, m, return_fg=True, its=100, reps=100)
     f = norm(f, m, P.sum(axis=1))
     g = norm(g, m, P.sum(axis=0))
 
@@ -578,6 +619,7 @@ def recreate_Q():
     print('Alt', alt_Q)
     print(testQ(alt_Q, m, m))
 
+print('Computing rho vals')
 rho_q, rho_u = calc_rho(m, m)
 print(f'{rho_q=}, {rho_u=}')
 

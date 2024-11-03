@@ -263,6 +263,21 @@ def it(P, f, g, p, q):
     """ Boyd’s nonlinear power method.
         We differentiate with respect to g and f
         and iterate the fixed point. """
+    PX = P.sum(axis=1)
+    PY = P.sum(axis=0)
+
+    f2 = (P @ g / PX)**(1/(p-1))
+    f2 = norm(f2, p, mu=PX)
+    # For some reason f2 here is _much_ better than f
+    g2 = (f2 @ P / PY)**(1/(q-1))
+    g2 = norm(g2, q, mu=PY)
+    # We can normalize after, or in-between. It doesnt matter.
+    return f2, g2
+
+def it(P, f, g, p, q):
+    """ Boyd’s nonlinear power method.
+        We differentiate with respect to g and f
+        and iterate the fixed point. """
     # dg f P g = f P
     # dg ||g||_PY(q) = dg (sum PY_i g_i^q)^(1/q)
     # = 1/q*(sum PY_i g_i^q)^(1/q-1) * (PY o qg^(q-1))
@@ -280,9 +295,9 @@ def it(P, f, g, p, q):
     # f2 = (P @ np.abs(g) / PX)**(1/(p-1)) * np.sign(g)
     # g2 = (np.abs(f2) @ P / PY)**(1/(q-1)) * np.sign(f2)
 
-    # For some reason f2 here is _much_ better than f
     f2 = (P @ g / PX)**(1/(p-1))
     f2 = norm(f2, p, mu=PX)
+    # For some reason f2 here is _much_ better than f
     g2 = (f2 @ P / PY)**(1/(q-1))
     g2 = norm(g2, q, mu=PY)
     # We can normalize after, or in-between. It doesnt matter.
@@ -298,6 +313,8 @@ def boyd(P, p, q, its=10, reps=10, return_fg=False):
         # We can assume that f and g are non-negative
         #f = norm(PX * np.exp(np.random.randn(n)), p, mu=PX)
         #g = norm(PY * np.exp(np.random.randn(n)), q, mu=PY)
+        #f = np.ones(n)
+        #g = np.ones(n)
         #f = np.exp(np.random.randn(n))
         #g = np.exp(np.random.randn(n))
         f = np.random.dirichlet(PX)**(1/p)
@@ -312,6 +329,25 @@ def boyd(P, p, q, its=10, reps=10, return_fg=False):
         return best, bestfg
     return best
 
+
+def mono_boyd(P, r, its=10, reps=10, return_fg=False):
+    PX = P.sum(axis=1)
+    PY = P.sum(axis=0)
+    best = 0
+    bestfg = None
+    for _ in range(reps):
+        # We can assume that f and g are non-negative
+        f = np.random.dirichlet(PX)**(1/p)
+        g = np.random.dirichlet(PY)**(1/q)
+        for _ in range(its):
+            f, g = it(P, f, g, p, q)
+            #f, g = norm(f, p, mu=PX), norm(g, q, mu=PY) # What if we only normalize in the end?
+            if (res := f @ P @ g) >= best:
+                best = res
+                bestfg = (f, g)
+    if return_fg:
+        return best, bestfg
+    return best
 
 
 def curve(P, p, q, verbose=False):
@@ -398,6 +434,15 @@ def contour_plot(P, method=boyd):
     fig,ax=plt.subplots(1,1)
     cp = ax.contourf(X, Y, Z)
     fig.colorbar(cp) # Add a colorbar to a plot
+
+    # Plot the critical line
+    ax.contour(X, Y, Z, levels=[0], colors='red', linewidths=2)
+
+    # Plot the Hoelder line 1/r + 1/s = 1
+    # r_vals = np.linspace(1.5, 3, 1000, endpoint=False)  # Generating 1000 points for smoother curve
+    # s_vals = 1/(1-1/r_vals)
+    # ax.plot(r_vals, s_vals, 'k--', label='1/r + 1/s = 1')  # 'k--' makes the line black and dashed
+
     ax.set_title('log(xPy)')
     ax.set_xlabel('r (or p)')
     ax.set_ylabel('s (or q)')
@@ -461,13 +506,115 @@ def dumb_descent(lo, hi, method=boyd, verbose=False):
         step *= .9
     return mid
 
+
+def calc_rho(p, q):
+    while True:
+        v, (f, g) = boyd(P, p, q, return_fg=True, its=30, reps=100)
+        print(f'{v=}')
+        # In the v >= 1 area, all pairs (f,g) are equally good,
+        # so they convey no information. For this reason we need to lower p,g a tiny bit.
+        # FIXME: So shouldn't we break at v smaller than 1, rather than larger?
+        if v > 1+1e-8:
+            break
+        # Reduce p and q a tiny bit to get into the critical region.
+        p, q = p*(1-1e-5), q*(1-1e-5)
+    f = norm(f, p, P.sum(axis=1))
+    g = norm(g, q, P.sum(axis=0))
+    PX = P.sum(axis=1)
+    PY = P.sum(axis=0)
+    QX = f**p * PX
+    QY = g**q * PY
+    # For large n it seems we often have very high sparsity.
+    # Basically the model is just focusing on counting a single event.
+    # How can we interpret that?
+    print('QX sparsity')
+    for (a,b) in [(1,.1), (.1, .01), (.01, .001), (.001, 0)]:
+        print((a,b), ((QX <= a).sum() - (QX < b).sum())/n)
+    #QX[QX<.1] = 0 # let's try to sparsify, and see what happens
+    #QY[QY<.1] = 0
+    #QX, QY = norm(QX, 1), norm(QY, 1)
+    #print(f'{PX.round(2)=}')
+    #print(f'{QX.round(2)=}')
+    #print(f'{(f**p).round(2)=}')
+    dx = np.sum(scipy.special.rel_entr(QX, PX))
+    dy = np.sum(scipy.special.rel_entr(QY, PY))
+    d = dx/p + dy/q
+    print(f'{d=}, {dx=}, {dy=}')
+    return (d - dx)/dy, (d - dy)/dy
+
+
+def recreate_Q(P, m):
+    print('Running DP method')
+    rat, Qr2 = scipy_minimize_DP_rank1(P, m, m)
+    print(f'Got: {rat} with rank1, specialized')
+    rat, Qr1 = scipy_minimize_DP(P, m, m, rank1=True)
+    print(f'Got: {rat} with rank1')
+    rat, Q = scipy_minimize_DP(P, m, m, rank1=False)
+    print(f'Got: {rat} with full rank')
+
+    #_, (f, g) = boyd(P, m, m, return_fg=True, its=100, reps=100)
+    _, (f, g) = boyd(P, m, m, return_fg=True, its=100, reps=100)
+    f = norm(f, m, P.sum(axis=1))
+    g = norm(g, m, P.sum(axis=0))
+
+    # The optimal QX and QY distributions for the algorithm are just f and g
+    # This says that the marginals of Q are a tilting of the marginals of P.
+    QX = f**m * P.sum(axis=1)
+    QY = g**m * P.sum(axis=0)
+    print()
+    print('Testing marginal Qs based on f and g:')
+    print(f'{QX - Q.sum(axis=1)=}')
+    print(f'{QY - Q.sum(axis=0)=}')
+    #assert np.isclose(QY, Q.sum(axis=0), rtol=1e-3).all()
+    print()
+
+
+    def testQ(Q, p, q):
+        P1 = P.sum(axis=1)
+        P2 = P.sum(axis=0)
+        Q1 = Q.sum(axis=1)
+        Q2 = Q.sum(axis=0)
+        d1 = np.sum(scipy.special.rel_entr(Q1, P1))
+        d2 = np.sum(scipy.special.rel_entr(Q2, P2))
+        d = np.sum(scipy.special.rel_entr(Q, P))
+        assert d > 0 and d1 > 0 and d2 > 0
+        if np.isinf(d1) or np.isinf(d2) or np.isinf(d):
+            return np.inf
+        return d/(d1/p + d2/q), (d-d1)/d2, (d-d2)/d2
+
+    print('Testing the complete Q created from f and g:')
+    myQ = norm(np.outer(f**m, g**m) * P, 1)
+    print('New', myQ.round(3))
+    print(testQ(myQ, m, m))
+
+
+
+    print('Q', Q.round(3))
+    print(testQ(Q, m, m))
+    print('Qr1', Qr1.round(3))
+    print(testQ(Qr1, m, m))
+    print('Qr2', Qr2.round(3))
+    print(testQ(Qr2, m, m))
+    # We should also be able to go the other way and recover f ang g from Q
+    alt_f = Q.sum(axis=1)/P.sum(axis=1)
+    alt_g = Q.sum(axis=0)/P.sum(axis=0)
+    alt_Q = norm(np.outer(alt_f**m, alt_g**m) * P, 1)
+    print('Alt', alt_Q.round(3))
+    print(testQ(alt_Q, m, m))
+
+
+
 # Make a positive matrix
 np.random.seed(23425)
 n = 10 # Luckily it seems not too hard to solve ns in the 1000s.
 #P = norm(np.exp(np.random.randn(n,n)), 1) # This is boltzmann distribution
-P = np.random.dirichlet([1]*n**2).reshape(n,n) # dirichlet seems harder than softmax.
+P = np.random.dirichlet([10]*n**2).reshape(n,n) # dirichlet seems harder than softmax.
 # Make it symmetric?
 #P = norm(P+P.T, 1)
+
+
+# contour_plot(P)
+
 
 # # Let's do a simple +/-1 vector.
 # # Note that our algorithm doesn't actually care about the values themselves.
@@ -512,7 +659,7 @@ P = np.random.dirichlet([1]*n**2).reshape(n,n) # dirichlet seems harder than sof
 # just focus on the easiest one of them, and our method automatically
 # does just that!
 
-print(P)
+print(P.round(3))
 n, n = P.shape
 
 #contour_plot(P)
@@ -522,7 +669,7 @@ print("Running binary search")
 #m = noisy_binary_search(1, 2, method=scipy_minimize_single, verbose=True)
 #print(f'Bin search suggest: {m}')
 #m = noisy_binary_search(1, 2, method=boyd, reps=30, verbose=True)
-m = one_sided_binary_search(1, 2, method=boyd, reps=30, verbose=True)
+m = one_sided_binary_search(1, 2, method=boyd, reps=100, verbose=True)
 #m = dumb_descent(1, 2, boyd, verbose=True)
 print(f'Boyd rw suggests: {m}')
 
@@ -530,100 +677,15 @@ print(f'Boyd rw suggests: {m}')
 # print(scipy_minimize_single(P, m, m), scipy_minimize(P, m, m))
 # assert np.isclose(scipy_minimize_single(P, m, m), scipy_minimize(P, m, m))
 
-def calc_rho(p, q):
-    while True:
-        v, (f, g) = boyd(P, p, q, return_fg=True, its=30, reps=100)
-        print(f'{v=}')
-        # In the v >= 1 area, all pairs (f,g) are equally good,
-        # so they convey no information. For this reason we need to lower p,g a tiny bit.
-        if v > 1+1e-8:
-            break
-        p, q = p*(1-1e-5), q*(1-1e-5)
-    f = norm(f, p, P.sum(axis=1))
-    g = norm(g, q, P.sum(axis=0))
-    PX = P.sum(axis=1)
-    PY = P.sum(axis=0)
-    QX = f**p * PX
-    QY = g**q * PY
-    # For large n it seems we often have very high sparsity.
-    # Basically the model is just focusing on counting a single event.
-    # How can we interpret that?
-    print('QX sparsity')
-    for (a,b) in [(1,.1), (.1, .01), (.01, .001), (.001, 0)]:
-        print((a,b), ((QX <= a).sum() - (QX < b).sum())/n)
-    #QX[QX<.1] = 0 # let's try to sparsify, and see what happens
-    #QY[QY<.1] = 0
-    #QX, QY = norm(QX, 1), norm(QY, 1)
-    #print(f'{PX.round(2)=}')
-    #print(f'{QX.round(2)=}')
-    #print(f'{(f**p).round(2)=}')
-    dx = np.sum(scipy.special.rel_entr(QX, PX))
-    dy = np.sum(scipy.special.rel_entr(QY, PY))
-    d = dx/p + dy/q
-    print(f'{d=}, {dx=}, {dy=}')
-    return (d - dx)/dy, (d - dy)/dy
-
-def recreate_Q():
-    print('Running DP method')
-    rat, Qr2 = scipy_minimize_DP_rank1(P, m, m)
-    print(f'Got: {rat} with rank1, specialized')
-    rat, Qr1 = scipy_minimize_DP(P, m, m, rank1=True)
-    print(f'Got: {rat} with rank1')
-    rat, Q = scipy_minimize_DP(P, m, m, rank1=False)
-    print(f'Got: {rat} with full rank')
-
-    #_, (f, g) = boyd(P, m, m, return_fg=True, its=100, reps=100)
-    _, (f, g) = boyd(P, m, m, return_fg=True, its=100, reps=100)
-    f = norm(f, m, P.sum(axis=1))
-    g = norm(g, m, P.sum(axis=0))
-
-    # The optimal QX and QY distributions for the algorithm are just f and g
-    # This says that the marginals of Q are a tilting of the marginals of P.
-    QX = f**m * P.sum(axis=1)
-    QY = g**m * P.sum(axis=0)
-    print()
-    print('Testing marginal Qs based on f and g:')
-    print(f'{QX - Q.sum(axis=1)=}')
-    print(f'{QY - Q.sum(axis=0)=}')
-    #assert np.isclose(QY, Q.sum(axis=0), rtol=1e-3).all()
-    print()
-
-
-    def testQ(Q, p, q):
-        P1 = P.sum(axis=1)
-        P2 = P.sum(axis=0)
-        Q1 = Q.sum(axis=1)
-        Q2 = Q.sum(axis=0)
-        d1 = np.sum(scipy.special.rel_entr(Q1, P1))
-        d2 = np.sum(scipy.special.rel_entr(Q2, P2))
-        d = np.sum(scipy.special.rel_entr(Q, P))
-        assert d > 0 and d1 > 0 and d2 > 0
-        if np.isinf(d1) or np.isinf(d2) or np.isinf(d):
-            return np.inf
-        return d/(d1/p + d2/q)
-
-    print('Testing the complete Q created from f and g:')
-    myQ = norm(np.outer(f**m, g**m) * P, 1)
-    print('New', myQ)
-    print(testQ(myQ, m, m))
-    print('Q', Q)
-    print(testQ(Q, m, m))
-    print('Qr1', Qr1)
-    print(testQ(Qr1, m, m))
-    print('Qr2', Qr2)
-    print(testQ(Qr2, m, m))
-    # We should also be able to go the other way and recover f ang g from Q
-    alt_f = Q.sum(axis=1)/P.sum(axis=1)
-    alt_g = Q.sum(axis=0)/P.sum(axis=0)
-    alt_Q = norm(np.outer(alt_f**m, alt_g**m) * P, 1)
-    print('Alt', alt_Q)
-    print(testQ(alt_Q, m, m))
 
 print('Computing rho vals')
 rho_q, rho_u = calc_rho(m, m)
 print(f'{rho_q=}, {rho_u=}')
 
 # We run some power iterations with the critical norm we found.
-curve(P, m, m)
+# curve(P, m, m)
 
+recreate_Q(P, m)
+
+print("Note, if the curve constant was close to 1, we got a good set of rho values on the critical path.")
 

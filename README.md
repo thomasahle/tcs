@@ -10,18 +10,19 @@ The note is deliberately precise about its scope. The branching construction giv
 
 The spherical theorem is conditional on a stated critical Gaussian branching input. The one-coordinate continuous-time analogue is the critical branching Brownian motion estimate of Berestycki--Berestycki--Schweinsberg. The note gives the standard tube/spine motivation for the two-coordinate form needed by the filter. The note then explains how the primitive is inserted into the Andoni--Razenshteyn recursion for arbitrary Euclidean data, and which routing estimates must be charged separately. It does not claim the unresolved polylogarithmic-overhead theorem.
 
-The main document is [`paper.tex`](paper.tex). The intended result is an expository technical note rather than a claim of a new unconditional improvement over the known state of the art.
+The main document is [`gaussian-brw-paper/paper.tex`](gaussian-brw-paper/paper.tex). The intended result is an expository technical note rather than a claim of a new unconditional improvement over the known state of the art.
 
 ## Build
 
 A TeX installation is required. For example,
 
 ```text
+cd gaussian-brw-paper
 pdflatex paper.tex
 pdflatex paper.tex
 ```
 
-The source has no generated files checked in.
+The source and rendered PDF live in `gaussian-brw-paper/`.
 
 ## Contents
 

@@ -2,7 +2,7 @@
 
 This repository contains a research note on a Gaussian branching-random-walk implementation of the spherical filtering primitive used in data-dependent locality-sensitive hashing.
 
-The note is deliberately precise about its scope. The branching construction gives the ALRW Gaussian exponent and a critical-survival overhead
+The note is deliberately precise about its scope. The branching construction gives the ALRW Gaussian exponent and, under the stated critical-survival input, a critical-survival overhead
 
 \[
   \exp\!\bigl(O((\log n)^{1/3})\bigr).

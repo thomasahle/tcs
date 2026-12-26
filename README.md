@@ -12,6 +12,12 @@ The spherical theorem is conditional on a stated critical Gaussian branching inp
 
 The main document is [`gaussian-brw-paper/paper.tex`](gaussian-brw-paper/paper.tex). The intended result is an expository technical note rather than a claim of a new unconditional improvement over the known state of the art.
 
+The comparison with the Mogul branching-random-walk notes is in
+[`gaussian-brw-paper/mogul-comparison.md`](gaussian-brw-paper/mogul-comparison.md).
+It records the notation map, the second-moment argument supplied by the notes,
+and the additive-slack change needed before that argument can replace the
+paper's conditional zero-slack survival input.
+
 ## Build
 
 A TeX installation is required. For example,

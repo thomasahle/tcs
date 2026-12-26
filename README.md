@@ -8,7 +8,7 @@ The note is deliberately precise about its scope. The branching construction giv
   \exp\!\bigl(O((\log n)^{1/3})\bigr).
 \]
 
-The spherical theorem is proved from a stated critical Gaussian branching lemma. The one-coordinate form of that lemma is the critical branching Brownian motion estimate of Berestycki--Berestycki--Schweinsberg. The note gives the standard tube/spine argument for the two-coordinate form needed by the filter. The note then explains how the primitive is inserted into the Andoni--Razenshteyn recursion for arbitrary Euclidean data, and which routing estimates must be charged separately. It does not claim the unresolved polylogarithmic-overhead theorem.
+The spherical theorem is conditional on a stated critical Gaussian branching input. The one-coordinate continuous-time analogue is the critical branching Brownian motion estimate of Berestycki--Berestycki--Schweinsberg. The note gives the standard tube/spine motivation for the two-coordinate form needed by the filter. The note then explains how the primitive is inserted into the Andoni--Razenshteyn recursion for arbitrary Euclidean data, and which routing estimates must be charged separately. It does not claim the unresolved polylogarithmic-overhead theorem.
 
 The main document is [`paper.tex`](paper.tex). The intended result is an expository technical note rather than a claim of a new unconditional improvement over the known state of the art.
 
@@ -33,7 +33,7 @@ The source has no generated files checked in.
 6. The interface with the standard dense-cluster recursion.
 7. A discussion of why the construction does not give a polylogarithmic overhead.
 
-The key reference for critical branching Brownian motion is Berestycki, Berestycki, and Schweinsberg, *Critical branching Brownian motion with absorption*, arXiv:1212.3821. The bivariate cone version is isolated as an explicit lemma so that its use can be checked independently.
+The key reference for critical branching Brownian motion is Berestycki, Berestycki, and Schweinsberg, *Critical branching Brownian motion with absorption*, arXiv:1212.3821. The bivariate cone version is isolated as an explicit assumption so that its use can be checked independently.
 
 ## Status note
 

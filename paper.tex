@@ -156,11 +156,11 @@ Let $B\geq2$ be a fixed integer and let $k$ be a positive integer. The tree has 
 \[
  N=B^k.
 \]
-For every directed edge $e$ of the tree sample an independent vector
+For every directed edge $e$ of the mathematical tree sample an independent vector
 \[
  g_e\sim N(0,I_d/k).
 \]
-The vectors need not be materialized. A seed and a random-access Gaussian generator are enough to evaluate $g_e$ from the edge address. This is the usual word-RAM implementation of a random hash family. The data buckets are the only objects whose size depends on $n$.
+The implementation is lazy. When a node receives its first data point, its $B$ outgoing vectors are sampled and stored. Empty subtrees are never materialized. Thus the stored edge vectors are bounded by $B$ times the number of nonempty data nodes, which is within a factor $d\polylog(n)$ of the data-incidence bound below. This avoids assuming that a short seed produces fully independent Gaussian vectors at all $N$ edges.
 
 For a unit vector $x$ and a node $v$ at depth $j$, define the path score
 \[
@@ -197,7 +197,7 @@ At depth $j$, $S_v(x)$ is normal with variance $j/k$. Thus
  \Prb[S_v(x)\geq\ell_z(j)]
  =\overline\Phi\!\left(z\sqrt{j/k}\right).
 \]
-There are $B^j$ nodes at depth $j$. For $z=a\sqrt{2\log N}$, Mills' estimate gives
+There are $B^j$ nodes at depth $j$. For $j\geq1$ and $z=a\sqrt{2\log N}$, Mills' estimate gives
 \begin{equation}\label{eq:level-count}
  B^j\Prb[S_v(x)\geq\ell_z(j)]
  =B^{j(1-a^2)}\,(j\log B)^{-O(1)}.
@@ -212,7 +212,7 @@ The corresponding bound for a query is $N^{1-b^2}k^{O(1)}$. If $b=1$, the right 
 \section{Critical survival}
 \label{sec:survival}
 
-The endpoint tail calculation alone is not enough. Leaves share prefixes, and the active leaves can occur in a small number of clusters. The following critical branching lemma records the loss.
+The endpoint tail calculation alone is not enough. Leaves share prefixes, and the active leaves can occur in a small number of clusters. We isolate the following probabilistic input. Its one-dimensional continuous-time analogue is known, while the exact discrete two-coordinate statement is the remaining technical lemma for this implementation.
 
 \begin{lemma}[Critical bivariate Gaussian branching]
 \label{lem:critical}
@@ -224,8 +224,8 @@ For the one-dimensional critical boundary the matching upper bound has the form
 \[
  \Prb[Z_k>0]\leq k^C\exp(-ck^{1/3}).
 \]
-The same exponent remains valid for the coordinatewise two-dimensional barrier.
-\end{lemma}
+The same exponent is the required assertion for the coordinatewise two-dimensional barrier.
+\end{assumption}
 
 \begin{remark}
 The one-dimensional statement is the discrete analogue of critical branching Brownian motion with absorption. Berestycki, Berestycki, and Schweinsberg prove
@@ -236,8 +236,8 @@ The one-dimensional statement is the discrete analogue of critical branching Bro
 up to polynomial factors in the starting position. A two-coordinate version follows from the same spine change of measure. After whitening, the two barriers form a fixed wedge. Restricting the spine to a tube of width $k^{1/3}$ around its tilted drift costs $\exp(-O(k^{1/3}))$, and the one-dimensional critical estimate supplies the remaining factor. This is the standard fixed-dimensional cone extension. For this note, only the lower bound is needed. The lemma is the precise place where the stretched-exponential overhead enters. Readers who want a completely formal discrete statement can take the displayed lemma as the probabilistic input to the data-structure theorem.
 \end{remark}
 
-\begin{proof}[Proof sketch]
-Subtract the two linear barriers from the score walks. The resulting branching random walk has a constant negative drift and is killed when either coordinate becomes negative. The identity $J_s(a,b)=1$ says that the associated exponential martingale is critical. A spine change of measure turns this process into a centered killed walk along a distinguished path. Restricting the spine to the standard critical window of width $O(k^{1/3})$ and applying the many-to-one identity gives a lower bound for the original survival event. The one-dimensional absorbing estimate supplies the factor $\exp(-Ck^{1/3})$. Whitening the two coordinates changes the positive quadrant into a fixed wedge, so a tube around the tilted drift costs only another $\exp(-O(k^{1/3}))$ factor.\end{proof}
+\begin{proof}[Proof sketch and status]
+After multiplying all scores by $\sqrt{k}$, the increments have unit variance and subtracting the two linear barriers gives a branching random walk with constant negative drift. It is killed when either coordinate becomes negative. The identity $J_s(a,b)=1$ says that the associated exponential martingale is critical. A spine change of measure turns this process into a centered killed walk along a distinguished path. Restricting the spine to the standard critical window of width $O(k^{1/3})$ and applying the many-to-one identity gives a lower bound for the original survival event. The one-dimensional absorbing estimate supplies the factor $\exp(-Ck^{1/3})$. Whitening the two coordinates changes the positive quadrant into a fixed wedge, so a tube around the tilted drift costs only another $\exp(-O(k^{1/3}))$ factor.\end{proof}
 
 The estimate also explains why simply replacing the factor by a polylogarithm is not a bookkeeping improvement. At critical drift the loss is a survival probability. Lowering the barrier by $h$ can increase survival, but it raises the endpoint counts by approximately $\exp(\Theta(h\sqrt{\log N}))$. Taking $h=\Theta(k^{1/3}/\sqrt{k})$ merely transfers the same stretched-exponential loss to space and query exponents.
 
@@ -250,7 +250,7 @@ We now combine the algebra and the tree. The promise is the following.
 All data points and queries are unit vectors. A designated near pair has inner product at least $s$. Every far data-query pair has inner product at most zero.
 \end{assumption}
 
-\begin{theorem}[Spherical ALRW curve with critical BRW overhead]
+\begin{theorem}[Conditional spherical ALRW curve with critical BRW overhead]
 \label{thm:spherical}
 Fix $s\in(0,1)$ and fixed $U,Q\geq0$ with $U+Q>0$. Let $L,a,b$ be given by \eqref{eq:L} and \eqref{eq:ab}, and assume $L\geq1+U$. Under the spherical correlation promise, a randomized data structure has expected space
 \[
@@ -270,9 +270,9 @@ Take $N=n^L$ rounded to the nearest power of $B$ and $k=\lceil\log_B N\rceil$. B
 \]
 independent trees. In one tree, a data point has at most $N^{1-a^2}k^{O(1)}=n^U k^{O(1)}$ active leaves in expectation by \eqref{eq:node-count}. The total expected number of data incidences is therefore at most $n^{1+U}k^{O(1)}$ per tree. A query visits at most $N^{1-b^2}k^{O(1)}=n^Qk^{O(1)}$ active nodes per tree.
 
-For a near pair, the endpoint rate is $J_s(a,b)=1$ by Lemma~\ref{lem:near-rate}. Lemma~\ref{lem:critical} says that one tree has a common active leaf with probability at least $R^{-1}\polylog(n)^{-1}$ after choosing the hidden constant in $R$. Independent trees therefore give constant success.
+For a near pair, the endpoint rate is $J_s(a,b)=1$ by Lemma~\ref{lem:near-rate}. Assumption~\ref{ass:critical} says that one tree has a common active leaf with probability at least $R^{-1}\polylog(n)^{-1}$ after choosing the hidden constant in $R$. Independent trees therefore give constant success.
 
-For a far pair, the two endpoint scores have correlation at most zero. Gaussian monotonicity in the correlation parameter bounds their joint upper-tail probability by the independent case. The expected number of far candidate incidences in one tree is at most
+For a far pair, the two endpoint scores have correlation at most zero. Since $a,b>0$, Gaussian monotonicity in the correlation parameter bounds their joint upper-tail probability by the independent case. The expected number of far candidate incidences in one tree is at most
 \[
  n\,N\,N^{-a^2-b^2}\polylog(n)
  =n^{1-L+U+Q}\polylog(n).
@@ -313,7 +313,7 @@ The standard ALRW recursion can therefore be written with the local BRW loss as 
 \[
  \exp\!\bigl(O((\log n)^{1/3})\bigr).
 \]
-The theorem in Section~\ref{sec:spherical} is unconditional for the spherical promise. A full arbitrary-Euclidean theorem with exactly one such factor requires carrying the original recursion's routing and rounding estimates through this replacement. We do not suppress that bookkeeping here.
+The theorem in Section~\ref{sec:spherical} is conditional on Assumption~\ref{ass:critical} for the spherical promise. A full arbitrary-Euclidean theorem with exactly one such factor requires carrying the original recursion's routing and rounding estimates through this replacement. We do not suppress that bookkeeping here.
 
 \subsection{Why the recursion cannot be silently replaced by one global sphere}
 

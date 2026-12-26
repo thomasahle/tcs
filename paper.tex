@@ -64,7 +64,7 @@ The main theorem below is for a spherical correlation problem. A standard spheri
 \]
 while a far pair at distance at least $cr$ has nonpositive correlation. The arbitrary-Euclidean data structure of Andoni and Razenshteyn recursively creates such shell and pseudo-random subproblems. Section~\ref{sec:composition} describes the interface with that recursion.
 
-Throughout, constants may depend on $c$ and on the fixed exponents. The dimension factor $d$ is written explicitly when a score evaluation costs $O(d)$.
+Throughout, constants may depend on $c$ and on the fixed exponents. The dimension factor $d$ is written explicitly when a score evaluation or a stored edge vector costs $O(d)$. In the usual JL-reduced setting $d=\polylog(n)$, this is absorbed into the displayed polylogarithmic factor.
 
 \section{The Gaussian exponent algebra}
 \label{sec:algebra}
@@ -248,7 +248,7 @@ All data points and queries are unit vectors. A designated near pair has inner p
 \label{thm:spherical}
 Fix $s\in(0,1)$ and fixed $U,Q\geq0$ with $U+Q>0$. Let $L,a,b$ be given by \eqref{eq:L} and \eqref{eq:ab}, and assume $L\geq1+U$. Under the spherical correlation promise, a randomized data structure has expected space
 \[
- S\leq n^{1+U}\exp\!\bigl(O((\log n)^{1/3})\bigr)\polylog(n)
+ S\leq d\,n^{1+U}\exp\!\bigl(O((\log n)^{1/3})\bigr)\polylog(n)
 \]
 and expected query time
 \[

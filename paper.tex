@@ -221,6 +221,13 @@ Fix $B\geq2$, $s\in[0,1)$, and positive $a,b\in(0,1]$. Let $Z_k$ be the number o
 \]
 \end{assumption}
 
+\paragraph{Why this input is nontrivial.} The tube argument controls the tilted first moment, but it does not by itself prove that a leaf survives. If $Z_k$ denotes the number of common active leaves and two leaves share a prefix of length $\ell$, a many-to-two decomposition contains terms of the form
+\[
+ B^{2k-\ell}\,\mathbb E\left[\mathbf 1_{A_\ell}
+ h_{k-\ell}(S_\ell)^2\right],
+\]
+where $A_\ell$ is prefix survival and $h_m$ is the descendant survival function. At criticality these shared-prefix terms can make $\mathbb E Z_k^2/(\mathbb E Z_k)^2$ stretched-exponential. Controlling them is exactly the discrete cone-absorption theorem isolated in the assumption.
+
 \begin{remark}
 The one-dimensional statement is the discrete analogue of critical branching Brownian motion with absorption. Berestycki, Berestycki, and Schweinsberg prove
 \[

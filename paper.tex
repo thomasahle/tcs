@@ -214,17 +214,12 @@ The corresponding bound for a query is $N^{1-b^2}k^{O(1)}$. If $b=1$, the right 
 
 The endpoint tail calculation alone is not enough. Leaves share prefixes, and the active leaves can occur in a small number of clusters. We isolate the following probabilistic input. Its one-dimensional continuous-time analogue is known, while the exact discrete two-coordinate statement is the remaining technical lemma for this implementation.
 
-\begin{lemma}[Critical bivariate Gaussian branching]
-\label{lem:critical}
-Fix $B\geq2$, $s\in[0,1)$, and nondegenerate $a,b\in(0,1]$. Let $Z_k$ be the number of depth-$k$ leaves whose two correlated score walks, of one-step correlation $s$, stay above the two linear barriers with endpoints $a\sqrt{2k\log B}$ and $b\sqrt{2k\log B}$. Suppose $J_s(a,b)=1$. There are constants $C,c>0$ depending only on $B,s,a,b$ such that
+\begin{assumption}[Critical bivariate Gaussian branching]
+\label{ass:critical}
+Fix $B\geq2$, $s\in[0,1)$, and positive $a,b\in(0,1]$. Let $Z_k$ be the number of depth-$k$ leaves whose two correlated score walks, of one-step correlation $s$, stay above the two linear barriers with endpoints $a\sqrt{2k\log B}$ and $b\sqrt{2k\log B}$. Suppose $J_s(a,b)=1$. There are constants $C,c>0$ depending only on $B,s,a,b$ such that
 \[
  \Prb[Z_k>0]\geq k^{-C}\exp(-Ck^{1/3}).
 \]
-For the one-dimensional critical boundary the matching upper bound has the form
-\[
- \Prb[Z_k>0]\leq k^C\exp(-ck^{1/3}).
-\]
-The same exponent is the required assertion for the coordinatewise two-dimensional barrier.
 \end{assumption}
 
 \begin{remark}
@@ -233,11 +228,10 @@ The one-dimensional statement is the discrete analogue of critical branching Bro
  \Prb[\text{survival to time }t]
  =\exp\!\left(-\bigl(3\pi^2t\bigr)^{1/3}+O((\log t)^2)\right)
 \]
-up to polynomial factors in the starting position. A two-coordinate version follows from the same spine change of measure. After whitening, the two barriers form a fixed wedge. Restricting the spine to a tube of width $k^{1/3}$ around its tilted drift costs $\exp(-O(k^{1/3}))$, and the one-dimensional critical estimate supplies the remaining factor. This is the standard fixed-dimensional cone extension. For this note, only the lower bound is needed. The lemma is the precise place where the stretched-exponential overhead enters. Readers who want a completely formal discrete statement can take the displayed lemma as the probabilistic input to the data-structure theorem.
+up to polynomial factors in the starting position. A two-coordinate version follows from the same spine change of measure. After whitening, the two barriers form a fixed wedge. Restricting the spine to a tube of width $k^{1/3}$ around its tilted drift costs $\exp(-O(k^{1/3}))$, and the one-dimensional critical estimate supplies the remaining factor. This is the standard fixed-dimensional cone extension. For this note, only the lower bound is needed. The assumption is the precise place where the stretched-exponential overhead enters. Readers who want a completely formal discrete statement can take the displayed assumption as the probabilistic input to the data-structure theorem.
 \end{remark}
 
-\begin{proof}[Proof sketch and status]
-After multiplying all scores by $\sqrt{k}$, the increments have unit variance and subtracting the two linear barriers gives a branching random walk with constant negative drift. It is killed when either coordinate becomes negative. The identity $J_s(a,b)=1$ says that the associated exponential martingale is critical. A spine change of measure turns this process into a centered killed walk along a distinguished path. Restricting the spine to the standard critical window of width $O(k^{1/3})$ and applying the many-to-one identity gives a lower bound for the original survival event. The one-dimensional absorbing estimate supplies the factor $\exp(-Ck^{1/3})$. Whitening the two coordinates changes the positive quadrant into a fixed wedge, so a tube around the tilted drift costs only another $\exp(-O(k^{1/3}))$ factor.\end{proof}
+\paragraph{Motivation and status.} After multiplying all scores by $\sqrt{k}$, the increments have unit variance and subtracting the two linear barriers gives a branching random walk with constant negative drift. It is killed when either coordinate becomes negative. The identity $J_s(a,b)=1$ says that the associated exponential martingale is critical. A spine change of measure turns this process into a centered killed walk along a distinguished path. Restricting the spine to the standard critical window of width $O(k^{1/3})$ and applying the many-to-one identity gives a lower bound for the original survival event. The one-dimensional absorbing estimate supplies the factor $\exp(-Ck^{1/3})$. Whitening the two coordinates changes the positive quadrant into a fixed wedge, so a tube around the tilted drift costs only another $\exp(-O(k^{1/3}))$ factor.
 
 The estimate also explains why simply replacing the factor by a polylogarithm is not a bookkeeping improvement. At critical drift the loss is a survival probability. Lowering the barrier by $h$ can increase survival, but it raises the endpoint counts by approximately $\exp(\Theta(h\sqrt{\log N}))$. Taking $h=\Theta(k^{1/3}/\sqrt{k})$ merely transfers the same stretched-exponential loss to space and query exponents.
 
@@ -282,8 +276,8 @@ Lemma~\ref{lem:far} gives $L\geq1+U$, so this is at most $n^Q\polylog(n)$. Summi
 \begin{remark}[Critical endpoints]
 If $Q=0$, then $b=1$ and query traversal is only $k^{O(1)}$ per tree. If $U=0$, then $a=1$ and the expected data incidence is linear up to the critical-survival factor. Thus the construction covers the near-linear-space and query-zero endpoints of the spherical promise.\end{remark}
 
-\begin{remark}[Random access to edge vectors]
-The tree contains $N$ leaves, but it does not require $N d$ words of stored random vectors. An edge vector is a random function of its address and a tree seed. The dictionaries contain only point incidences. If a fully explicit finite-precision implementation is desired, a $k$-wise independent Gaussian surrogate or a standard pseudorandom generator can be used, with an additional polylogarithmic seed. This implementation detail is independent of the critical survival calculation.
+\begin{remark}[Lazy materialization]
+The tree contains $N$ mathematical leaves, but the implementation stores vectors only at nonempty data nodes. Empty subtrees are never materialized. Since each nonempty node has at least one data incidence, the $Bd$ words needed for its outgoing vectors are covered by the incidence bound up to a factor $Bd$. The theorem is therefore stated in the standard real-RAM model with independent Gaussian samples at each materialized node. A finite-bit pseudorandom implementation would require an additional concentration argument and is outside this note.
 \end{remark}
 
 \section{Composition with the Euclidean recursion}

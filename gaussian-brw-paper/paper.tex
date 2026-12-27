@@ -7,6 +7,7 @@
 \usepackage{booktabs}
 \usepackage{bm}
 \usepackage{tikz}
+\usepackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,fit,calc}
 
 \newtheorem{theorem}{Theorem}[section]
@@ -601,6 +602,62 @@ A high-arity cross-polytope construction has only polylogarithmic Mills factors 
 \caption{The square-root exponent frontier. The BRW construction fixes a point on or above this frontier and incurs the stretched-exponential critical-survival overhead.}
 \label{fig:frontier}
 \end{figure}
+
+\section{Finite experimental comparison}
+\label{sec:experiments}
+
+The asymptotic statements in this note are analytic. To check that the
+barrier traversal has a practical effect at finite depth, we ran a reproducible
+Monte Carlo comparison against a flat Gaussian-filter baseline. The experiment
+is included in \texttt{experiments/compare\_brw\_flat.py}; it uses NumPy and Matplotlib,
+and writes \texttt{results.csv} and \texttt{query-work.png}.
+
+For $c=2$ the boundary correlation is $s=3/4$. We use the balanced threshold
+$a=b=\sqrt{(1+s)/2}$, binary branching, and depths
+$k\in\{8,10,12,14,16\}$. Each trial samples the same type of correlated
+Gaussian score pair on every edge or flat filter. The BRW query tests the two
+children of every live query prefix. The flat baseline tests all $N=2^k$
+filters. We report a second flat baseline with the same additive slack as the
+BRW barrier. For each method, the number of independent tables is chosen from
+the measured one-table hit probability to target 95 percent success.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$N$ & BRW hit & flat hit & flat+slack hit & BRW work & flat+slack work & speedup \\
+\midrule
+256   & .938 & .048 & .414 & 769    & 1,536    & 2.0$\times$ \\
+1,024 & .958 & .040 & .464 & 1,281  & 5,120    & 4.0$\times$ \\
+4,096 & .974 & .030 & .466 & 4,706  & 20,480   & 4.4$\times$ \\
+16,384& .988 & .040 & .524 & 17,606 & 81,920   & 4.7$\times$ \\
+65,536& .994 & .046 & .564 & 64,220 & 262,144  & 4.1$\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Monte Carlo comparison with 500 trials per depth. Work is the
+estimated number of query child/filter tests needed for 95 percent success.
+The final column compares BRW with the flat baseline using the same slack.}
+\label{tab:experiment}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.86\linewidth]{experiments/query-work.png}
+\caption{Measured query work. The BRW traversal grows more slowly than a flat
+scan even after accounting for the independent-table repetitions needed for 95
+percent success.}
+\label{fig:experiment}
+\end{figure}
+
+The finite experiment supports the intended engineering claim: for these
+parameters, BRW reduces filter-location work by roughly a factor of four over a
+flat scan with the same slack. The fitted log--log slopes over this small range
+are approximately $0.83$ for BRW and $0.94$ for the same-slack flat scan. These
+numbers are not asymptotic estimates and do not prove an ANN theorem. They also
+do not compare against every optimized implementation of ALRW. Their purpose is
+to verify that the proposed prefix traversal is doing useful work rather than
+merely rewriting an exhaustive scan.
 
 \section{Proof status}
 

@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Finite Monte Carlo comparison of BRW traversal and flat Gaussian filters.
+
+This is an experiment, not a proof.  Both schemes use the same Gaussian
+thresholds and the same exact near correlation.  The flat baseline scans all
+N iid filters.  BRW reports only prefixes passing its slackened barrier.
+Repetition counts are chosen from the measured single-table hit probabilities
+so that the two schemes target the same 95% success probability.
+"""
+from __future__ import annotations
+import csv
+import math
+from pathlib import Path
+import numpy as np
+import matplotlib.pyplot as plt
+
+SEED = 20261227
+B = 2
+S = 0.75                 # c=2 spherical boundary correlation
+A = math.sqrt((1 + S) / 2)  # balanced ALRW thresholds
+OMEGA_CONSTANT = 1.0
+TRIALS = 500
+KS = [8, 10, 12, 14, 16]
+
+
+def brw_trial(k: int, rng: np.random.Generator) -> tuple[bool, int, int]:
+    """Return (near hit, query child tests, data leaf incidences) for one tree."""
+    omega = OMEGA_CONSTANT * k ** (1 / 3)
+    qscore = np.array([0.0])
+    dscore = np.array([0.0])
+    qlive = np.array([True])
+    dlive = np.array([True])
+    tests = 0
+    for depth in range(1, k + 1):
+        parents = qscore.size
+        # All nodes are generated so the data and query trees share edges.
+        zq = rng.standard_normal((parents, B))
+        zd = rng.standard_normal((parents, B))
+        qinc = zq / math.sqrt(k)
+        dinc = (S * zq + math.sqrt(1 - S * S) * zd) / math.sqrt(k)
+        qscore = np.repeat(qscore, B) + qinc.reshape(-1)
+        dscore = np.repeat(dscore, B) + dinc.reshape(-1)
+        parent_q = np.repeat(qlive, B)
+        parent_d = np.repeat(dlive, B)
+        threshold_q = (depth / k) * A * math.sqrt(2 * math.log(B))
+        threshold_d = threshold_q
+        qlive = parent_q & (qscore >= threshold_q - omega / math.sqrt(k))
+        dlive = parent_d & (dscore >= threshold_d - omega / math.sqrt(k))
+        tests += B * int(parent_q.sum())
+    hit = bool(np.any(qlive & dlive))
+    return hit, tests, int(dlive.sum())
+
+
+def flat_trial(k: int, rng: np.random.Generator, slack: bool = False) -> tuple[bool, int, int]:
+    """Return (near hit, filters scanned, candidate leaves) for one flat table."""
+    N = B ** k
+    zq = rng.standard_normal(N)
+    zd = rng.standard_normal(N)
+    q = zq
+    d = S * zq + math.sqrt(1 - S * S) * zd
+    threshold = A * math.sqrt(2 * math.log(N))
+    if slack:
+        threshold -= OMEGA_CONSTANT * k ** (1 / 3) / math.sqrt(k)
+    qok = q >= threshold
+    dok = d >= threshold
+    return bool(np.any(qok & dok)), N, int(np.sum(qok & dok))
+
+
+def repeats(p: float, target: float = .95) -> int:
+    if p <= 0:
+        return 10**9
+    if p >= 1:
+        return 1
+    return int(math.ceil(math.log1p(-target) / math.log1p(-p)))
+
+
+def main() -> None:
+    rng = np.random.default_rng(SEED)
+    rows = []
+    for k in KS:
+        brw_hits, brw_tests, brw_data = [], [], []
+        flat_hits, flat_tests, flat_data = [], [], []
+        flat_slack_hits, flat_slack_tests = [], []
+        for _ in range(TRIALS):
+            h, t, d = brw_trial(k, rng)
+            brw_hits.append(h); brw_tests.append(t); brw_data.append(d)
+            h, t, d = flat_trial(k, rng)
+            flat_hits.append(h); flat_tests.append(t); flat_data.append(d)
+            h, t, _ = flat_trial(k, rng, slack=True)
+            flat_slack_hits.append(h); flat_slack_tests.append(t)
+        p_b = float(np.mean(brw_hits)); p_f = float(np.mean(flat_hits)); p_fs = float(np.mean(flat_slack_hits))
+        r_b = repeats(p_b); r_f = repeats(p_f); r_fs = repeats(p_fs)
+        rows.append({
+            "k": k, "N": B ** k,
+            "brw_hit": p_b, "flat_hit": p_f, "flat_slack_hit": p_fs,
+            "brw_repetitions_95": r_b, "flat_repetitions_95": r_f, "flat_slack_repetitions_95": r_fs,
+            "brw_query_tests_per_table": float(np.mean(brw_tests)),
+            "flat_query_tests_per_table": float(np.mean(flat_tests)),
+            "brw_data_leaves_per_table": float(np.mean(brw_data)),
+            "flat_candidates_per_table": float(np.mean(flat_data)),
+            "brw_query_tests_95": r_b * float(np.mean(brw_tests)),
+            "flat_query_tests_95": r_f * float(np.mean(flat_tests)),
+            "flat_slack_query_tests_95": r_fs * float(np.mean(flat_slack_tests)),
+        })
+    out = Path(__file__).with_name("results.csv")
+    with out.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows)
+    fig, ax = plt.subplots(figsize=(6.2, 4.0))
+    Ns = [r["N"] for r in rows]
+    ax.loglog(Ns, [r["brw_query_tests_95"] for r in rows], "o-", label="BRW traversal")
+    ax.loglog(Ns, [r["flat_query_tests_95"] for r in rows], "s--", label="flat scan, no slack")
+    ax.loglog(Ns, [r["flat_slack_query_tests_95"] for r in rows], "^:", label="flat scan, same slack")
+    ax.set_xlabel("number of filters $N$")
+    ax.set_ylabel("estimated tests for 95% hit probability")
+    ax.grid(True, which="both", alpha=.25); ax.legend(); fig.tight_layout()
+    fig.savefig(Path(__file__).with_name("query-work.png"), dpi=180)
+    print("k,N,BRW hit,flat hit,flat+slack hit,BRW work,flat work,flat+slack work")
+    for r in rows:
+        print(f"{r['k']},{r['N']},{r['brw_hit']:.3f},{r['flat_hit']:.3f},"
+              f"{r['flat_slack_hit']:.3f},{r['brw_query_tests_95']:.1f},{r['flat_query_tests_95']:.1f},"
+              f"{r['flat_slack_query_tests_95']:.1f}")
+
+if __name__ == "__main__":
+    main()

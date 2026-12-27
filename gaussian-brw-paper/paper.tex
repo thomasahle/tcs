@@ -652,7 +652,8 @@ The final column compares BRW with the flat baseline using the same slack.}
 \includegraphics[width=.86\linewidth]{experiments/query-work.png}
 \caption{Measured query work. The BRW traversal grows more slowly than a flat
 scan even after accounting for the independent-table repetitions needed for 95
-percent success.}
+percent success. Values are divided by the balanced baseline
+$n^\rho=N^{1/8}$, where $\rho=1/7$ and $N=n^{8/7}$.}
 \label{fig:experiment}
 \end{figure}
 
@@ -685,8 +686,9 @@ fixed.
 \includegraphics[width=.86\linewidth]{experiments/parameter-sweep.png}
 \caption{Parameter sweep at approximately fixed $N$. Solid curves show BRW
 work and dashed curves show the flat same-slack baseline. The right panel
-reports their ratio. Larger tube slack improves the one-table survival rate,
-while the best finite work depends on the branching factor.}
+reports their ratio. The left panel is divided by $n^\rho=N^{1/8}$.
+Larger tube slack improves the one-table survival rate, while the best finite
+work depends on the branching factor.}
 \label{fig:sweep}
 \end{figure}
 

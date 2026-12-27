@@ -18,6 +18,11 @@ SEED = 20261227
 B = 2
 S = 0.75                 # c=2 spherical boundary correlation
 A = math.sqrt((1 + S) / 2)  # balanced ALRW thresholds
+# At the balanced point, N=n^L with L=1+rho. Therefore n^rho is
+# N^(rho/L), which is N^(1/8) for c=2. The plots divide by this quantity.
+RHO = (1 - S) / (1 + S)
+L = 1 + RHO
+N_RHO_EXPONENT = RHO / L
 OMEGA_CONSTANT = 1.0
 TRIALS = 2000
 KS = [8, 10, 12, 14, 16]
@@ -142,11 +147,16 @@ def main() -> None:
         w = csv.DictWriter(f, fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows)
     fig, ax = plt.subplots(figsize=(6.2, 4.0))
     Ns = [r["N"] for r in rows]
-    ax.loglog(Ns, [r["brw_query_tests_95"] for r in rows], "o-", label="BRW traversal")
-    ax.loglog(Ns, [r["flat_query_tests_95"] for r in rows], "s--", label="flat scan, no slack")
-    ax.loglog(Ns, [r["flat_slack_query_tests_95"] for r in rows], "^:", label="flat scan, same slack")
+    normalization = [N ** N_RHO_EXPONENT for N in Ns]
+    ax.loglog(Ns, [r["brw_query_tests_95"] / z for r, z in zip(rows, normalization)],
+              "o-", label="BRW traversal")
+    ax.loglog(Ns, [r["flat_query_tests_95"] / z for r, z in zip(rows, normalization)],
+              "s--", label="flat scan, no slack")
+    ax.loglog(Ns, [r["flat_slack_query_tests_95"] / z for r, z in zip(rows, normalization)],
+              "^:", label="flat scan, same slack")
     ax.set_xlabel("number of filters $N$")
-    ax.set_ylabel("estimated tests for 95% hit probability")
+    ax.set_ylabel(r"estimated tests / $n^\rho$ for 95\% hit probability")
+    ax.set_title(r"Overhead-normalized work ($n^\rho=N^{1/8}$)")
     ax.grid(True, which="both", alpha=.25); ax.legend(); fig.tight_layout()
     fig.savefig(Path(__file__).with_name("query-work.png"), dpi=180)
     print("k,N,BRW hit (95% CI),flat hit (95% CI),flat+slack hit (95% CI),BRW work,flat work,flat+slack work")

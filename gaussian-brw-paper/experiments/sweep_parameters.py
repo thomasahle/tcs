@@ -69,6 +69,8 @@ def main() -> None:
                 "flat_slack_hit": p_f, "flat_slack_hit_lo95": f_lo,
                 "flat_slack_hit_hi95": f_hi, "flat_slack_repetitions_95": reps_f,
                 "flat_slack_work95": flat_work,
+                "brw_work95_over_nrho": brw_work / N ** exp.N_RHO_EXPONENT,
+                "flat_slack_work95_over_nrho": flat_work / N ** exp.N_RHO_EXPONENT,
                 "speedup": flat_work / brw_work if brw_work > 0 else math.inf,
             })
 
@@ -82,16 +84,16 @@ def main() -> None:
     fig, (ax_work, ax_speed) = plt.subplots(1, 2, figsize=(10.2, 4.0))
     for omega in OMEGAS:
         subset = [r for r in rows if r["omega"] == omega]
-        line, = ax_work.plot(labels, [r["brw_work95"] for r in subset], "o-",
+        line, = ax_work.plot(labels, [r["brw_work95_over_nrho"] for r in subset], "o-",
                              label=fr"BRW, $\omega={omega}$")
         color = line.get_color()
-        ax_work.plot(labels, [r["flat_slack_work95"] for r in subset], "s--",
+        ax_work.plot(labels, [r["flat_slack_work95_over_nrho"] for r in subset], "s--",
                      color=color, alpha=0.45, label=fr"flat, $\omega={omega}$")
         ax_speed.plot(labels, [r["speedup"] for r in subset], "o-",
                       color=color, label=fr"$\omega={omega}$")
     ax_work.set_yscale("log")
-    ax_work.set_ylabel("estimated tests for 95% hit probability")
-    ax_work.set_title("Traversal and flat work")
+    ax_work.set_ylabel(r"estimated tests / $n^\rho$ for 95% hit probability")
+    ax_work.set_title(r"Overhead-normalized work ($n^\rho=N^{1/8}$)")
     ax_work.grid(True, which="both", alpha=.25)
     ax_work.legend(fontsize=8, ncol=2)
     ax_speed.set_yscale("log")

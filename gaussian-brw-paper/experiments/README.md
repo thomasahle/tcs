@@ -26,6 +26,11 @@ summary. The hit-rate columns also include Wilson 95 percent confidence bounds
 attaching confidence intervals to the plug-in repetition estimate.
 `query-work.png` plots the estimated query work.
 
+The plotted work is normalized by the balanced ALRW term \(n^\rho\). In this
+experiment \(c=2\), so \(\rho=1/7\), \(N=n^{1+\rho}=n^{8/7}\), and the
+normalizing factor is \(n^\rho=N^{1/8}\). The CSV retains the unnormalized work
+columns and also records the normalized sweep values.
+
 The edge increments in the simulation have variance `1/k`. Accordingly, the
 BRW endpoint barrier is `(j/k)*A*sqrt(2*k*log(B))`, and the slack is
 `omega/sqrt(k)`. Keeping this normalization is essential for reproducing the

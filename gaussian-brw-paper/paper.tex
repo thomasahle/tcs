@@ -302,6 +302,15 @@ For $w=(w_1,w_2)\geq0$, write
  \qquad h_W(z)=w_1|z_1|+w_2|z_2|.
 \]
 
+The next proof uses two standard analytic inequalities. We state their exact
+roles so that the formal and non-formal parts are separated. Anderson's
+inequality is used only to lower-bound the probability of a Gaussian endpoint
+ball when the starting point lies on the boundary. The weak-$L^1$ Doob
+inequality is used only to upper-bound the probability that the squared norm
+of a centered Gaussian walk exits a larger ball. Both inequalities are
+independent of the ANN construction and of the three scope exclusions stated
+in Section~\ref{sec:spherical}.
+
 \begin{lemma}[Gaussian centered-walk tube]
 \label{lem:gaussian-tube}
 There is a universal constant $C$ such that, for every $k\geq1$, if
@@ -744,8 +753,10 @@ and traversal bounds proved above. It never substitutes a larger near
 correlation, a finite-bit generator, or an Euclidean recursion estimate. The
 three exclusions are therefore scope conditions rather than omitted lemmas.
 The accompanying Lean files check the exponent algebra, the finite counting
-and second-moment bookkeeping, the scalar Gaussian Chernoff inequality, and
-the deterministic tube geometry. The two-dimensional Gaussian tube estimate,
+and second-moment bookkeeping, the scalar Gaussian Chernoff inequality, the
+scalar Gaussian translation likelihood ratio, the generic weak-$L^1$ Doob
+inequality, and the deterministic tube geometry. The two-dimensional Gaussian
+tube estimate,
 its change-of-measure continuation bound, and the complete data-structure
 resource theorem remain proved in the text from the stated analytic
 inequalities. They are not claimed to be a full mechanized probability

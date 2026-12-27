@@ -12,6 +12,8 @@ The spherical theorem is now unconditional for the stated exact-correlation plan
 
 The main document is [`gaussian-brw-paper/paper.tex`](gaussian-brw-paper/paper.tex). The intended result is an expository technical note rather than a claim of a new unconditional improvement over the known state of the art.
 
+The finite BRW-versus-flat-filter experiment is in [`gaussian-brw-paper/experiments/`](gaussian-brw-paper/experiments/). It includes the deterministic-seed script, raw CSV data, and plot. The experiment is evidence about finite query work, not an asymptotic proof.
+
 The comparison with the Mogul branching-random-walk notes is in
 [`gaussian-brw-paper/mogul-comparison.md`](gaussian-brw-paper/mogul-comparison.md).
 It records the notation map and the second-moment argument used to make the

@@ -234,9 +234,9 @@ There are $B^j$ nodes at depth $j$, and the barrier event is contained in the
 endpoint event. Therefore
 \begin{equation}\label{eq:node-count}
  \E[\#\text{ active nodes for }x]
- \leq N^{1-a^2}\exp(O(\omega))\poly(k).
+ \leq N^{1-a^2}\exp(O(\omega))\operatorname{poly}(k).
 \end{equation}
-The corresponding bound for a query is $N^{1-b^2}\exp(O(\omega))\poly(k)$. Since
+The corresponding bound for a query is $N^{1-b^2}\exp(O(\omega))\operatorname{poly}(k)$. Since
 $\omega=O(k^{1/3})$ and $k=\Theta(\log n)$, this is the displayed
 $\exp(O((\log n)^{1/3}))$ overhead. The Chernoff estimate is also valid at
 the endpoint $b=1$, where the polynomial factor is the only remaining depth
@@ -422,12 +422,12 @@ Take $N=n^L$ rounded to a power of $B$ and put $k=\log_B N$. Build
 \]
 independent trees. In one tree, a data point has at most
 \[
- N^{1-a^2}\exp(O(\omega))\poly(k)=n^U\exp(O(k^{1/3}))\poly(k)
+ N^{1-a^2}\exp(O(\omega))\operatorname{poly}(k)=n^U\exp(O(k^{1/3}))\operatorname{poly}(k)
 \]
 active leaves in expectation by \eqref{eq:node-count}. The total expected
 number of data incidences is therefore at most
-$n^{1+U}\exp(O(k^{1/3}))\poly(k)$ per tree. A query visits at most
-$n^Q\exp(O(k^{1/3}))\poly(k)$ active nodes per tree.
+$n^{1+U}\exp(O(k^{1/3}))\operatorname{poly}(k)$ per tree. A query visits at most
+$n^Q\exp(O(k^{1/3}))\operatorname{poly}(k)$ active nodes per tree.
 
 For a near pair, the endpoint rate is $J_s(a,b)=1$ by
 Lemma~\ref{lem:near-rate}. After multiplication by $\sqrt{k}$, the pair of
@@ -454,11 +454,11 @@ two-coordinate bound \eqref{eq:slack-two-tail} gives, at depth $j$,
 Consequently the expected number of far candidate incidences in one tree is
 at most
 \[
- n\,N\,N^{-a^2-b^2}\exp(O(\omega))\poly(k)
- =n^{1-L+U+Q}\exp(O(k^{1/3}))\poly(k).
+ n\,N\,N^{-a^2-b^2}\exp(O(\omega))\operatorname{poly}(k)
+ =n^{1-L+U+Q}\exp(O(k^{1/3}))\operatorname{poly}(k).
 \]
 Lemma~\ref{lem:far} gives $L\geq1+U$, so this is at most
-$n^Q\exp(O(k^{1/3}))\poly(k)$. Summing over the $R$ trees gives the asserted
+$n^Q\exp(O(k^{1/3}))\operatorname{poly}(k)$. Summing over the $R$ trees gives the asserted
 query bound. Exact distance verification removes every false candidate. All
 resource bounds are in expectation over the preprocessing randomness, as stated.
 \end{proof}

@@ -21,8 +21,8 @@ The checked files are:
   likelihood ratio.
 - `BRW/Doob.lean` exposes Mathlib's weak-$L^1$ Doob inequality in the form used
   by the tube proof.
-- `BRW/TubeElementary.lean` proves the deterministic norm, path-event, and
-  finite union-bound implications used by the tube argument.
+- `BRW/TubeElementary.lean` proves the deterministic norm and path-event
+  implications used by the tube argument.
 
 The paper's two-dimensional Gaussian tube estimate, Anderson shift inequality,
 full product-path construction, and the complete spherical data-structure

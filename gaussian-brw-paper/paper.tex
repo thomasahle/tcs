@@ -615,7 +615,9 @@ and writes \texttt{results.csv} and \texttt{query-work.png}.
 For $c=2$ the boundary correlation is $s=3/4$. We use the balanced threshold
 $a=b=\sqrt{(1+s)/2}$, binary branching, and depths
 $k\in\{8,10,12,14,16\}$. Each trial samples the same type of correlated
-Gaussian score pair on every edge or flat filter. The BRW query tests the two
+Gaussian score pair on every edge or flat filter. This is exact for the planted
+spherical model: only the two-dimensional projection onto the data/query span
+is relevant, so no finite-dimensional approximation is being simulated. The BRW query tests the two
 children of every live query prefix. The flat baseline tests all $N=2^k$
 filters. We report a second flat baseline with the same additive slack as the
 BRW barrier. For each method, the number of independent tables is chosen from
@@ -628,14 +630,14 @@ the measured one-table hit probability to target 95 percent success.
 \toprule
 $N$ & BRW hit & flat hit & flat+slack hit & BRW work & flat+slack work & speedup \\
 \midrule
-256   & .938 & .048 & .414 & 769    & 1,536    & 2.0$\times$ \\
-1,024 & .958 & .040 & .464 & 1,281  & 5,120    & 4.0$\times$ \\
-4,096 & .974 & .030 & .466 & 4,706  & 20,480   & 4.4$\times$ \\
-16,384& .988 & .040 & .524 & 17,606 & 81,920   & 4.7$\times$ \\
-65,536& .994 & .046 & .564 & 64,220 & 262,144  & 4.1$\times$ \\
+256   & .930 & .049 & .449 & 763    & 1,536    & 2.0$\times$ \\
+1,024 & .960 & .041 & .486 & 1,303  & 5,120    & 3.9$\times$ \\
+4,096 & .978 & .037 & .462 & 4,709  & 20,480   & 4.3$\times$ \\
+16,384& .981 & .032 & .464 & 17,218 & 81,920   & 4.8$\times$ \\
+65,536& .991 & .028 & .507 & 64,314 & 327,680  & 5.1$\times$ \\
 \bottomrule
 \end{tabular}
-\caption{Monte Carlo comparison with 500 trials per depth. Work is the
+\caption{Monte Carlo comparison with 2000 trials per depth. Work is the
 estimated number of query child/filter tests needed for 95 percent success.
 The final column compares BRW with the flat baseline using the same slack.}
 \label{tab:experiment}
@@ -653,7 +655,7 @@ percent success.}
 The finite experiment supports the intended engineering claim: for these
 parameters, BRW reduces filter-location work by roughly a factor of four over a
 flat scan with the same slack. The fitted log--log slopes over this small range
-are approximately $0.83$ for BRW and $0.94$ for the same-slack flat scan. These
+are approximately $0.83$ for BRW and $0.97$ for the same-slack flat scan. These
 numbers are not asymptotic estimates and do not prove an ANN theorem. They also
 do not compare against every optimized implementation of ALRW. Their purpose is
 to verify that the proposed prefix traversal is doing useful work rather than

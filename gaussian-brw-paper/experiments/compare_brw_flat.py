@@ -19,7 +19,7 @@ B = 2
 S = 0.75                 # c=2 spherical boundary correlation
 A = math.sqrt((1 + S) / 2)  # balanced ALRW thresholds
 OMEGA_CONSTANT = 1.0
-TRIALS = 500
+TRIALS = 2000
 KS = [8, 10, 12, 14, 16]
 
 

@@ -6,7 +6,10 @@ Run
 python3 compare_brw_flat.py
 ```
 
-The script uses a fixed random seed and 500 trials at each depth. It compares
+The script uses a fixed random seed and 2000 trials at each depth. The score
+pairs are sampled directly as correlated Gaussians, which is exact for a fixed
+planted spherical pair because all other coordinates are irrelevant to the
+filter scores. It compares
 three finite-table experiments:
 
 * `BRW traversal` tests children of live query prefixes and uses the

@@ -187,7 +187,7 @@ For every directed edge $e$ of the mathematical tree sample an independent vecto
 \[
  g_e\sim N(0,I_d/k).
 \]
-The implementation is lazy. When a node receives its first data point, its $B$ outgoing vectors are sampled and stored. Empty subtrees are never materialized. Thus the stored edge vectors are bounded by $B$ times the number of nonempty data nodes, which is within a factor $d\polylog(n)$ of the data-incidence bound below. This avoids assuming that a short seed produces fully independent Gaussian vectors at all $N$ edges.
+The implementation is lazy. When a node receives its first data point, its $B$ outgoing vectors are sampled and stored. Empty subtrees are never materialized. Every nonempty node has an active leaf descendant, and a fixed active leaf has at most $k$ ancestors. Charging each nonempty node to one such descendant shows that the stored edge vectors are bounded by $B(k+1)$ times the number of data incidences, hence by a $d\polylog(n)$ factor in the JL-reduced setting. This avoids assuming that a short seed produces fully independent Gaussian vectors at all $N$ edges.
 
 For a unit vector $x$ and a node $v$ at depth $j$, define the path score
 \[
@@ -482,7 +482,10 @@ $\frac12t^{\mathsf T}\Sigma_s^{-1}t=\log B$. Proposition~\ref{prop:critical-surv
 gives a common tube leaf in one tree with probability at least
 $k^{-1}\exp(-O(k^{1/3}))$. Since the tube width is at most $\omega$ in both
 coordinates, every common tube leaf passes both slackened active tests. The
-$R$ independent trees therefore give constant success.
+$R$ independent trees therefore give constant success: if $p$ denotes the
+displayed one-tree lower bound, choosing the hidden constant in
+$R=k\exp(O(k^{1/3}))$ large enough makes $Rp\geq2$, and hence the failure
+probability is at most $(1-p)^R\leq e^{-2}$.
 
 For a far pair, the two endpoint scores have correlation at most zero. The
 two-coordinate bound \eqref{eq:slack-two-tail} gives, at depth $j$,
@@ -501,7 +504,28 @@ at most
 \]
 Lemma~\ref{lem:far} gives $L\geq1+U$, so this is at most
 $n^Q\exp(O(k^{1/3}))\operatorname{poly}(k)$. Summing over the $R$ trees gives the asserted
-query bound. Exact distance verification removes every false candidate. All
+query bound. We also account for the designated near point itself. Directly
+from \eqref{eq:L}--\eqref{eq:ab},
+\[
+ b^2-s^2a^2=\frac{(1+s^2)U+2s\sqrt{UQ}}{L},\qquad
+ a^2-s^2b^2=\frac{(1+s^2)Q+2s\sqrt{UQ}}{L}.
+\]
+Thus $b\geq sa$ and $a\geq sb$, so the coordinates of
+\[
+ \lambda=\Sigma_s^{-1}(b\sqrt{2\log B},a\sqrt{2\log B})
+\]
+are nonnegative. Exponential Markov with multiplier $\lambda$ therefore gives,
+at depth $j$, the endpoint bound
+\[
+ \Prb\left[S_v(q)\geq\ell_{z_q}(j)-\frac{\omega}{\sqrt{k}},\quad
+ S_v(x^\star)\geq\ell_{z_u}(j)-\frac{\omega}{\sqrt{k}}\right]
+ \leq B^{-j}\exp(O(\omega)),
+\]
+because $\frac12t^{\mathsf T}\Sigma_s^{-1}t=\log B$. The active-leaf event
+is contained in this endpoint event, so the expected number of buckets scanned
+for the near point in one tree is at most $\exp(O(\omega))$. There is only one
+designated near point, and after multiplying by $R$ this contribution is
+absorbed by $n^Q\exp(O(k^{1/3}))\operatorname{poly}(k)$. Exact distance verification removes every false candidate. All
 resource bounds are in expectation over the preprocessing randomness, as stated.
 \end{proof}
 
@@ -509,7 +533,7 @@ resource bounds are in expectation over the preprocessing randomness, as stated.
 If $Q=0$, then $b=1$ and query traversal is only $k^{O(1)}$ per tree. If $U=0$, then $a=1$ and the expected data incidence is linear up to the critical-survival factor. Thus the construction covers the near-linear-space and query-zero endpoints of the spherical promise.\end{remark}
 
 \begin{remark}[Lazy materialization]
-The tree contains $N$ mathematical leaves, but the implementation stores vectors only at nonempty data nodes. Empty subtrees are never materialized. Since each nonempty node has at least one data incidence, the $Bd$ words needed for its outgoing vectors are covered by the incidence bound up to a factor $Bd$. The theorem is therefore stated in the standard real-RAM model with independent Gaussian samples at each materialized node. A finite-bit pseudorandom implementation would require an additional concentration argument and is outside this note.
+The tree contains $N$ mathematical leaves, but the implementation stores vectors only at nonempty data nodes. Empty subtrees are never materialized. Charging each nonempty node to an active leaf below it gives at most $k+1$ charges per leaf, so the $Bd$ words for outgoing vectors cost at most a factor $B(k+1)d$ over the data-incidence bound. The theorem is therefore stated in the standard real-RAM model with independent Gaussian samples at each materialized node. A finite-bit pseudorandom implementation would require an additional concentration argument and is outside this note.
 \end{remark}
 
 \section{Composition with the Euclidean recursion}
@@ -707,7 +731,16 @@ The following statements are deliberately not claimed: extension from exact
 correlation $s$ to every correlation at least $s$; the finite-bit or
 pseudorandom implementation of Gaussian edge vectors; and the complete
 arbitrary-Euclidean dense-cluster recursion. These are separate issues and are
-not hidden assumptions in the spherical theorem.
+not hidden assumptions in the spherical theorem. More precisely, the proof of
+Theorem~\ref{thm:spherical} invokes only the exact-correlation promise, the
+real-RAM model with independent Gaussian samples, and the explicit candidate
+and traversal bounds proved above. It never substitutes a larger near
+correlation, a finite-bit generator, or an Euclidean recursion estimate. The
+three exclusions are therefore scope conditions rather than omitted lemmas.
+The accompanying Lean files check the finite counting algebra used in the
+second-moment bookkeeping; the Gaussian measure arguments are proved in the
+text from the stated analytic inequalities and are not claimed to be a full
+mechanized probability formalization.
 
 \section{Conclusion}
 

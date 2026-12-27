@@ -42,7 +42,13 @@ def brw_trial(k: int, rng: np.random.Generator) -> tuple[bool, int, int]:
         dscore = np.repeat(dscore, B) + dinc.reshape(-1)
         parent_q = np.repeat(qlive, B)
         parent_d = np.repeat(dlive, B)
-        threshold_q = (depth / k) * A * math.sqrt(2 * math.log(B))
+        # The edge scores have variance 1/k, so S_v has variance depth/k.
+        # The theorem's barrier is (depth/k) z with
+        # z=A*sqrt(2*log(N))=A*sqrt(2*k*log(B)).  Keeping the
+        # explicit sqrt(k) here is important.  Omitting it would simulate a
+        # much lower barrier and would make the comparison meaningless.
+        endpoint = A * math.sqrt(2 * k * math.log(B))
+        threshold_q = (depth / k) * endpoint
         threshold_d = threshold_q
         qlive = parent_q & (qscore >= threshold_q - omega / math.sqrt(k))
         dlive = parent_d & (dscore >= threshold_d - omega / math.sqrt(k))
@@ -74,6 +80,24 @@ def repeats(p: float, target: float = .95) -> int:
     return int(math.ceil(math.log1p(-target) / math.log1p(-p)))
 
 
+def wilson_interval(successes: int, trials: int, z: float = 1.959963984540054) -> tuple[float, float]:
+    """Two-sided Wilson 95% interval for a binomial success probability.
+
+    The Wilson interval behaves well for the small failure rates occurring in
+    this experiment, unlike a normal approximation clipped to ``[0, 1]``.
+    ``z`` is exposed only to make the confidence level explicit in the CSV
+    output and is otherwise kept at the standard 95% value.
+    """
+    if trials <= 0:
+        raise ValueError("trials must be positive")
+    phat = successes / trials
+    z2 = z * z
+    denom = 1.0 + z2 / trials
+    centre = (phat + z2 / (2.0 * trials)) / denom
+    radius = z / denom * math.sqrt(phat * (1.0 - phat) / trials + z2 / (4.0 * trials * trials))
+    return max(0.0, centre - radius), min(1.0, centre + radius)
+
+
 def main() -> None:
     rng = np.random.default_rng(SEED)
     rows = []
@@ -89,10 +113,16 @@ def main() -> None:
             h, t, _ = flat_trial(k, rng, slack=True)
             flat_slack_hits.append(h); flat_slack_tests.append(t)
         p_b = float(np.mean(brw_hits)); p_f = float(np.mean(flat_hits)); p_fs = float(np.mean(flat_slack_hits))
+        b_lo, b_hi = wilson_interval(int(np.sum(brw_hits)), TRIALS)
+        f_lo, f_hi = wilson_interval(int(np.sum(flat_hits)), TRIALS)
+        fs_lo, fs_hi = wilson_interval(int(np.sum(flat_slack_hits)), TRIALS)
         r_b = repeats(p_b); r_f = repeats(p_f); r_fs = repeats(p_fs)
         rows.append({
             "k": k, "N": B ** k,
             "brw_hit": p_b, "flat_hit": p_f, "flat_slack_hit": p_fs,
+            "brw_hit_lo95": b_lo, "brw_hit_hi95": b_hi,
+            "flat_hit_lo95": f_lo, "flat_hit_hi95": f_hi,
+            "flat_slack_hit_lo95": fs_lo, "flat_slack_hit_hi95": fs_hi,
             "brw_repetitions_95": r_b, "flat_repetitions_95": r_f, "flat_slack_repetitions_95": r_fs,
             "brw_query_tests_per_table": float(np.mean(brw_tests)),
             "flat_query_tests_per_table": float(np.mean(flat_tests)),
@@ -114,10 +144,12 @@ def main() -> None:
     ax.set_ylabel("estimated tests for 95% hit probability")
     ax.grid(True, which="both", alpha=.25); ax.legend(); fig.tight_layout()
     fig.savefig(Path(__file__).with_name("query-work.png"), dpi=180)
-    print("k,N,BRW hit,flat hit,flat+slack hit,BRW work,flat work,flat+slack work")
+    print("k,N,BRW hit (95% CI),flat hit (95% CI),flat+slack hit (95% CI),BRW work,flat work,flat+slack work")
     for r in rows:
-        print(f"{r['k']},{r['N']},{r['brw_hit']:.3f},{r['flat_hit']:.3f},"
-              f"{r['flat_slack_hit']:.3f},{r['brw_query_tests_95']:.1f},{r['flat_query_tests_95']:.1f},"
+        print(f"{r['k']},{r['N']},{r['brw_hit']:.3f} [{r['brw_hit_lo95']:.3f},{r['brw_hit_hi95']:.3f}],"
+              f"{r['flat_hit']:.3f} [{r['flat_hit_lo95']:.3f},{r['flat_hit_hi95']:.3f}],"
+              f"{r['flat_slack_hit']:.3f} [{r['flat_slack_hit_lo95']:.3f},{r['flat_slack_hit_hi95']:.3f}],"
+              f"{r['brw_query_tests_95']:.1f},{r['flat_query_tests_95']:.1f},"
               f"{r['flat_slack_query_tests_95']:.1f}")
 
 if __name__ == "__main__":

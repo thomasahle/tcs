@@ -21,7 +21,10 @@ three finite-table experiments:
 
 For each method, repetitions are chosen from the measured single-table hit
 probability to target 95 percent success. `results.csv` contains the complete
-summary and `query-work.png` plots the estimated query work.
+summary. The hit-rate columns also include Wilson 95 percent confidence bounds
+(`*_lo95` and `*_hi95`), which quantify Monte Carlo uncertainty without
+attaching confidence intervals to the plug-in repetition estimate.
+`query-work.png` plots the estimated query work.
 
 The experiment is deliberately modest. It is evidence that prefix traversal
 reduces finite query work. It is not a proof of an asymptotic ANN theorem and

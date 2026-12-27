@@ -24,24 +24,26 @@ KS = [8, 10, 12, 14, 16]
 
 
 def brw_trial(k: int, rng: np.random.Generator) -> tuple[bool, int, int]:
-    """Return (near hit, query child tests, data leaf incidences) for one tree."""
+    """Return (hit, query child tests, reached planted leaves) for one tree."""
     omega = OMEGA_CONSTANT * k ** (1 / 3)
+    # Keep only prefixes reached by the query.  Expanding dead prefixes would
+    # be an implementation detail of the simulator and must not be charged as
+    # query work.  ``dlive`` records whether the planted data point also passes
+    # the barrier on the same prefix.
     qscore = np.array([0.0])
     dscore = np.array([0.0])
-    qlive = np.array([True])
     dlive = np.array([True])
     tests = 0
     for depth in range(1, k + 1):
         parents = qscore.size
-        # All nodes are generated so the data and query trees share edges.
+        if parents == 0:
+            break
         zq = rng.standard_normal((parents, B))
         zd = rng.standard_normal((parents, B))
         qinc = zq / math.sqrt(k)
         dinc = (S * zq + math.sqrt(1 - S * S) * zd) / math.sqrt(k)
-        qscore = np.repeat(qscore, B) + qinc.reshape(-1)
-        dscore = np.repeat(dscore, B) + dinc.reshape(-1)
-        parent_q = np.repeat(qlive, B)
-        parent_d = np.repeat(dlive, B)
+        qchild = np.repeat(qscore, B) + qinc.reshape(-1)
+        dchild = np.repeat(dscore, B) + dinc.reshape(-1)
         # The edge scores have variance 1/k, so S_v has variance depth/k.
         # The theorem's barrier is (depth/k) z with
         # z=A*sqrt(2*log(N))=A*sqrt(2*k*log(B)).  Keeping the
@@ -50,10 +52,13 @@ def brw_trial(k: int, rng: np.random.Generator) -> tuple[bool, int, int]:
         endpoint = A * math.sqrt(2 * k * math.log(B))
         threshold_q = (depth / k) * endpoint
         threshold_d = threshold_q
-        qlive = parent_q & (qscore >= threshold_q - omega / math.sqrt(k))
-        dlive = parent_d & (dscore >= threshold_d - omega / math.sqrt(k))
-        tests += B * int(parent_q.sum())
-    hit = bool(np.any(qlive & dlive))
+        qkeep = qchild >= threshold_q - omega / math.sqrt(k)
+        dlive_child = np.repeat(dlive, B) & (dchild >= threshold_d - omega / math.sqrt(k))
+        qscore = qchild[qkeep]
+        dscore = dchild[qkeep]
+        dlive = dlive_child[qkeep]
+        tests += B * parents
+    hit = bool(np.any(dlive))
     return hit, tests, int(dlive.sum())
 
 
@@ -126,7 +131,7 @@ def main() -> None:
             "brw_repetitions_95": r_b, "flat_repetitions_95": r_f, "flat_slack_repetitions_95": r_fs,
             "brw_query_tests_per_table": float(np.mean(brw_tests)),
             "flat_query_tests_per_table": float(np.mean(flat_tests)),
-            "brw_data_leaves_per_table": float(np.mean(brw_data)),
+            "brw_reached_planted_leaves_per_table": float(np.mean(brw_data)),
             "flat_candidates_per_table": float(np.mean(flat_data)),
             "brw_query_tests_95": r_b * float(np.mean(brw_tests)),
             "flat_query_tests_95": r_f * float(np.mean(flat_tests)),

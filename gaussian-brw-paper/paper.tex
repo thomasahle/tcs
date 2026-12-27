@@ -617,8 +617,10 @@ $a=b=\sqrt{(1+s)/2}$, binary branching, and depths
 $k\in\{8,10,12,14,16\}$. Each trial samples the same type of correlated
 Gaussian score pair on every edge or flat filter. This is exact for the planted
 spherical model: only the two-dimensional projection onto the data/query span
-is relevant, so no finite-dimensional approximation is being simulated. The BRW query tests the two
-children of every live query prefix. The flat baseline tests all $N=2^k$
+is relevant, so no finite-dimensional approximation is being simulated. The
+edge increments have variance $1/k$, so the simulated barrier uses
+$(j/k)A\sqrt{2k\log B}$ and slack $\omega/\sqrt{k}$. The BRW query tests the
+two children of every live query prefix. The flat baseline tests all $N=2^k$
 filters. We report a second flat baseline with the same additive slack as the
 BRW barrier. For each method, the number of independent tables is chosen from
 the measured one-table hit probability to target 95 percent success.
@@ -630,11 +632,11 @@ the measured one-table hit probability to target 95 percent success.
 \toprule
 $N$ & BRW hit & flat hit & flat+slack hit & BRW work & flat+slack work & speedup \\
 \midrule
-256   & .930 & .049 & .449 & 763    & 1,536    & 2.0$\times$ \\
-1,024 & .960 & .041 & .486 & 1,303  & 5,120    & 3.9$\times$ \\
-4,096 & .978 & .037 & .462 & 4,709  & 20,480   & 4.3$\times$ \\
-16,384& .981 & .032 & .464 & 17,218 & 81,920   & 4.8$\times$ \\
-65,536& .991 & .028 & .507 & 64,314 & 327,680  & 5.1$\times$ \\
+256   & .100 & .045 & .451 & 670    & 1,280    & 1.9$\times$ \\
+1,024 & .070 & .040 & .467 & 1,365  & 5,120    & 3.8$\times$ \\
+4,096 & .055 & .034 & .474 & 2,233  & 20,480   & 9.2$\times$ \\
+16,384& .056 & .035 & .480 & 2,843  & 81,920   & 28.8$\times$ \\
+65,536& .037 & .030 & .510 & 5,764  & 327,680  & 56.9$\times$ \\
 \bottomrule
 \end{tabular}
 \caption{Monte Carlo comparison with 2000 trials per depth. Work is the
@@ -656,29 +658,33 @@ The hit-rate estimates in the CSV include Wilson 95\% intervals. They are
 useful for judging Monte Carlo noise, while the reported work remains a
 plug-in estimate because the repetition count is rounded from the measured
 one-table hit rate. The finite experiment supports the intended engineering claim: for these
-parameters, BRW reduces filter-location work by roughly a factor of four over a
-flat scan with the same slack. The fitted log--log slopes over this small range
-are approximately $0.83$ for BRW and $0.97$ for the same-slack flat scan. These
+parameters, BRW reduces filter-location work by factors ranging from about two
+at $N=256$ to about 57 at $N=65{,}536$ relative to a flat scan with the same
+slack. The fitted log--log slopes over this small range are approximately
+$0.36$ for BRW and $1.00$ for the same-slack flat scan. These
 numbers are not asymptotic estimates and do not prove an ANN theorem. They also
 do not compare against every optimized implementation of ALRW. Their purpose is
 to verify that the proposed prefix traversal is doing useful work rather than
 merely rewriting an exhaustive scan.
 
 We also swept the constant branching factor and the tube-width multiplier at
-approximately fixed $N$. The sweep uses 300 trials per configuration and is
-stored in the accompanying CSV file. The best measured choice was
-$B=8$, $k=5$, and tube multiplier $0.5$, with 0.977 one-table hit probability
-and 23,257 tests for 95 percent measured success. A flat scan with the same
-slack at $N=32,768$ required an estimated 557,056 tests. This is a roughly
-24-fold finite-size reduction. The sweep is an engineering optimization, not a
-change to the asymptotic theorem, whose constants remain fixed.
+approximately fixed $N$. The sweep uses 1,000 trials per configuration and is
+stored in the accompanying CSV file. The best measured BRW work was obtained
+with $B=8$, $k=5$, and tube multiplier $1.5$. It had a 0.555 one-table hit
+probability and 1,698 tests for 95 percent measured success. At the same
+$N=32,768$ and with the same slack, the flat baseline had measured hit
+probability 0.994 and required one table, or 32,768 filter tests. Thus the
+finite-size reduction was about 19-fold. The sweep is an engineering
+optimization, not a change to the asymptotic theorem, whose constants remain
+fixed.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=.86\linewidth]{experiments/parameter-sweep.png}
-\caption{Parameter sweep at approximately fixed $N$. Smaller tube slack is
-better until the measured hit probability becomes too small. The larger
-branching factors tested here reduce the finite traversal work.}
+\caption{Parameter sweep at approximately fixed $N$. Solid curves show BRW
+work and dashed curves show the flat same-slack baseline. The right panel
+reports their ratio. Larger tube slack improves the one-table survival rate,
+while the best finite work depends on the branching factor.}
 \label{fig:sweep}
 \end{figure}
 

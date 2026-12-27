@@ -6,6 +6,8 @@
 \usepackage{microtype}
 \usepackage{booktabs}
 \usepackage{bm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -146,12 +148,31 @@ The first statement follows from the far count in Section~\ref{sec:spherical}. T
 Multiplying the last inequality by $c^2$ gives \eqref{eq:alrw}.
 \end{proof}
 
-The Gaussian tail estimate used below is standard. If $(X,Y)$ is a standard bivariate normal pair of correlation $t$ and $a,b$ are fixed positive constants, then
-\begin{equation}\label{eq:tail}
- \Prb[X\geq a\sqrt{2\log N},\;Y\geq b\sqrt{2\log N}]
- =N^{-J_t(a,b)}(\log N)^{-O(1)}.
-\end{equation}
-The constants hidden by $O(1)$ depend only on a compact set of nondegenerate parameters. Linear barriers can only reduce the probability in \eqref{eq:tail}.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={font=\small},
+  edge/.style={draw=gray!70}, active/.style={draw=blue!75!black, very thick},
+  leaf/.style={circle,fill=black,inner sep=1.5pt}]
+  \node (r) at (0,0) {root};
+  \node (a) at (-2,-1.15) {}; \node (b) at (0,-1.15) {}; \node (c) at (2,-1.15) {};
+  \node (aa) at (-2.8,-2.3) {}; \node (ab) at (-1.2,-2.3) {};
+  \node (ba) at (-0.55,-2.3) {}; \node (bb) at (0.65,-2.3) {};
+  \node (ca) at (1.2,-2.3) {}; \node (cb) at (2.8,-2.3) {};
+  \draw[edge] (r)--(a); \draw[active] (r)--(b); \draw[edge] (r)--(c);
+  \draw[active] (a)--(aa); \draw[edge] (a)--(ab);
+  \draw[active] (b)--(ba); \draw[active] (b)--(bb);
+  \draw[edge] (c)--(ca); \draw[edge] (c)--(cb);
+  \node[leaf] at (-2.8,-3.15) {}; \node[leaf] at (-1.2,-3.15) {};
+  \node[leaf] at (-0.55,-3.15) {}; \node[leaf] at (0.65,-3.15) {};
+  \node[leaf] at (1.2,-3.15) {}; \node[leaf] at (2.8,-3.15) {};
+  \draw[active] (aa)--(-2.8,-3.15); \draw[edge] (aa)--(-1.2,-3.15);
+  \draw[active] (ba)--(-0.55,-3.15); \draw[active] (ba)--(0.65,-3.15);
+  \draw[edge] (ca)--(1.2,-3.15); \draw[edge] (cb)--(2.8,-3.15);
+  \node[blue!75!black, right=8mm of b, align=left] {active prefixes\\pass the slackened barrier};
+\end{tikzpicture}
+\caption{The query traverses only active prefixes. Data points are stored at the active leaves of their update tree, and the query scans buckets at common active leaves.}
+\label{fig:brw-tree}
+\end{figure}
 
 \section{A branching-random-walk filter family}
 \label{sec:brw}
@@ -196,7 +217,7 @@ The same construction can be viewed as a family of filters. Each leaf is a filte
 \[
  G_\ell=\sum_{e\in[\text{root},\ell]}g_e.
 \]
-The barrier is an algorithmic device that makes it possible to enumerate the relevant filters without scanning all $N$ leaves.
+The barrier is an algorithmic device that makes it possible to enumerate the relevant filters without scanning all $N$ leaves. Figure~\ref{fig:brw-tree} shows the resulting output-sensitive traversal.
 
 \subsection{Expected node counts}
 
@@ -242,10 +263,27 @@ $\exp(O((\log n)^{1/3}))$ overhead. The Chernoff estimate is also valid at
 the endpoint $b=1$, where the polynomial factor is the only remaining depth
 sum.
 
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Latex,scale=.82]
+  \draw[->] (-.4,0)--(7.1,0) node[right] {$j$};
+  \draw[->] (0,-2.4)--(0,2.7) node[above] {centered score};
+  \draw[blue!60!black,thick] plot[smooth] coordinates {(0,0) (1,.25) (2,-.1) (3,.5) (4,.7) (5,.35) (6,.8)};
+  \draw[red!70!black,dashed] plot[smooth] coordinates {(0,1.1) (1,1.35) (2,1.2) (3,1.6) (4,1.8) (5,1.45) (6,1.9)};
+  \draw[red!70!black,dashed] plot[smooth] coordinates {(0,-1.1) (1,-.85) (2,-1.2) (3,-.6) (4,-.4) (5,-.75) (6,-.3)};
+  \node[blue!60!black] at (4.8,1.05) {tilted walk};
+  \node[red!70!black] at (4.9,2.05) {tube boundary};
+  \node[red!70!black] at (4.8,-.55) {tube boundary};
+  \draw[<->] (6.45,-.3)--(6.45,1.9) node[midway,right] {$O(k^{1/3})$};
+\end{tikzpicture}
+\caption{The survival proof changes measure to a centered walk and restricts it to a tube. The tube estimate supplies the first moment, and the lowest-common-ancestor decomposition controls the second moment.}
+\label{fig:tube}
+\end{figure}
+
 \section{Critical survival, proved}
 \label{sec:survival}
 
-The endpoint calculation is not by itself enough because leaves share prefixes. We
+The endpoint calculation is not by itself enough because leaves share prefixes. Figure~\ref{fig:tube} illustrates the centered tube used below. We
 now prove the survival estimate used by the data structure. The proof is a
 finite, discrete argument. It uses only an exponential change of measure, a
 centered Gaussian walk estimate, and the second moment method.
@@ -296,9 +334,11 @@ starting point $1$ inside the unit interval. If $r_0=2$, after rotation the
 rectangle $[-2,-1/2]\times[-1,1]$ is contained in the set of increments that
 keep the starting point $(2,0)$ inside the radius-$2$ ball. Their probabilities are respectively
 $\Phi(0)-\Phi(-3/2)$ and
-$[\Phi(-1/2)-\Phi(-2)][\Phi(1)-\Phi(-1)]$, both larger than $1/16$ (approximately $0.43$ and $0.19$), where $\Phi$ is the standard normal distribution function. Comparing the endpoint event with the within-block event by
-a union bound therefore gives a fixed positive constant, which is at least
-$e^{-6}$ after decreasing the constant. Induction over the blocks gives
+$[\Phi(-1/2)-\Phi(-2)][\Phi(1)-\Phi(-1)]$, both larger than $3/16$ (approximately $0.43$ and $0.19$), where $\Phi$ is
+the standard normal distribution function. The endpoint event therefore has
+probability at least $3/16$, while the within-block event fails with probability
+at most $1/16$. A union bound gives probability at least $1/8>e^{-6}$ for both
+events. Decreasing the constant to $e^{-6}$ keeps the induction valid. Induction over the blocks gives
 probability at least $\exp(-6k'/s)=\exp(-O(k^{1/3}))$ that every partial sum of
 the $G_j$ has norm at most $5r_0\sqrt{s}$.
 
@@ -548,9 +588,23 @@ Its limitation is equally clear. The critical tube has a genuine stretched-expon
 
 A high-arity cross-polytope construction has only polylogarithmic Mills factors when $Q>0$ and the number of blocks is fixed. It does not handle the query-zero endpoint without multiplying those factors over many blocks. A global product Gaussian code can make the decoder fast by a Cartesian-sum heap, but shared-block pairs spoil the second moment at the critical threshold. Nested polar or spatially coupled LDPC codes give an appealing conditional architecture. Their required critical weighted list-decoding theorem remains open.
 
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Latex,scale=.9]
+  \draw[->] (0,0)--(6.5,0) node[right] {$\sqrt{\rho_q}$};
+  \draw[->] (0,0)--(0,4.4) node[above] {$\sqrt{\rho_u}$};
+  \draw[very thick,blue!70!black] (5.6,0)--(0,3.8);
+  \node[blue!70!black,rotate=-34] at (3.8,2.25) {ALRW frontier};
+  \fill (4.1,1.0) circle (2pt) node[right] {balanced choice};
+  \node[align=left] at (3.5,-.65) {points above the line satisfy the exponent inequality};
+\end{tikzpicture}
+\caption{The square-root exponent frontier. The BRW construction fixes a point on or above this frontier and incurs the stretched-exponential critical-survival overhead.}
+\label{fig:frontier}
+\end{figure}
+
 \section{Proof status}
 
-The following statements are proved in this note: the ALRW parameter algebra;
+Figure~\ref{fig:frontier} summarizes the exponent geometry. The following statements are proved in this note: the ALRW parameter algebra;
 the one- and two-coordinate Gaussian Chernoff bounds with algorithmic slack; the
 centered Gaussian tube estimate; the tilted one-path estimates; the discrete
 lowest-common-ancestor second-moment bound; and the resulting exact-correlation planted spherical data structure with expected resource

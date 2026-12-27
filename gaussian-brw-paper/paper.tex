@@ -730,17 +730,26 @@ from those inputs explicitly.
 The following statements are deliberately not claimed: extension from exact
 correlation $s$ to every correlation at least $s$; the finite-bit or
 pseudorandom implementation of Gaussian edge vectors; and the complete
-arbitrary-Euclidean dense-cluster recursion. These are separate issues and are
-not hidden assumptions in the spherical theorem. More precisely, the proof of
+arbitrary-Euclidean dense-cluster recursion. The proof also uses two standard
+analytic inputs, stated explicitly here. Anderson's Gaussian shift inequality
+says that, for a centered Gaussian measure and a symmetric convex set, the
+measure of a translate is maximized when the translate is centered. The weak
+$L^1$ Doob inequality says that a nonnegative submartingale $M_j$ satisfies
+$\Prb(\max_{j\leq m}M_j\geq A)\leq \E[M_m]/A$. These are the only
+external inequalities used in the tube proof. The three scope exclusions are
+separate issues and are not hidden assumptions in the spherical theorem. More precisely, the proof of
 Theorem~\ref{thm:spherical} invokes only the exact-correlation promise, the
 real-RAM model with independent Gaussian samples, and the explicit candidate
 and traversal bounds proved above. It never substitutes a larger near
 correlation, a finite-bit generator, or an Euclidean recursion estimate. The
 three exclusions are therefore scope conditions rather than omitted lemmas.
-The accompanying Lean files check the finite counting algebra used in the
-second-moment bookkeeping; the Gaussian measure arguments are proved in the
-text from the stated analytic inequalities and are not claimed to be a full
-mechanized probability formalization.
+The accompanying Lean files check the exponent algebra, the finite counting
+and second-moment bookkeeping, the scalar Gaussian Chernoff inequality, and
+the deterministic tube geometry. The two-dimensional Gaussian tube estimate,
+its change-of-measure continuation bound, and the complete data-structure
+resource theorem remain proved in the text from the stated analytic
+inequalities. They are not claimed to be a full mechanized probability
+formalization.
 
 \section{Conclusion}
 

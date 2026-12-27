@@ -13,21 +13,23 @@ specialization to Gaussian spherical filters. Its displayed exponent algebra
 agrees with the Gaussian specialization in the notes.
 
 The important technical difference is the treatment of critical survival. The
-paper uses a zero-slack one-sided barrier and isolates a bivariate critical
+original paper used a zero-slack one-sided barrier and isolated a bivariate
 survival statement as an assumption. Mogul uses a two-sided tube of width
-`w_k = exp(O(k^{1/3}))` in the exponent accounting, or concretely width
-`Theta(k^{1/3})` for fixed Gaussian parameters, and proves survival by a direct
-first/second-moment argument. A literal application of the Mogul theorem does
-not prove the paper's zero-slack barrier assumption. To merge the arguments,
-the paper's traversal should use the Mogul slack thresholds
+`Theta(k^{1/3})` for fixed Gaussian parameters and proves survival by a direct
+first/second-moment argument. The paper has now been rewritten to use the
+corresponding slackened traversal and to include that proof. The traversal uses
+the Mogul slack thresholds
 
 \[
   S_v \ge |v|t-w_k
 \]
 
-and charge the resulting endpoint tail factor `exp(O(w_k))`. This preserves
-the `exp(O(k^{1/3}))` overhead. The dense-cluster recursion needed for a fully
-arbitrary Euclidean ANN structure remains a separate issue in both documents.
+and charges the resulting endpoint tail factor `exp(O(w_k))`. This preserves
+the `exp(O(k^{1/3}))` overhead. The resulting exact-correlation planted spherical
+theorem is unconditional. The dense-cluster recursion needed for a fully
+arbitrary Euclidean ANN structure remains a separate issue, as does extending
+the theorem uniformly from correlation exactly `s` to every correlation at least
+`s`.
 
 ## Correspondence of notation
 
@@ -108,7 +110,7 @@ with the same tube slack.
 
 ## The slack mismatch that must be fixed in a merge
 
-The paper currently defines an active node using
+The original version of the paper defined an active node using
 
 \[
  S_v \ge \frac{|v|}{k}z,
@@ -120,8 +122,8 @@ with no additive slack. A two-sided tube around the tilted drift only implies
  S_v \ge \frac{|v|}{k}z - \frac{w_k}{\sqrt{k}}.
 \]
 
-Therefore the tube theorem cannot be cited as a proof of the paper's current
-zero-slack Assumption 1. The clean merge is to replace the barrier by the
+Therefore the tube theorem could not be cited as a proof of the original
+zero-slack assumption. The clean merge is to replace the barrier by the
 slackened test
 
 \[
@@ -156,9 +158,10 @@ Consequently, the comparison supports the following precise claim:
 > Mogul gives a more general and more rigorous Gaussian BRW/prefix-reporting
 > analysis, including a direct second-moment proof of the stretched-exponential
 > survival factor. The paper gives a shorter Gaussian spherical presentation.
-> After adding the Mogul tube slack, the paper's conditional survival input can
-> be replaced for the spherical Gaussian primitive. A complete arbitrary-
-> Euclidean theorem still requires the separate recursion bookkeeping.
+> After adding the Mogul tube slack, the paper now proves the discrete survival
+> estimate for the exact-correlation planted spherical Gaussian primitive. A complete
+> arbitrary-Euclidean theorem still requires the separate recursion bookkeeping,
+> and the larger-correlation extension is intentionally explicit.
 
 It does **not** support a claim of polylogarithmic overhead or of a complete
 arbitrary-Euclidean exact-ALRW data structure.

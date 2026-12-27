@@ -2,21 +2,20 @@
 
 This repository contains a research note on a Gaussian branching-random-walk implementation of the spherical filtering primitive used in data-dependent locality-sensitive hashing.
 
-The note is deliberately precise about its scope. The branching construction gives the ALRW Gaussian exponent and, under the stated critical-survival input, a critical-survival overhead
+The note is deliberately precise about its scope. The branching construction gives the ALRW Gaussian exponent and a proved critical-survival overhead
 
 \[
   \exp\!\bigl(O((\log n)^{1/3})\bigr).
 \]
 
-The spherical theorem is conditional on a stated critical Gaussian branching input. The one-coordinate continuous-time analogue is the critical branching Brownian motion estimate of Berestycki--Berestycki--Schweinsberg. The note gives the standard tube/spine motivation for the two-coordinate form needed by the filter. The note then explains how the primitive is inserted into the Andoni--Razenshteyn recursion for arbitrary Euclidean data, and which routing estimates must be charged separately. It does not claim the unresolved polylogarithmic-overhead theorem.
+The spherical theorem is now unconditional for the stated exact-correlation planted promise. Its critical Gaussian branching estimate is proved directly by a centered-walk tube bound and a second-moment argument. The note then explains how the primitive interfaces with the Andoni--Razenshteyn recursion for arbitrary Euclidean data, and which routing estimates remain separate. It does not claim the unresolved polylogarithmic-overhead theorem or the extension from exact correlation to every larger near-pair correlation.
 
 The main document is [`gaussian-brw-paper/paper.tex`](gaussian-brw-paper/paper.tex). The intended result is an expository technical note rather than a claim of a new unconditional improvement over the known state of the art.
 
 The comparison with the Mogul branching-random-walk notes is in
 [`gaussian-brw-paper/mogul-comparison.md`](gaussian-brw-paper/mogul-comparison.md).
-It records the notation map, the second-moment argument supplied by the notes,
-and the additive-slack change needed before that argument can replace the
-paper's conditional zero-slack survival input.
+It records the notation map and the second-moment argument used to make the
+spherical theorem unconditional after adding algorithmic tube slack.
 
 ## Build
 
@@ -40,8 +39,18 @@ The source and rendered PDF live in `gaussian-brw-paper/`.
 6. The interface with the standard dense-cluster recursion.
 7. A discussion of why the construction does not give a polylogarithmic overhead.
 
-The key reference for critical branching Brownian motion is Berestycki, Berestycki, and Schweinsberg, *Critical branching Brownian motion with absorption*, arXiv:1212.3821. The bivariate cone version is isolated as an explicit assumption so that its use can be checked independently.
+The key reference for the historical one-dimensional analogue is Berestycki, Berestycki, and Schweinsberg, *Critical branching Brownian motion with absorption*, arXiv:1212.3821. The present note does not rely on that continuous-time result.
 
 ## Status note
 
-The exact, fully stated data-structure theorem in the source is the spherical correlation theorem. The final arbitrary-Euclidean composition is described as an interface to the existing dense-cluster recursion. It is not presented as a new proof of the complete worst-case recursion. The critical bivariate survival lemma is isolated explicitly because it is the probabilistic input that controls the stretched-exponential factor.
+The exact, fully stated data-structure theorem in the source is the exact-correlation planted spherical theorem. The final arbitrary-Euclidean composition is described as an interface to the existing dense-cluster recursion. It is not presented as a new proof of the complete worst-case recursion. The extension from exact correlation to all larger near-pair correlations is also left explicit rather than assumed.
+
+## Lean sanity check
+
+`gaussian-brw-paper/lean/Basic.lean` is a small Lean 4 check of the exact
+natural-number power identities used in the lowest-common-ancestor
+second-moment bookkeeping. It verifies the prefix-pair count and the critical
+power cancellation with the bundled Lean toolchain. It is intentionally not
+presented as a formalization of Gaussian probability. The repository has no
+probability library, so claiming a full formal proof of the tube estimate in
+Lean would be misleading.

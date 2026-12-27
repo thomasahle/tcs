@@ -26,3 +26,7 @@ summary and `query-work.png` plots the estimated query work.
 The experiment is deliberately modest. It is evidence that prefix traversal
 reduces finite query work. It is not a proof of an asymptotic ANN theorem and
 is not a comparison against every optimized ALRW implementation.
+
+`sweep_parameters.py` performs a small engineering sweep over branching
+factors and tube multipliers at approximately fixed filter count. It writes
+`parameter-sweep.csv` and `parameter-sweep.png`.

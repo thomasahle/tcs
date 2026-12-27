@@ -661,6 +661,24 @@ do not compare against every optimized implementation of ALRW. Their purpose is
 to verify that the proposed prefix traversal is doing useful work rather than
 merely rewriting an exhaustive scan.
 
+We also swept the constant branching factor and the tube-width multiplier at
+approximately fixed $N$. The sweep uses 300 trials per configuration and is
+stored in the accompanying CSV file. The best measured choice was
+$B=8$, $k=5$, and tube multiplier $0.5$, with 0.977 one-table hit probability
+and 23,257 tests for 95 percent measured success. A flat scan with the same
+slack at $N=32,768$ required an estimated 557,056 tests. This is a roughly
+24-fold finite-size reduction. The sweep is an engineering optimization, not a
+change to the asymptotic theorem, whose constants remain fixed.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.86\linewidth]{experiments/parameter-sweep.png}
+\caption{Parameter sweep at approximately fixed $N$. Smaller tube slack is
+better until the measured hit probability becomes too small. The larger
+branching factors tested here reduce the finite traversal work.}
+\label{fig:sweep}
+\end{figure}
+
 \section{Proof status}
 
 Figure~\ref{fig:frontier} summarizes the exponent geometry. The following statements are proved in this note: the ALRW parameter algebra;

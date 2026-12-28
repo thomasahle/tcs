@@ -8,5 +8,8 @@ import BRW.GaussianShift
 import BRW.LCA
 import BRW.PaleyZygmund
 import BRW.PathChange
+import BRW.ResourceAlgebra
 import BRW.Scope
 import BRW.TubeElementary
+import BRW.TubeFinite
+import BRW.WeightedFinite

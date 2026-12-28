@@ -25,6 +25,15 @@ The checked files are:
   exponent into the path sum and length, plus lower and upper likelihood bounds
   when the path endpoint sum is bounded, and the independent two-coordinate
   product density identity with its corresponding lower and upper bounds.
+- `BRW/ResourceAlgebra.lean` proves the deterministic conversion from the
+  endpoint powers at `N = n^L` to the ALRW data, query, and far-candidate
+  exponents.
+- `BRW/WeightedFinite.lean` proves the finite event-summation inequalities
+  that lift pointwise lower and upper likelihood bounds to a finite weighted
+  path family.
+- `BRW/TubeFinite.lean` combines the two-coordinate path likelihood bounds
+  with those finite summation inequalities.  It remains a finite-dimensional
+  statement and does not construct a path-space probability measure.
 - `BRW/Doob.lean` exposes Mathlib's weak-$L^1$ Doob inequality in the form used
   by the tube proof.
 - `BRW/TubeElementary.lean` proves the deterministic norm and path-event

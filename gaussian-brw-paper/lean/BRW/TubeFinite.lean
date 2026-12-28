@@ -1,4 +1,6 @@
 import BRW.PathChange
+import BRW.TubeElementary
+import BRW.TubeElementary
 import BRW.WeightedFinite
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
@@ -78,5 +80,52 @@ theorem finite_pair_tube_shift_upper
   simpa [pairPathBaseWeight, pairPathShiftWeight] using
     (gaussian_pair_path_pdf_shift_ratio_upper_of_sum_bounds
       m μ₁ μ₂ t₁ t₂ v₁ v₂ hv₁ hv₂ w₁ w₂ (Y ω) h₁ h₂)
+
+end GaussianBRW
+
+namespace GaussianBRW
+
+/-- The lower finite weighted tube bound with the event expressed directly as
+all prefix sums of the increment path remaining in a rectangular tube. -/
+theorem finite_pair_tube_shift_lower_of_box_tube
+    {Ω : Type*} [Fintype Ω]
+    (m : ℕ) (μ₁ μ₂ t₁ t₂ : ℝ) (v₁ v₂ : ℝ≥0)
+    (hv₁ : v₁ ≠ 0) (hv₂ : v₂ ≠ 0) (w₁ w₂ : ℝ)
+    (Y : Ω → Fin m → ℝ × ℝ)
+    (event : Ω → Prop) [DecidablePred event]
+    (hEvent : ∀ ω, event ω →
+      boxTubePath (List.ofFn (Y ω)) w₁ w₂) :
+    Real.exp
+        (-((m : ℝ) * t₁ ^ 2 / (2 * (v₁ : ℝ))) -
+            |t₁| * w₁ / (v₁ : ℝ) +
+         (-((m : ℝ) * t₂ ^ 2 / (2 * (v₂ : ℝ))) -
+            |t₂| * w₂ / (v₂ : ℝ))) *
+      finiteWeightedSum event (fun ω ↦ pairPathBaseWeight m μ₁ μ₂ v₁ v₂ (Y ω)) ≤
+      finiteWeightedSum event (fun ω ↦ pairPathShiftWeight m μ₁ μ₂ t₁ t₂ v₁ v₂ (Y ω)) := by
+  apply finite_pair_tube_shift_lower m μ₁ μ₂ t₁ t₂ v₁ v₂ hv₁ hv₂ w₁ w₂ Y event
+  intro ω hω
+  have hEndpoint := boxTubePath_endpoint_sum (hEvent ω hω)
+  simpa [List.sum_ofFn] using hEndpoint
+
+/-- The matching upper finite weighted tube bound for a rectangular prefix tube. -/
+theorem finite_pair_tube_shift_upper_of_box_tube
+    {Ω : Type*} [Fintype Ω]
+    (m : ℕ) (μ₁ μ₂ t₁ t₂ : ℝ) (v₁ v₂ : ℝ≥0)
+    (hv₁ : v₁ ≠ 0) (hv₂ : v₂ ≠ 0) (w₁ w₂ : ℝ)
+    (Y : Ω → Fin m → ℝ × ℝ)
+    (event : Ω → Prop) [DecidablePred event]
+    (hEvent : ∀ ω, event ω →
+      boxTubePath (List.ofFn (Y ω)) w₁ w₂) :
+      finiteWeightedSum event (fun ω ↦ pairPathShiftWeight m μ₁ μ₂ t₁ t₂ v₁ v₂ (Y ω)) ≤
+    Real.exp
+        (-((m : ℝ) * t₁ ^ 2 / (2 * (v₁ : ℝ))) +
+            |t₁| * w₁ / (v₁ : ℝ) +
+         (-((m : ℝ) * t₂ ^ 2 / (2 * (v₂ : ℝ))) +
+            |t₂| * w₂ / (v₂ : ℝ))) *
+      finiteWeightedSum event (fun ω ↦ pairPathBaseWeight m μ₁ μ₂ v₁ v₂ (Y ω)) := by
+  apply finite_pair_tube_shift_upper m μ₁ μ₂ t₁ t₂ v₁ v₂ hv₁ hv₂ w₁ w₂ Y event
+  intro ω hω
+  have hEndpoint := boxTubePath_endpoint_sum (hEvent ω hω)
+  simpa [List.sum_ofFn] using hEndpoint
 
 end GaussianBRW

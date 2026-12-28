@@ -60,10 +60,15 @@ amplification. It also checks the finite-dimensional product Gaussian
 likelihood-ratio identity used by the change-of-measure calculation and the
 finite tilted-path likelihood bounds, rectangular-tube support inequalities,
 independent two-coordinate path densities, and lazy-materialization charging
-bound, including two-coordinate lower and upper tilted-tube bounds.
+bound, including two-coordinate lower and upper tilted-tube bounds. The
+`BRW/WeightedFinite.lean` and `BRW/TubeFinite.lean` files additionally check
+the finite event-summation step that lifts pointwise pair-path bounds to any
+finite path family.
 `BRW/Critical.lean` proves the
 complete finite survival implication from the first and second moment bounds
 used by the paper.
+`BRW/ResourceAlgebra.lean` checks the deterministic exponent conversion used
+in the spherical resource calculation.
 
 The two-dimensional Gaussian tube estimate, Anderson's Gaussian shift
 inequality, the path-space (as opposed to finite-dimensional density)

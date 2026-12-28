@@ -20,6 +20,7 @@ theorem gaussian_tail_chernoff (μ : ℝ) (v : ℝ≥0) (t r : ℝ) (ht : 0 ≤ 
   have hf : Integrable f (gaussianReal μ v) := by
     have hrewrite : f = (fun x : ℝ ↦ Real.exp (-t * r) * Real.exp (t * x)) := by
       funext x
+      dsimp [f]
       rw [← Real.exp_add]
       ring_nf
     rw [hrewrite]
@@ -29,16 +30,17 @@ theorem gaussian_tail_chernoff (μ : ℝ) (v : ℝ≥0) (t r : ℝ) (ht : 0 ≤ 
     intro x hx
     dsimp [f]
     apply Real.one_le_exp
-    nlinarith
+    exact mul_nonneg ht (sub_nonneg.mpr hx)
   have hmark := hf.measure_le_integral hnonneg hmajor
   have hint : (∫ x, f x ∂gaussianReal μ v) =
       Real.exp (-t * r + μ * t + (v : ℝ) * t ^ 2 / 2) := by
     have hrewrite : f = (fun x : ℝ ↦ Real.exp (-t * r) * Real.exp (t * x)) := by
       funext x
+      dsimp [f]
       rw [← Real.exp_add]
       ring_nf
     rw [hrewrite, integral_const_mul]
-    rw [← mgf (fun x : ℝ ↦ x) (gaussianReal μ v) t]
+    change Real.exp (-t * r) * mgf (fun x : ℝ ↦ x) (gaussianReal μ v) t = _
     rw [mgf_fun_id_gaussianReal]
     rw [← Real.exp_add]
     ring_nf

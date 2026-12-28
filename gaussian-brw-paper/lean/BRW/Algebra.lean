@@ -75,7 +75,7 @@ theorem far_condition_iff
     have hnum : 0 ≤ (q + s * u) ^ 2 - (1 - s ^ 2) := by linarith
     have h : 0 ≤ exponentL s u q - (1 + u ^ 2) := by
       rw [far_gap s u q (by nlinarith [hden])]
-      simpa using (le_div_iff₀ hden).mpr hnum
+      simpa using (le_div_iff₀ hden).mpr (by simpa using hnum)
     exact sub_nonneg.mp h
 
 theorem alrw_correlation_conversion {c : ℝ} (hc : 1 < c) :
@@ -123,7 +123,9 @@ theorem balanced_multiplier_nonneg (s u q : ℝ) (hs : 0 < s) (hs1 : s < 1)
   constructor
   · unfold balancedA balancedB
     field_simp
+    simpa using (mul_nonneg (le_of_lt (by nlinarith [hs, hs1])) hu)
   · unfold balancedA balancedB
     field_simp
+    simpa using (mul_nonneg (le_of_lt (by nlinarith [hs, hs1])) hq)
 
 end GaussianBRW

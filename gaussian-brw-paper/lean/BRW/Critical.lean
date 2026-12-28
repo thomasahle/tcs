@@ -1,5 +1,6 @@
 import BRW.LCA
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -66,8 +67,8 @@ theorem critical_survival_from_moments
         have hcardpos : 0 < (Fintype.card Ω : ℝ) := by
           exact_mod_cast Nat.pos_of_ne_zero hΩ
         nlinarith [hz]
-      have : X ω ^ 2 = 0 := le_antisymm (by simpa [hsumzero] using hle) hnonneg
-      nlinarith
+      have htermzero : X ω ^ 2 = 0 := le_antisymm (by simpa [hsumzero] using hle) hnonneg
+      nlinarith [htermzero]
     have : finiteAverage X = 0 := by
       unfold finiteAverage
       simp [hzero]
@@ -91,6 +92,8 @@ theorem critical_survival_from_exp_moments
   have heq : (Real.exp (-h)) ^ 2 / ((k + 1 : ℝ) * Real.exp (5 * h)) =
       Real.exp (-7 * h) / (k + 1 : ℝ) := by
     field_simp [he, ne_of_gt hk]
+    rw [← Real.exp_nat_mul, ← Real.exp_add]
+    ring_nf
   rw [← heq]
   exact hmain
 

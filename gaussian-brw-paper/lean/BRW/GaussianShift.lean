@@ -25,7 +25,7 @@ theorem gaussian_pdf_shift_ratio (μ t : ℝ) (v : ℝ≥0) (hv : v ≠ 0) (x : 
         Real.exp (-((x - (μ + t)) ^ 2) / (2 * (v : ℝ))) =
         (Real.sqrt (2 * Real.pi * (v : ℝ)))⁻¹ *
           Real.exp ((t * (x - μ) / (v : ℝ) - t ^ 2 / (2 * (v : ℝ))) +
-            (-((x - μ) ^ 2) / (2 * (v : ℝ))) := by
+            (-((x - μ) ^ 2) / (2 * (v : ℝ)))) := by
       rw [hexp]
     _ = Real.exp (t * (x - μ) / (v : ℝ) - t ^ 2 / (2 * (v : ℝ))) *
         ((Real.sqrt (2 * Real.pi * (v : ℝ)))⁻¹ *

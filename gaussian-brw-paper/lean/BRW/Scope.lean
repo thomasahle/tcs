@@ -3,6 +3,7 @@ import Mathlib.Data.Real.Sqrt
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Data.Set.Finite.Range
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 
 namespace GaussianBRW
 
@@ -44,5 +45,27 @@ theorem exact_correlation_is_not_a_monotonicity_claim
 theorem finite_bit_generator_has_finite_range
     {m : ℕ} (f : Fin m → ℝ) : (Set.range f).Finite := by
   exact Set.finite_range f
+
+/-! A formal version of the lazy-materialization charging argument.  The
+implementation may charge every stored node to a leaf below it together with
+one of at most `K` ancestor slots.  Injectivity of that charge map is the only
+algorithmic property needed for the cardinality bound. -/
+theorem card_nodes_le_card_leaves_mul_slots
+    {Nodes Leaves : Type*} [Fintype Nodes] [Fintype Leaves]
+    {K : ℕ} (charge : Nodes → Leaves × Fin K)
+    (hcharge : Function.Injective charge) :
+    Fintype.card Nodes ≤ Fintype.card Leaves * K := by
+  calc
+    Fintype.card Nodes ≤ Fintype.card (Leaves × Fin K) :=
+      Fintype.card_le_of_injective charge hcharge
+    _ = Fintype.card Leaves * K := by simp
+
+theorem lazy_materialization_node_bound
+    {Nodes Leaves : Type*} [Fintype Nodes] [Fintype Leaves]
+    {k : ℕ} (charge : Nodes → Leaves × Fin (k + 1))
+    (hcharge : Function.Injective charge) :
+    Fintype.card Nodes ≤ (k + 1) * Fintype.card Leaves := by
+  have h := card_nodes_le_card_leaves_mul_slots charge hcharge
+  simpa [Nat.mul_comm, Nat.add_comm, Nat.add_left_comm] using h
 
 end GaussianBRW

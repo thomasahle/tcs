@@ -60,7 +60,8 @@ amplification. It also checks the finite-dimensional product Gaussian
 likelihood-ratio identity used by the change-of-measure calculation and the
 finite tilted-path likelihood bounds, rectangular-tube support inequalities,
 independent two-coordinate path densities, and lazy-materialization charging
-bound. `BRW/Critical.lean` proves the
+bound, including two-coordinate lower and upper tilted-tube bounds.
+`BRW/Critical.lean` proves the
 complete finite survival implication from the first and second moment bounds
 used by the paper.
 

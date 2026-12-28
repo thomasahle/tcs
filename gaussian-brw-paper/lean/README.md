@@ -24,7 +24,7 @@ The checked files are:
   density identity for a translated Gaussian path, including collection of the
   exponent into the path sum and length, plus lower and upper likelihood bounds
   when the path endpoint sum is bounded, and the independent two-coordinate
-  product density identity.
+  product density identity with its corresponding lower and upper bounds.
 - `BRW/Doob.lean` exposes Mathlib's weak-$L^1$ Doob inequality in the form used
   by the tube proof.
 - `BRW/TubeElementary.lean` proves the deterministic norm and path-event

@@ -251,4 +251,136 @@ theorem gaussian_pair_path_pdf_shift_ratio_sum
               ring
         _ = _ := by rw [← Real.exp_add]
 
+theorem gaussian_pair_path_pdf_shift_ratio_lower_of_sum_bounds
+    (m : ℕ) (μ₁ μ₂ t₁ t₂ : ℝ) (v₁ v₂ : ℝ≥0)
+    (hv₁ : v₁ ≠ 0) (hv₂ : v₂ ≠ 0) (w₁ w₂ : ℝ)
+    (y : Fin m → ℝ × ℝ)
+    (h₁ : |∑ i : Fin m, (y i).1| ≤ w₁)
+    (h₂ : |∑ i : Fin m, (y i).2| ≤ w₂) :
+    Real.exp
+        (-((m : ℝ) * t₁ ^ 2 / (2 * (v₁ : ℝ))) -
+            |t₁| * w₁ / (v₁ : ℝ) +
+         (-((m : ℝ) * t₂ ^ 2 / (2 * (v₂ : ℝ))) -
+            |t₂| * w₂ / (v₂ : ℝ))) *
+        ((∏ i : Fin m, gaussianPDFReal μ₁ v₁ (μ₁ + (y i).1)) *
+         (∏ i : Fin m, gaussianPDFReal μ₂ v₂ (μ₂ + (y i).2))) ≤
+      (∏ i : Fin m,
+        gaussianPDFReal (μ₁ + t₁) v₁ (μ₁ + (y i).1) *
+          gaussianPDFReal (μ₂ + t₂) v₂ (μ₂ + (y i).2)) := by
+  classical
+  have hb₁ : 0 ≤ ∏ i : Fin m, gaussianPDFReal μ₁ v₁ (μ₁ + (y i).1) := by
+    exact Finset.prod_nonneg (fun i hi ↦ gaussianPDFReal_nonneg _ _ _)
+  have hb₂ : 0 ≤ ∏ i : Fin m, gaussianPDFReal μ₂ v₂ (μ₂ + (y i).2) := by
+    exact Finset.prod_nonneg (fun i hi ↦ gaussianPDFReal_nonneg _ _ _)
+  have hs₁ : 0 ≤ ∏ i : Fin m,
+      gaussianPDFReal (μ₁ + t₁) v₁ (μ₁ + (y i).1) := by
+    exact Finset.prod_nonneg (fun i hi ↦ gaussianPDFReal_nonneg _ _ _)
+  have hl₁ := gaussian_path_pdf_shift_ratio_lower_of_sum_bound
+    m μ₁ t₁ v₁ hv₁ w₁ (fun i ↦ (y i).1) h₁
+  have hl₂ := gaussian_path_pdf_shift_ratio_lower_of_sum_bound
+    m μ₂ t₂ v₂ hv₂ w₂ (fun i ↦ (y i).2) h₂
+  have hl₂nonneg : 0 ≤
+      Real.exp (-((m : ℝ) * t₂ ^ 2 / (2 * (v₂ : ℝ))) -
+        |t₂| * w₂ / (v₂ : ℝ)) *
+        (∏ i : Fin m, gaussianPDFReal μ₂ v₂ (μ₂ + (y i).2)) := by
+    exact mul_nonneg (Real.exp_pos _).le hb₂
+  have hprod :
+      (Real.exp (-((m : ℝ) * t₁ ^ 2 / (2 * (v₁ : ℝ))) -
+          |t₁| * w₁ / (v₁ : ℝ)) *
+        (∏ i : Fin m, gaussianPDFReal μ₁ v₁ (μ₁ + (y i).1))) *
+      (Real.exp (-((m : ℝ) * t₂ ^ 2 / (2 * (v₂ : ℝ))) -
+          |t₂| * w₂ / (v₂ : ℝ)) *
+        (∏ i : Fin m, gaussianPDFReal μ₂ v₂ (μ₂ + (y i).2))) ≤
+      (∏ i : Fin m, gaussianPDFReal (μ₁ + t₁) v₁ (μ₁ + (y i).1)) *
+      (∏ i : Fin m, gaussianPDFReal (μ₂ + t₂) v₂ (μ₂ + (y i).2)) := by
+    calc
+      _ ≤ (∏ i : Fin m, gaussianPDFReal (μ₁ + t₁) v₁ (μ₁ + (y i).1)) *
+          (Real.exp (-((m : ℝ) * t₂ ^ 2 / (2 * (v₂ : ℝ))) -
+            |t₂| * w₂ / (v₂ : ℝ)) *
+            (∏ i : Fin m, gaussianPDFReal μ₂ v₂ (μ₂ + (y i).2))) :=
+        mul_le_mul_of_nonneg_right hl₁ hl₂nonneg
+      _ ≤ _ := mul_le_mul_of_nonneg_left hl₂ hs₁
+  calc
+    _ =
+      (Real.exp (-((m : ℝ) * t₁ ^ 2 / (2 * (v₁ : ℝ))) -
+          |t₁| * w₁ / (v₁ : ℝ)) *
+        (∏ i : Fin m, gaussianPDFReal μ₁ v₁ (μ₁ + (y i).1))) *
+      (Real.exp (-((m : ℝ) * t₂ ^ 2 / (2 * (v₂ : ℝ))) -
+          |t₂| * w₂ / (v₂ : ℝ)) *
+        (∏ i : Fin m, gaussianPDFReal μ₂ v₂ (μ₂ + (y i).2))) := by
+      rw [Real.exp_add]
+      ring
+    _ ≤ _ := hprod
+    _ = _ := by rw [Finset.prod_mul_distrib]
+
+theorem gaussian_pair_path_pdf_shift_ratio_upper_of_sum_bounds
+    (m : ℕ) (μ₁ μ₂ t₁ t₂ : ℝ) (v₁ v₂ : ℝ≥0)
+    (hv₁ : v₁ ≠ 0) (hv₂ : v₂ ≠ 0) (w₁ w₂ : ℝ)
+    (y : Fin m → ℝ × ℝ)
+    (h₁ : |∑ i : Fin m, (y i).1| ≤ w₁)
+    (h₂ : |∑ i : Fin m, (y i).2| ≤ w₂) :
+      (∏ i : Fin m,
+        gaussianPDFReal (μ₁ + t₁) v₁ (μ₁ + (y i).1) *
+          gaussianPDFReal (μ₂ + t₂) v₂ (μ₂ + (y i).2)) ≤
+    Real.exp
+        (-((m : ℝ) * t₁ ^ 2 / (2 * (v₁ : ℝ))) +
+            |t₁| * w₁ / (v₁ : ℝ) +
+         (-((m : ℝ) * t₂ ^ 2 / (2 * (v₂ : ℝ))) +
+            |t₂| * w₂ / (v₂ : ℝ))) *
+        ((∏ i : Fin m, gaussianPDFReal μ₁ v₁ (μ₁ + (y i).1)) *
+         (∏ i : Fin m, gaussianPDFReal μ₂ v₂ (μ₂ + (y i).2))) := by
+  classical
+  have hb₁ : 0 ≤ ∏ i : Fin m, gaussianPDFReal μ₁ v₁ (μ₁ + (y i).1) := by
+    exact Finset.prod_nonneg (fun i hi ↦ gaussianPDFReal_nonneg _ _ _)
+  have hb₂ : 0 ≤ ∏ i : Fin m, gaussianPDFReal μ₂ v₂ (μ₂ + (y i).2) := by
+    exact Finset.prod_nonneg (fun i hi ↦ gaussianPDFReal_nonneg _ _ _)
+  have hs₁ : 0 ≤ ∏ i : Fin m,
+      gaussianPDFReal (μ₁ + t₁) v₁ (μ₁ + (y i).1) := by
+    exact Finset.prod_nonneg (fun i hi ↦ gaussianPDFReal_nonneg _ _ _)
+  have hs₂ : 0 ≤ ∏ i : Fin m,
+      gaussianPDFReal (μ₂ + t₂) v₂ (μ₂ + (y i).2) := by
+    exact Finset.prod_nonneg (fun i hi ↦ gaussianPDFReal_nonneg _ _ _)
+  have hu₁ := gaussian_path_pdf_shift_ratio_upper_of_sum_bound
+    m μ₁ t₁ v₁ hv₁ w₁ (fun i ↦ (y i).1) h₁
+  have hu₂ := gaussian_path_pdf_shift_ratio_upper_of_sum_bound
+    m μ₂ t₂ v₂ hv₂ w₂ (fun i ↦ (y i).2) h₂
+  have hu₁nonneg : 0 ≤
+      Real.exp (-((m : ℝ) * t₁ ^ 2 / (2 * (v₁ : ℝ))) +
+        |t₁| * w₁ / (v₁ : ℝ)) *
+        (∏ i : Fin m, gaussianPDFReal μ₁ v₁ (μ₁ + (y i).1)) := by
+    exact mul_nonneg (Real.exp_pos _).le hb₁
+  have hprod :
+      (∏ i : Fin m, gaussianPDFReal (μ₁ + t₁) v₁ (μ₁ + (y i).1)) *
+      (∏ i : Fin m, gaussianPDFReal (μ₂ + t₂) v₂ (μ₂ + (y i).2)) ≤
+      (Real.exp (-((m : ℝ) * t₁ ^ 2 / (2 * (v₁ : ℝ))) +
+          |t₁| * w₁ / (v₁ : ℝ)) *
+        (∏ i : Fin m, gaussianPDFReal μ₁ v₁ (μ₁ + (y i).1))) *
+      (Real.exp (-((m : ℝ) * t₂ ^ 2 / (2 * (v₂ : ℝ))) +
+          |t₂| * w₂ / (v₂ : ℝ)) *
+        (∏ i : Fin m, gaussianPDFReal μ₂ v₂ (μ₂ + (y i).2))) := by
+    calc
+      _ ≤ (Real.exp (-((m : ℝ) * t₁ ^ 2 / (2 * (v₁ : ℝ))) +
+            |t₁| * w₁ / (v₁ : ℝ)) *
+          (∏ i : Fin m, gaussianPDFReal μ₁ v₁ (μ₁ + (y i).1))) *
+          (∏ i : Fin m, gaussianPDFReal (μ₂ + t₂) v₂ (μ₂ + (y i).2)) :=
+        mul_le_mul_of_nonneg_right hu₁ hs₂
+      _ ≤ _ := mul_le_mul_of_nonneg_left hu₂ hu₁nonneg
+  calc
+    _ =
+      (∏ i : Fin m, gaussianPDFReal (μ₁ + t₁) v₁ (μ₁ + (y i).1)) *
+      (∏ i : Fin m, gaussianPDFReal (μ₂ + t₂) v₂ (μ₂ + (y i).2)) := by
+        rw [Finset.prod_mul_distrib]
+    _ ≤ _ := hprod
+    _ = _ := by
+      calc
+        _ =
+            (Real.exp (-((m : ℝ) * t₁ ^ 2 / (2 * (v₁ : ℝ))) +
+              |t₁| * w₁ / (v₁ : ℝ)) *
+             Real.exp (-((m : ℝ) * t₂ ^ 2 / (2 * (v₂ : ℝ))) +
+              |t₂| * w₂ / (v₂ : ℝ))) *
+            ((∏ i : Fin m, gaussianPDFReal μ₁ v₁ (μ₁ + (y i).1)) *
+             (∏ i : Fin m, gaussianPDFReal μ₂ v₂ (μ₂ + (y i).2))) := by
+              ring
+        _ = _ := by rw [← Real.exp_add]
+
 end GaussianBRW

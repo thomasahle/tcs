@@ -19,7 +19,18 @@ The lower bound for unrestricted recursively data-dependent trees is left as a s
 As applications we recover the optimal trade-offs of Andoni, Laarhoven, Razenshteyn and Waingarten for the sphere and Hamming space, and strictly improve on Supermajorities and ALRW for set similarity search.
 \end{abstract}
 
-\tableofcontents
+% Compact two-column contents: sections only, so that it fits below the abstract
+\section*{Contents}
+{\hypersetup{linkcolor=black, citecolor=black}
+\setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0em}{1.4em}}
+\setlength{\columnsep}{2em}
+\begin{multicols}{2}
+\small\raggedright
+\@starttoc{toc}
+\end{multicols}
+\makeatother}
 
 \input{newparts/introduction}
 \input{newparts/problem}

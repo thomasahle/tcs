@@ -50,7 +50,7 @@ We therefore also allow small errors.
 \begin{definition}[$\varepsilon$-robust DNNS]
 \label{def:robust-pdp}
 Let $\PcloseSet,\PfarSet\subseteq\Delta(\U\times\Q)$ be nonempty disjoint compact
-sets, with or without common marginals, and let
+sets (their marginals may differ), and let
 $\delta_{\mathrm{sep}}\coloneqq\min_{P\in\PcloseSet,P'\in\PfarSet}d_{\mathrm{TV}}(P,P')>0$.
 For $\varepsilon\in[0,\delta_{\mathrm{sep}}/2)$, the pair $(M,q)$ is an
 \emph{$\varepsilon$-valid instance} with planted index $I$ if
@@ -85,9 +85,9 @@ Table~\ref{tab:notation} collects the symbols used in the rest of the main text,
 \small
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}l >{\raggedright\arraybackslash}p{8.6cm} l@{}}
-\hline
+\toprule
 Symbol & Meaning & Where \\
-\hline\noalign{\vskip 3pt}
+\midrule
 $\widehat P_{u,q}$ & type of a pair: the histogram of the coordinate pairs $(u_i,q_i)$ & \S\ref{sec:problem} \\
 $\PcloseSet,\ \PfarSet$ & disjoint compact families of close and far types & \S\ref{sec:problem} \\
 $P_\U,\ P_\Q$ & marginals of a joint law $P$ on $\U\times\Q$ & \S\ref{sec:problem} \\
@@ -102,7 +102,7 @@ $\mathcal L_{\mathrm{Gauss}}(\kappa)$ & the region $\sqrt{\rho_q}+\kappa\sqrt{\r
 $P^\otimes$ & the independent law $P_\U\otimes P_\Q$ with the same marginals as $P$ & \S\ref{sec:datadep} \\
 $W=\set{(\pi_w,P_w)}$ & hidden-label mixture with $\sum_w\pi_wP_w$ close and $\sum_w\pi_wP_w^\otimes$ far & \S\ref{sec:datadep} \\
 $\mathcal A_{\mathrm{DD}}$ & the data-dependent region~\eqref{eq:add} & \S\ref{sec:datadep} \\
-\hline
+\bottomrule
 \end{tabular}
 \caption{Notation used in the main text.}
 \label{tab:notation}

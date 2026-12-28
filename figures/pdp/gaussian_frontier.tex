@@ -31,7 +31,7 @@
 % ALRW: 4 sqrt(rq) + 3 sqrt(ru) = sqrt(7)  (= DI at (alpha,beta)=(0.75,0))
 \addplot[ours, domain=0:0.661438, samples=150, variable=\t]
    ({\t^2}, {((2.645751 - 4*\t)/3)^2});
-\addlegendentry{ALRW $=$ DD-DNNS, for every $\beta$}
+\addlegendentry{data-dependent (ALRW $=$ DNNS), every $\beta$}
 % balanced points
 \addplot[only marks, mark=*, mark size=1.9pt, black!85, forget plot] coordinates {(0.25,0.25)};
 \addplot[only marks, mark=*, mark size=1.9pt, figblue, forget plot] coordinates {(0.142857,0.142857)};

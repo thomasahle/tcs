@@ -72,15 +72,16 @@ In the subset search instance, Supermajorities and ALRW each win in a different 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{lccc@{\qquad}ccc}
-\hline
+\begin{tabular}{@{}lccc@{\qquad}ccc@{}}
+\toprule
  & \multicolumn{3}{c}{Sparse sets} & \multicolumn{3}{c}{Subset search} \\
+\cmidrule(r{1.5em}){2-4}\cmidrule{5-7}
 Method & Bal. & $\rho_u(0)$ & $\rho_q(0)$ & Bal. & $\rho_u(0)$ & $\rho_q(0)$ \\
-\hline
-\textbf{DNNS (data-dependent)}         & \textbf{0.0969} & \textbf{0.5464} & \textbf{0.3174} & \textbf{0.2634} & \textbf{1.0000} & \textbf{0.6459} \\
+\midrule
+\textbf{DNNS (this paper)}              & \textbf{0.0969} & \textbf{0.5464} & \textbf{0.3174} & \textbf{0.2634} & \textbf{1.0000} & \textbf{0.6459} \\
 ALRW via embedding                     & 0.1103 & 0.5570 & 0.3577 & 0.2858 & 2.2400 & 0.6914 \\
 Supermajorities~\cite{ahle2020subsets} & 0.1134 & 0.6856 & 0.3697 & 0.3237 & 1.0000 & 0.6460 \\
-\hline
+\bottomrule
 \end{tabular}
 \caption{Balanced exponents ($\rho_q=\rho_u$) and endpoints ($\rho_u(0)$ is the space exponent when $\rho_q=0$, and $\rho_q(0)$ is the query exponent when $\rho_u=0$) for the instances $(w_q,w_u,w_1,w_2)=(.001,.0009,.0008,.0002)$ (sparse sets) and $(.1,.2,.1,.05)$ (subset search).
 The exact value of the last DNNS entry is $\log(9/8)/\log(6/5)\approx0.6460$; the table shows the value computed on a discrete grid.}

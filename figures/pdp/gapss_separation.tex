@@ -21,7 +21,7 @@
 % DD inner bound boundary
 \addplot[ours, domain=0.35:0.894427, samples=150, variable=\t]
    ({\t^2}, {((0.894427 - \t)/0.447214)^2});
-\addlegendentry{DD-DNNS: $\mathcal L_{\mathrm{Gauss}}(\sqrt{c_*})\subseteq\mathcal A_{\mathrm{DD}}$}
+\addlegendentry{DNNS: $\mathcal L_{\mathrm{Gauss}}(\sqrt{c_*})\subseteq\mathcal A_{\mathrm{DD}}$}
 % ALRW boundary
 \addplot[alrw, domain=0.35:0.913950, samples=150, variable=\t]
    ({\t^2}, {((0.913950 - \t)/0.405827)^2});
@@ -40,7 +40,7 @@
    {$(\rho_q^*,\rho_u^*)=(\frac{80}{169},\frac{36}{169})$};
 \draw[figblue, thin] (axis cs:0.485,0.235) -- (axis cs:0.61,0.42);
 \node[anchor=south west, text=figblue, align=left, inner sep=1pt] at (axis cs:0.59,0.42)
-   {gained by DD-DNNS};
+   {gained by DNNS};
 % vertical gap between the DD supporting line and the 2/5 line at rho_q = 0.12
 \draw[{Stealth[length=3pt]}-{Stealth[length=3pt]}, black!80]
    (axis cs:0.09,0.788077) -- (axis cs:0.09,0.865);

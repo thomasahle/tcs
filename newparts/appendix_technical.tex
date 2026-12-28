@@ -4363,26 +4363,27 @@ and data-independent Supermajorities throughout both regimes.
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{l@{\quad}ccc@{\qquad}ccc}
-\hline
+\begin{tabular}{@{}l@{\quad}ccc@{\qquad}ccc@{}}
+\toprule
  & \multicolumn{3}{c}{Panel (a): sparse sets}
  & \multicolumn{3}{c}{Panel (b): subset search} \\
+\cmidrule(r{1.5em}){2-4}\cmidrule{5-7}
 Method & Bal. & $\rho_u(0)$ & $\rho_q(0)$
        & Bal. & $\rho_u(0)$ & $\rho_q(0)$ \\
-\hline
-\textbf{DD-DNNS (this paper)}          & \textbf{0.0969} & \textbf{0.5464} & \textbf{0.3174} & \textbf{0.2634} & \textbf{1.0000} & \textbf{0.6459} \\
+\midrule
+\textbf{DNNS (this paper)}             & \textbf{0.0969} & \textbf{0.5464} & \textbf{0.3174} & \textbf{0.2634} & \textbf{1.0000} & \textbf{0.6459} \\
 Spherical LSF (ALRW)~\cite{andoni2017optimal} & 0.1103 & 0.5570 & 0.3577 & 0.2858 & 2.2400 & 0.6914 \\
 Supermajorities~\cite{ahle2020subsets} & 0.1134 & 0.6856 & 0.3697 & 0.3237 & 1.0000 & 0.6460 \\
 DI Spherical LSF~\cite{becker2016new,christiani2017framework} & 0.1304 & 0.6896 & 0.4082 & 0.3333 & 3.0000 & 0.7500 \\
 Chosen Path~\cite{christiani2017set} & 0.1386 & ---    & ---    & 0.5000 & ---    & ---    \\
 MinHash~\cite{broder1997resemblance} & 0.1488 & ---    & ---    & 0.4307 & ---    & ---    \\
 SimHash~\cite{charikar2002similarity} & 0.3517 & ---    & ---    & 0.5728 & ---    & ---    \\
-\hline
+\bottomrule
 \end{tabular}
 \caption{Balanced ($\rho_q=\rho_u$) and endpoint exponents
 ($\rho_u(0)$ at $\rho_q=0$; $\rho_q(0)$ at $\rho_u=0$) for the two
 $(w_q,w_u,w_1,w_2)$-\textsc{GapSS} instances of Figure~\ref{fig:gapss-tradeoff}.
-The DD-DNNS row is computed by intersecting the half-spaces
+The DNNS row is computed by intersecting the half-spaces
 $\theta\rho_q+(1-\theta)\rho_u\ge\underline V_{\mathrm{DD}}(\theta)$
 (Proposition~\ref{prop:dd-halfspace}) using the discretized four-constraint LP
 in \texttt{scripts/compute\_gapss\_frontier.py}.
@@ -4396,14 +4397,14 @@ two regimes of \cite[Figure~2]{ahle2020subsets} with correlated far overlap
 $w_2>w_q w_u$:
 \begin{itemize}
    \item \emph{Panel~(a) (sparse sets, $w_q=.001,w_u=.0009,w_1=.0008,w_2=.0002$):}
-   DD-DNNS improves the balanced exponent from $0.1134$ in
+   DNNS improves the balanced exponent from $0.1134$ in
    \cite{ahle2020subsets} and $0.1103$ for ALRW down to $0.0969$, and lowers the
    near-linear-space query exponent from $0.3697$ / $0.3577$ to $0.3174$.
    \item \emph{Panel~(b) (asymmetric $2$-approximate subset search,
    $w_q=.1,w_u=.2,w_1=.1,w_2=.05$):} Here Supermajorities and ALRW cross each
    other---Supermajorities achieves the sharp $\rho_u(0)=1.000$ endpoint (vs.\
    ALRW's $2.240$), while ALRW wins in the balanced regime ($0.2858$ vs.\
-   $0.3237$).  DD-DNNS strictly improves on the lower convex envelope of both,
+   $0.3237$).  DNNS strictly improves on the lower convex envelope of both,
    matching the exact endpoints $\rho_u(0)=1.000$ and
    $\rho_q(0)=\log(9/8)/\log(6/5)=0.6460$ (computed as $0.6459$ on the
    discretized $\theta$-grid) while reducing the balanced exponent to $0.2634$

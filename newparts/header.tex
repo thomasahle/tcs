@@ -11,12 +11,13 @@
 \usepackage{subcaption}
 \usepackage[T1]{fontenc}
 
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
+% One counter for everything, numbered by section, so that numbers are easy to find
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}{Corollary}
-\newtheorem{definition}{Definition}
-\newtheorem{example}{Example}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
 
 % Thomas packages
 
@@ -93,6 +94,10 @@
 % --- Additions for the DNNS paper (dnns.tex) ---
 \setlength{\emergencystretch}{2em}
 \usepackage{array}
+\usepackage{booktabs}
+% Coloured link text instead of frames
+\colorlet{linkblue}{blue!50!black}
+\hypersetup{colorlinks=true, linkcolor=linkblue, citecolor=linkblue, urlcolor=linkblue}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,decorations.pathreplacing,calc}

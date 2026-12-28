@@ -1,0 +1,79 @@
+\section{Boyd Heuristics}\label{sec:boyd}
+
+Finite-dimensional hypercontractive norm problems can be computationally difficult, so we describe a practical power iteration. The iteration is a heuristic and no global convergence claim is made here.
+
+\begin{figure}[h]
+   \centering
+   \scalebox{.5}{\input{figures/critical.pgf}}
+   \caption{The critical band of the hypercontractivity frontier for $\langle f,Pg\rangle$.}
+\end{figure}
+
+\begin{figure}[h]
+   \centering
+   \begin{subfigure}[t]{.49\textwidth}
+       \centering
+       \scalebox{.46}{\input{figures/mi_2sm.pgf}}
+      \caption{Scatter plot for $2\times2$ matrices sampled from a softmax model.}
+   \end{subfigure}\hspace{0.019\textwidth}%
+   \begin{subfigure}[t]{.49\textwidth}
+       \centering
+       \scalebox{.5}{\input{figures/mi_3dir.pgf}}
+      \caption{Analogous scatter for $3\times3$ matrices sampled from a Dirichlet model.}
+   \end{subfigure}
+   \caption{Mutual information can serve as an empirical proxy for the balanced scalarized objective. The plots are exploratory and do not establish a general monotonic relationship.}
+   \label{fig:mi}
+\end{figure}
+
+\paragraph{Practical computation.}
+For fixed marginal distributions, the I-projection has the form
+\[
+   T=\frac{P\circ(x\otimes y)}{\langle P,x\otimes y\rangle}
+\]
+by \Cref{lem:fixed-marginal-projection}. Gradient descent or iterative scaling can therefore optimize the factor potentials $x$ and $y$. An outer search over the marginal tilts is still required. The lower-KL marginal constraints themselves are nonconvex, so this parameterization is a computational heuristic rather than a global optimality certificate.
+
+\subsection{Boyd Algorithm}
+\begin{algorithm}[H]
+   \caption{
+      Given a distribution $P$ with marginals $P_X$ and $P_Y$ and hypercontractive exponents $r,s>1$, compute vectors $x,y$ maximizing $xPy$ subject to $\|x\|_{L_r(P_X)}=\|y\|_{L_s(P_Y)}=1$.
+   }\label{alg:Boyd}
+   \begin{algorithmic}
+      \State $y\sim \text{Log-Normal}(0,1)^{|\mathcal Y|}$
+      \For{$i=1$ to $10$}
+         \State $x\gets (P y \circ P_X^{-1})^{1/(r-1)}$
+         \State $x\gets x / \|x\|_{L_r(P_X)}$
+         \State $y\gets (x P \circ P_Y^{-1})^{1/(s-1)}$
+         \State $y\gets y / \|y\|_{L_s(P_Y)}$
+      \EndFor
+      \State $c \gets x P y$
+      \State $T' \gets (x \otimes y) \circ P$
+      \State \Return $(c, T' / \|T'\|_1)$
+   \end{algorithmic}
+\end{algorithm}
+
+Here $\circ$ denotes the Hadamard product, powers are entrywise, and $P_X^{-1}$ and $P_Y^{-1}$ are entrywise reciprocals on the support of the marginals. We stop the iteration once successive values of $x^\top P y$ change by less than a prescribed tolerance or after a fixed budget of rounds.
+
+The update equations are the stationarity equations for the displayed norm-constrained bilinear objective. They should be used as a candidate-generating heuristic. The resulting $T'$ must still be checked against the marginal constraints and the Chernoff rates in \Cref{thm:far-aware-UB}.
+
+Using the equivalence between hypercontractivity and information inequalities, one can search for a scalarized difficulty
+\[
+   z = \frac{\D{T_{XY}}{P_{XY}}}{\tfrac{1}{\alpha}\D{T_X}{P_X}+\tfrac{1}{\beta}\D{T_Y}{P_Y}},
+\]
+with a positive denominator, by testing whether
+\[
+   \E_{X,Y\sim P}[f(X)g(Y)] \le
+   \E_{X\sim P_X}[f(X)^r]^{1/r}
+   \E_{Y\sim P_Y}[g(Y)^s]^{1/s}
+\]
+holds for all nonnegative functions. For a discrete distribution represented by a matrix, this becomes
+\[
+   x^\top P y \le (x^r P \mathbf{1})^{1/r}
+   (\mathbf{1}^\top P y^s)^{1/s}.
+\]
+Taking derivatives gives the power updates above. This connection motivates the heuristic, while the exact PDP rates remain the moment-constrained quantities in \Cref{cor:rates-as-KL}.
+
+\paragraph{Practical computation.}
+When $P$ is discrete, write $D_X=\operatorname{diag}(P_X)$, $D_Y=\operatorname{diag}(P_Y)$, and $M=P-P_XP_Y^\top$. The top singular value of
+\[
+   D_X^{-1/2} M D_Y^{-1/2}
+\]
+is the Hirschfeld--Gebelein--Rényi maximal correlation. It is a useful local proxy, but it does not determine the full large-deviation rate for a general distribution.

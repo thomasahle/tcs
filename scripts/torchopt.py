@@ -381,12 +381,12 @@ def main():
     rq, ru = calcRho(P, T)
     print(f"ArgMax 2 {rq=:.4}, {ru=:.4}, {myloss(P,T,alpha,beta)=:.4}")
 
-    T = boyd2(P, alpha, beta)
+    T, _ = boyd2(P, alpha, beta)
     rq, ru = calcRho(P, T)
     print(f"Boyd2 2 {rq=:.4}, {ru=:.4}, {myloss(P,T,alpha,beta)=:.4}")
 
     # Seeded with Ahlswede-Gacs
-    T = boyd2(P, alpha, beta, verbose=False, reps=1, ag=True)
+    T, _ = boyd2(P, alpha, beta, verbose=False, reps=1, ag=True)
     rq, ru = calcRho(P, T)
     print(f"Boyd2 2.5 {rq=:.4}, {ru=:.4}, {myloss(P,T,alpha,beta)=:.4}")
 
@@ -487,14 +487,13 @@ def main():
 
     plt.show()
 
+def osb(P, alpha, beta):
+    m = one_sided_binary_search(P, alpha, beta)
+    socre, T = fancy_boyd(P, alpha * m, beta * m, verbose=False)
+    return T
 
 def test_many():
     torch.set_default_dtype(torch.float64)
-
-    def osb(P, alpha, beta):
-        m = one_sided_binary_search(P, alpha, beta)
-        socre, T = fancy_boyd(P, alpha * m, beta * m, verbose=False)
-        return T
 
     def ag(P, alpha, beta, fun):
         PX = P.sum(dim=1)
@@ -517,9 +516,23 @@ def test_many():
         T = T.reshape(n, n)
         return T
 
+    # Method               Mean Loss  Median Loss  Max Loss   Min Loss   Avg Time (s) Runs  Wins  Avg Rank
+    # SGD 10k              0.6679     0.5654       0.9603     0.5169     0.4761       10    9     1.3000
+    # Binary Search Boyd   0.6680     0.5654       0.9604     0.5169     2.1041       10    9     3.1000
+    # SGD 1k               0.6685     0.5678       0.9603     0.5169     0.2530       10    8     2.4000
+    # SGD 100              0.6698     0.5690       0.9618     0.5170     0.1743       10    5     5.3000
+    # Boyd2 + AG           0.6712     0.5771       0.9605     0.5169     0.0023       10    8     4.5000
+    # Boyd2 + OSE          0.6773     0.5636       1.0452     0.5232     0.0340       10    3     5.5000
+    # AG + softplus        0.6867     0.5842       0.9668     0.5189     0.0002       10    0     6.9000
+    # AG + exp             0.6974     0.5966       0.9688     0.5261     0.0001       10    0     8.6000
+    # AG + relu            0.6988     0.5968       0.9707     0.5210     0.0001       10    0     8.8000
+    # Argmax, normalize    0.7063     0.6483       0.9709     0.5284     0.0000       10    0     10.5000
+    # AG + square          0.7237     0.6023       1.0401     0.5270     0.0001       10    0     10.5000
+    # Argmax               0.7617     0.7503       0.9709     0.5882     0.0000       10    0     10.6000
+
     methods = [
-        ("Boyd2 + OSE", lambda P, a, b: boyd2(P, a, b)),
-        ("Boyd2 + AG", lambda P, a, b: boyd2(P, a, b, reps=1, ag=True)),
+        ("Boyd2 + OSE", lambda P, a, b: boyd2(P, a, b)[0]),
+        ("Boyd2 + AG", lambda P, a, b: boyd2(P, a, b, reps=1, ag=True)[0]),
         ("SGD 100", lambda P, a, b: findT(P, a, b, rank1=True, its=1e2)[1]),
         ("SGD 1k", lambda P, a, b: findT(P, a, b, rank1=True, its=1e3)[1]),
         ("SGD 10k", lambda P, a, b: findT(P, a, b, rank1=True, its=1e4)[1]),
@@ -636,28 +649,32 @@ def work(_):
     m2 = mutual_information(P, a=2)
     mc = max_correlation(P)
     mi = mutual_information(P, a='inf')
-    z, _T = findT(P, 1, 1, rank1=True, its=1e5)
+    # z, _T = findT(P, 1, 1, rank1=True, its=1e3)
+    # z = myloss(P, boyd2(P, 1, 1), 1, 1)
+    z = myloss(P, osb(P, alpha, alpha), alpha, alpha)
+    # print(f"{m1=:.3}, {m2=:.3}, {mc=:.3}, {mi=:.3}, {z=:.3}")
     return (m1, m2, mc, mi, z)
 
 def scatter2():
 
-    data = process_map(work, range(100), max_workers=20)
+    data = process_map(work, range(1000), max_workers=20)
     np.array(data).dump(f"data{n}.npy")
 
     import matplotlib.pyplot as plt
     m1s, m2s, mcs, mis, zs = zip(*data)
-    plt.scatter(m1s, zs)
-    plt.scatter(m2s, zs)
-    plt.scatter(mcs, zs)
-    plt.scatter(mis, zs)
+    plt.scatter(m1s, zs, label="MI, alpha=1")
+    plt.scatter(m2s, zs, label="MI, alpha=2")
+    plt.scatter(mcs, zs, label="Max Correlation")
+    # plt.scatter(mis, zs, label="MI, alpha=inf")
 
     plt.xlabel(f"Mutual Information, alpha=1, 2")
     plt.ylabel("Min_T D(T|P)/(D(T_X|P_X) + D(T_Y|P_Y))")
+    plt.legend()
     plt.show()
 
 if __name__ == "__main__":
-    #main()
+    main()
     #test_many()
     #scatter()
-    scatter2()
+    #scatter2()
     #scatterS()

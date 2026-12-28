@@ -1,0 +1,71 @@
+\section{Introduction}
+Nearest Neighbor Search (NNS) problems in computer science are a class of problems where the goal is to find the closest point in a set of points to a query point.
+We are given a set of $n$ points, $M$, and a query point $q$, and the goal is to find the point $u \in M$ that minimizes some distance function $d(u, q)$.
+In general there is no efficient algorithm to solve this problem exactly, but for various distance functions there are algorithms that can solve the problem approximately.
+
+In this paper we give a very general solution to the problem based on the following definition of similarity:
+A pair of vectors $(u, q) \in \U^{d} \times \Q^{d}$ is considered ``close'' if their joint distribution is $P_\text{close}^{\otimes d}$.
+They are considered ``far'' if their joint distribution is $P_\text{far}^{\otimes d}$.
+(Note, if $P$ is a distribution over $\U\times\Q$, we let $P^{\otimes d}$ be the distribution over $\U^d\times\Q^d$ where $(u_i,q_i)$ is independent of $(u_j,q_j)$ for all $i\neq j$.)
+For the query-oblivious static problem, the background law is
+$P_\text{far}=P_\U\otimes P_\Q$.
+
+For a static index, the background points are generated independently of the
+query.  The conditional far-background construction is treated separately as
+a query-aware variant.  We also give a worst-case measure-promise formulation
+that allows arbitrary empirical close and far families.
+
+\paragraph{Example, Euclidean NNS:}
+For example, consider $\U=\Q=\R$, 
+\[
+   P_\text{close} = \mathcal N\!\left(\svec{0\\0}, \svec{1&1-\delta^2\\1-\delta^2&1}\right)
+   \quad\text{and}\quad
+   P_\text{far} = \mathcal N\!\left(\svec{0\\0}, \svec{1&1-(c\delta)^2\\1-(c\delta)^2&1}\right),
+\]
+where $0<\delta<1/c<1$ controls the correlation gap.
+Then for $d \approx \log n$, with high probability, the distance between close points is $\|u-q\|_2 \approx \sqrt{2d}\,\delta$ and between far points is $\approx \sqrt{2d}\,c\delta$.
+This is the classical hard distribution for $c$-approximate nearest neighbor search. See e.g. \cite{andoni2017optimal}.
+
+\paragraph{Example, Subset Search:}
+Another example from \cite{ahle2020subsets} takes $\U=\Q=\{0,1\}$ and $P_\text{close}(i,j) = \smat{1-w_u & 0 \\ w_u-w_q & w_q}_{i,j}$.
+The marginal distributions $P_\U^{\otimes d}$ and $P_\Q^{\otimes d}$ are bit strings of weight $w_u d$ and $w_q d$ respectively with high probability,
+while the joint distribution $P_\text{close}(0,1)=0$ enforces that $q\subseteq u$.
+If we take $P_\text{far} = P_\U \times P_\Q$, this models the problem of finding a planted super set $u \supseteq q$, in a database of independent sets.
+
+\paragraph{Example, Random Discrete Distributions:}
+
+Let $P_\text{close}$ be the distribution over pairs $(X,Y)$ sampled by taking
+$X = X_0 + X_1$ and $Y = X_0 + X_2$ where $X_0$ is Poisson$((1-\lambda) k/d)$ and $X_1,X_2$ are Poisson$(\lambda k/d)$ and independent.
+Then $P_\U = P_\Q = \text{Poisson}(k/d)$,
+and for large $d$ we have that the norm $\|u\|_1$ concentrates around its expectation, $k$.
+
+Consider $p = (X_1, \dots, X_d)/d$ where each $X_i\sim\text{Poisson}(1)$.
+Then $p$ is roughly a discrete probability distribution, and $u$ is roughly the result of sampling $k$ elements iid. from $p$.
+
+The expected distance between two ``probability vectors'' $p$ and $p'$ sampled this way is
+$dE[|X-X'|/d] \approx \sqrt{4/\pi}$, by properties of the Skellam distribution.
+For the ``bivariate'' case, the distance is $\sqrt{4\lambda/\pi}$.
+
+Thus the problem corresponds to finding a discrete distribution with $\|p'-q\|_1 < C\sqrt{\lambda}$, where all other distributions have $\|p-q\|_1 \ge C$,
+given $k$ samples from each.
+
+Note the way we define the discrete distributions is very similar to sampling from a Dirichlet distribution.
+We just replaced the Gamma distribution with the Poisson distribution.
+Exploring alternative constructions is an interesting direction.
+
+\paragraph{Example, Learned pairwise distribution:}
+For practical cases, we may have preference triples $(q, a_1, a_2)$ where $a_1$ and $a_2$ are different answers retrieved for the same query $q$.
+We can train neural networks $f$ and $g$ to produce discrete distributions $P(\U\mid a)$ and $P(\Q\mid q)$, respectively.
+Note, however, that simply sampling from a softmax output will not recover the correlated distribution we need.
+Instead we suggest training stochastic mappings $f(a,r),\,g(q,r)\in[0,1]^k$ where $r\sim\mathcal N(0,1)^k$ is a random seed.
+We can then define $P_\text{close}(a,q) = \frac{1}{k}\sum_{i=1}^k f(a,r_i) g(q,r_i)^T$ using independent random seeds $r_i$.
+Given a new query $q$, searching for the best answer $a$ becomes a Planted Distribution Problem under this learned model.
+See \cref{fig:nn} for more details.
+
+\paragraph{Contributions.}
+This note makes three contributions.
+\begin{enumerate}
+   \item We cast locality-sensitive filtering for correlated pairs as an optimization over fixed marginal tilts and moment-constrained KL rates, with maximal correlation appearing as a useful local proxy.
+   \item We state the hypercontractive lower-bound inequality for the independent case and identify the additional supporting argument required for a tight characterization.
+   \item We describe practical optimization heuristics for $T$ (gradient descent and Boyd-style iterations) and connect the resulting balanced trade-offs to mutual information through empirical evidence and efficiently computable proxies.
+\end{enumerate}

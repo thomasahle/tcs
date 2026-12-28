@@ -1,0 +1,21 @@
+% Comparison document for the introduction figure options.
+% Build from the repository root with
+%   latexmk -pdf -shell-escape -outdir=build figures/pdp/intro_options.tex
+\RequirePackage{etex}
+\input{newparts/header}
+\usepackage{xr-hyper}
+\externaldocument{build/dnns}
+\begin{document}
+\section*{DNNS introduction figure options}
+\input{figures/pdp/intro_opt_pipeline}
+\clearpage
+\input{figures/pdp/intro_opt_typespace}
+\clearpage
+\input{figures/pdp/intro_opt_sampling}
+\clearpage
+\input{figures/pdp/intro_opt_centre}
+\clearpage
+\input{figures/pdp/intro_opt_labels}
+\clearpage
+\input{figures/pdp/intro_opt_exponents}
+\end{document}

@@ -1,0 +1,124 @@
+\section{Applications}\label{sec:applications}
+
+We now apply the general theory to some concrete problems.
+In each case the work is to compute (or bound) the region $\mathcal A_{\mathrm{DD}}$ of~\eqref{eq:add}, after which Theorems~\ref{thm:informal-peeling} and~\ref{thm:informal-dd-lower} give an algorithm and a lower bound.
+
+\subsection{The sphere, and the ALRW trade-off}\label{sec:app-sphere}
+
+Consider unit vectors $u_1,\dots,u_n,q\in S^{m-1}$, where $\innerprod{u_I}{q}\ge\alpha$ and $\innerprod{u_j}{q}\le\beta$ for $j\ne I$, with $0\le\beta<\alpha<1$, and let $c^2=\frac{1-\beta}{1-\alpha}$.
+To turn this into a DNNS instance, project onto many random Gaussian directions $g$: each coordinate pair $(\innerprod{g}{u},\innerprod{g}{q})$ is then a standard Gaussian pair with correlation $\innerprod{u}{q}$.
+Quantizing each coordinate into $B$ equally likely bins gives a finite alphabet, at the cost of a slight loss in correlation that vanishes as $B$ grows.
+By the centre argument of Section~\ref{sec:datadep}, the resulting $\mathcal A_{\mathrm{DD}}$ contains $\mathcal L_{\mathrm{Gauss}}(1-1/c^2)$, up to this loss.
+
+\begin{theorem}[ALRW from DNNS; informal version of Theorems~\ref{thm:alrw-unconditional} and~\ref{thm:alrw-continuous}]
+\label{thm:informal-alrw}
+For every $(\rho_q,\rho_u)$ with
+\[
+   c^2\sqrt{\rho_q}+(c^2-1)\sqrt{\rho_u}=\sqrt{2c^2-1},
+\]
+there is a data structure for the problem above with space $m\cdot n^{1+\rho_u+o(1)}$ and query time $m\cdot n^{\rho_q+o(1)}$.
+\end{theorem}
+
+The trade-off is the one of~\cite{andoni2017optimal}, with balanced exponent $\rho_q=\rho_u=\frac1{2c^2-1}$.
+The quantized reduction loses an arbitrarily small constant in the exponents.
+Alternatively, the peeling tree can run directly in $\R^m$ with no quantization at all, since Lemma~\ref{lem:hilbert-peeling} works in any Hilbert space.
+This gives an explicit overhead of $n^{O((\log\log n/\log n)^{1/7})}$ (Theorem~\ref{thm:alrw-continuous}).
+At the level of the moment-defined continuous correlation model, the region is
+exactly $\mathcal L_{\mathrm{Gauss}}(1-1/c^2)$ (Theorem~\ref{thm:exact-gaussian-dd}).
+The finite-quantization and direct continuous peeling theorems transfer this
+frontier to spherical search with vanishing exponent loss.
+Figure~\ref{fig:gaussian-frontier} compares the data-independent trade-offs~\eqref{eq:gauss-di} with the data-dependent one.
+
+\input{figures/pdp/gaussian_frontier}
+
+\subsection{Set similarity search}
+
+In $(w_q,w_u,w_1,w_2)$-\textsc{GapSS}~\cite{ahle2020subsets}, data sets have size $w_ud$ and queries have size $w_qd$, the planted set has intersection at least $w_1d$ with the query, and all other sets have intersection at most $w_2d$.
+When $w_2=w_qw_u$, far sets look independent of the query, and by Section~\ref{sec:hc} Supermajorities is optimal.
+But when $w_2>w_qw_u$, far sets can be positively correlated with the query, and data dependence helps.
+
+There are two natural baselines.
+Supermajorities (Section~\ref{sec:filters}) uses data-independent likelihood filters.
+ALRW can be applied by embedding sets as vectors on the sphere, using the best affine embedding of~\cite[Lemma~4.1]{ahle2020subsets}, which turns the intersection thresholds into correlations
+\[
+   \alpha=\frac{w_1-w_qw_u}{\sqrt{w_q(1-w_q)w_u(1-w_u)}},
+   \qquad
+   \beta=\frac{w_2-w_qw_u}{\sqrt{w_q(1-w_q)w_u(1-w_u)}}.
+\]
+DNNS handles \textsc{GapSS} directly, with no embedding, and does at least as well as both: $\mathcal A_{\mathrm{DD}}$ contains the convex hull of the ALRW region $\mathcal L_{\mathrm{Gauss}}(1-1/c^2)$ and the Supermajority exponents (Proposition~\ref{prop:gapss-dominance}).
+More interestingly, it can do strictly better than both, because the hidden-label decomposition of a set problem need not look like the Gaussian one.
+
+\paragraph{A clean example.}
+Take $(w_q,w_u,w_1,w_2)=(\frac14,\frac12,\frac14,\frac3{16})$: queries are subsets of the planted set, and far sets contain at most $\frac34$ of the query's elements (a random set of the same size would contain about $\frac12$).
+Then (Theorem~\ref{thm:gapss-strict-separation}) the pair $(\rho_q,\rho_u)=(\frac{80}{169},\frac{36}{169})$ is in $\mathcal A_{\mathrm{DD}}$ and has
+\[
+   \tfrac35\rho_q+\tfrac25\rho_u=\tfrac{24}{65}\approx0.369,
+\]
+while every pair in the convex hull of the ALRW region and all data-independent score filters has $\frac35\rho_q+\frac25\rho_u\ge\frac{26}{65}=0.4$.
+Figure~\ref{fig:gapss-separation} shows the picture.
+The separation is proved analytically, for a whole family of instances.
+
+\input{figures/pdp/gapss_separation}
+
+\paragraph{Benchmarks.}
+Table~\ref{tab:gapss-body} compares the methods on the two benchmark instances of~\cite[Figure~2]{ahle2020subsets}, with correlated far sets.
+The data-dependent numbers were computed numerically with the half-space description of $\mathcal A_{\mathrm{DD}}$ from Section~\ref{sec:datadep}.
+Figure~\ref{fig:gapss-tradeoff} shows the whole trade-off curves, and Table~\ref{tab:gapss-summary} in the appendix has the full comparison, including MinHash, SimHash and Chosen Path.
+In the sparse instance, DNNS improves the balanced exponent from $0.1134$ (Supermajorities) and $0.1103$ (ALRW) to $0.0969$.
+In the subset search instance, Supermajorities and ALRW each win in a different regime, and DNNS beats both everywhere, reducing the balanced exponent from $0.2858$ to $0.2634$ while keeping the optimal endpoint $\rho_u(0)=1$ of Supermajorities.
+
+\input{figures/pdp/gapss_tradeoff}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc@{\qquad}ccc}
+\hline
+ & \multicolumn{3}{c}{Sparse sets} & \multicolumn{3}{c}{Subset search} \\
+Method & Bal. & $\rho_u(0)$ & $\rho_q(0)$ & Bal. & $\rho_u(0)$ & $\rho_q(0)$ \\
+\hline
+\textbf{DNNS (data-dependent)}         & \textbf{0.0969} & \textbf{0.5464} & \textbf{0.3174} & \textbf{0.2634} & \textbf{1.0000} & \textbf{0.6459} \\
+ALRW via embedding                     & 0.1103 & 0.5570 & 0.3577 & 0.2858 & 2.2400 & 0.6914 \\
+Supermajorities~\cite{ahle2020subsets} & 0.1134 & 0.6856 & 0.3697 & 0.3237 & 1.0000 & 0.6460 \\
+\hline
+\end{tabular}
+\caption{Balanced exponents ($\rho_q=\rho_u$) and endpoints ($\rho_u(0)$ is the space exponent when $\rho_q=0$, and $\rho_q(0)$ is the query exponent when $\rho_u=0$) for the instances $(w_q,w_u,w_1,w_2)=(.001,.0009,.0008,.0002)$ (sparse sets) and $(.1,.2,.1,.05)$ (subset search).
+The exact value of the last DNNS entry is $\log(9/8)/\log(6/5)\approx0.6460$; the table shows the value computed on a discrete grid.}
+\label{tab:gapss-body}
+\end{table}
+
+\subsection{Hamming space}
+
+For binary strings with $\PcloseSet=\set{P:P(U\ne Q)\le r}$ and $\PfarSet=\set{P:P(U\ne Q)\ge cr}$, with no constraint on the weights of the strings, we get (Corollary~\ref{cor:hamming-dd}) that whenever $cr\le\frac12$, every pair with
+\[
+   c\sqrt{\rho_q}+(c-1)\sqrt{\rho_u}\ge\sqrt{2c-1}
+\]
+is achievable.
+This is the optimal Hamming trade-off of~\cite{andoni2017optimal}, with balanced exponent $\frac1{2c-1}$, query exponent $\frac{2c-1}{c^2}$ with near-linear space, and space exponent $\frac{2c-1}{(c-1)^2}$ with $n^{o(1)}$ query time.
+(It looks like the sphere with $c^2$ replaced by $c$, because Hamming distance behaves like squared Euclidean distance.)
+For balanced strings with $r=\frac1{2c}$ this is exactly $\mathcal A_{\mathrm{DD}}$ (Proposition~\ref{prop:exact-hamming-dd}).
+Here the tilt constants can be computed explicitly, giving a fully constructive overhead of $n^{O((\log\log n/\log n)^{1/43})}$ (Corollary~\ref{cor:constructive-rates}).
+
+\subsection{Arbitrary additive costs}
+
+Let $c:\U\times\Q\to\R$ be any cost function, symmetric or not, metric or not, and let close and far mean average cost at most $r_1$ and at least $r_2$, respectively.
+Then $\mathcal A_{\mathrm{DD}}$ is the exact answer in the succinct model, and the half-space description becomes a small linear program: $\underline V_{\mathrm{DD}}(\theta)\ge V$ if and only if
+\[
+   \min_{\pi\ge0}\ \sum_k\pi_k\E_{P_k}[c(U,Q)]
+   \quad\text{s.t.}\quad
+   \sum_k\pi_k=1,\quad \sum_k\pi_k\E_{P_k^\otimes}[c(U,Q)]\ge r_2
+\]
+is at most $r_1$, where the $P_k$ range over laws with $(1/\theta,\,1/(1-\theta+V))\in\HC(P_k)$ (Corollary~\ref{cor:additive-cost}).
+In words: the adversary looks for a mixture of laws, each at least as dependent as the hypercontractive constraint allows, whose average cost is small, while the average cost of their independent versions is large.
+This covers $\ell_p^p$ for vectors with entries in a finite set (any $p>0$), KL-like costs, and costs that are learned from data.
+
+\subsection{Maximum inner product search}
+
+In maximum inner product search (MIPS) the data vectors have norms at most $R$, rather than exactly $1$.
+A vector $u$ of norm $r$ has $\innerprod{u}{q}\ge\alpha$ exactly when its normalized version has inner product at least $\alpha/r$ with $q$, so on the sphere of radius $r$ the problem has approximation ratio
+\[
+   c(r)^2=\frac{1-\beta/r}{1-\alpha/r}=\frac{r-\beta}{r-\alpha}.
+\]
+This decreases with $r$, so the long vectors are the hard ones.
+Splitting the data into $O(1)$ shells of similar norm and running the sphere algorithm on each (Corollary~\ref{cor:mips}) gives space $\sum_s n_s^{1+\rho_{u,s}+o(1)}$ and query time $\sum_s n_s^{\rho_{q,s}+o(1)}$, where shell $s$ uses the ALRW trade-off for its own $c(r_s)$.
+In the worst case this matches the bound for norm $R$, but datasets with mostly short vectors get strictly better exponents.

@@ -1,0 +1,64 @@
+% Hypercontractive duality (Lemma lem:hc-entropic-duality), illustrated on the
+% Gaussian law with correlation rho = 0.6, for which HC(P) = {(r-1)(s-1) >= rho^2}
+% and L({P}) = L_Gauss(rho) = {sqrt(rho_q) + rho sqrt(rho_u) >= sqrt(1-rho^2)}.
+% Supporting line for theta = 1/r:  theta rho_q + (1-theta) rho_u = V(theta),
+%   V(theta) = (1-rho^2) / (1/theta + rho^2/(1-theta)).
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\pgfmathsetmacro{\rr}{0.36}      % rho^2
+\pgfmathsetmacro{\C}{0.8}        % sqrt(1-rho^2)
+\pgfmathsetmacro{\rh}{0.6}       % rho
+\begin{axis}[
+   width=0.62\textwidth, height=0.5\textwidth,
+   xmin=0, xmax=0.72, ymin=0, ymax=1.9,
+   xlabel={$\rho_q$}, ylabel={$\rho_u$},
+   label style={font=\small}, tick label style={font=\footnotesize},
+   grid=major, grid style={gray!20},
+   clip=true, axis on top,
+   legend style={font=\footnotesize, draw=gray!40, at={(0.98,0.98)}, anchor=north east,
+                 cells={anchor=west}},
+]
+% shaded region L({P}): polygon above the boundary (boundary sampled at t=sqrt(rho_q))
+\addplot[draw=none, fill=blue!10, forget plot] coordinates {
+   (0.0000,1.7778) (0.0003,1.7045) (0.0011,1.6327) (0.0025,1.5625) (0.0044,1.4938) (0.0069,1.4267) (0.0100,1.3611) (0.0136,1.2971) (0.0178,1.2346) (0.0225,1.1736) (0.0278,1.1142) (0.0336,1.0563) (0.0400,1.0000) (0.0469,0.9452) (0.0544,0.8920) (0.0625,0.8403) (0.0711,0.7901) (0.0803,0.7415) (0.0900,0.6944) (0.1003,0.6489) (0.1111,0.6049) (0.1225,0.5625) (0.1344,0.5216) (0.1469,0.4823) (0.1600,0.4444) (0.1736,0.4082) (0.1878,0.3735) (0.2025,0.3403) (0.2178,0.3086) (0.2336,0.2785) (0.2500,0.2500) (0.2669,0.2230) (0.2844,0.1975) (0.3025,0.1736) (0.3211,0.1512) (0.3403,0.1304) (0.3600,0.1111) (0.3803,0.0934) (0.4011,0.0772) (0.4225,0.0625) (0.4444,0.0494) (0.4669,0.0378) (0.4900,0.0278) (0.5136,0.0193) (0.5378,0.0123) (0.5625,0.0069) (0.5878,0.0031) (0.6136,0.0008) (0.6400,0.0000)
+   (0.72,0) (0.72,1.9) (0,1.9)} -- cycle;
+% supporting half-planes from (r,s) in HC(P), theta = 1/r
+\foreach \th/\col in {0.2/orange!80!black, 0.45/orange!80!black, 0.7/orange!80!black, 0.9/orange!80!black} {
+   \edef\temp{\noexpand\addplot[\col, thin, dashed, domain=0:0.72, samples=2, forget plot]
+      {((1-\rr)/(1/\th + \rr/(1-\th)) - \th*x)/(1-\th)};}
+   \temp
+}
+\addlegendimage{orange!80!black, thin, dashed}
+\addlegendentry{$\frac{\rho_q}{r}+\frac{\rho_u}{r'}=\frac1r+\frac1s-1$, \ $(r,s)\in\HC(P)$}
+% boundary of L({P}) = exponents of tilts T << P
+\addplot[blue!80!black, very thick, domain=0:0.8, samples=150, variable=\t]
+   ({\t^2}, {((\C-\t)/\rh)^2});
+\addlegendentry{boundary of $\mathcal L(\{P\})=\overline{\mathrm{conv}}\,\mathcal A(P)$}
+% tangency points (tilt exponents) for the four directions
+\addplot[only marks, mark=*, mark size=1.7pt, blue!80!black] coordinates {
+   (0.5387,0.0121) (0.3819,0.0920) (0.1890,0.3705) (0.0356,1.0381)};
+\addlegendentry{tilt exponents $\big(\frac{D(T\|P)-d_q}{d_u},\frac{D(T\|P)-d_u}{d_u}\big)$}
+% balanced point
+\addplot[only marks, mark=diamond*, mark size=2.6pt, black] coordinates {(0.25,0.25)};
+\addplot[black!50, densely dotted, domain=0:0.72, forget plot] {x};
+\node[font=\scriptsize, anchor=west] at (axis cs:0.262,0.27) {balanced $\rho=\frac14$};
+\node[font=\scriptsize, blue!60!black] at (axis cs:0.52,1.25) {$\mathcal L(\{P\})$};
+\node[font=\scriptsize, anchor=south] at (axis cs:0.64,0.03) {$1-\rho^2$};
+\node[font=\scriptsize, anchor=west] at (axis cs:0.0,1.78) {$\frac{1-\rho^2}{\rho^2}$};
+\end{axis}
+\end{tikzpicture}
+\caption{Hypercontractive duality (Lemma~\ref{lem:hc-entropic-duality}) for a
+law $P$ with correlation $\rho=0.6$, drawn for the Gaussian case, where
+$\HC(P)=\{(r,s):(r-1)(s-1)\ge\rho^2\}$ and
+$\mathcal L(\{P\})=\mathcal L_{\mathrm{Gauss}}(\rho)$.  Each pair
+$(r,s)\in\HC(P)$ gives a supporting half-plane with normal
+$(\frac1r,\frac1{r'})$ (dashed lines, here for $1/r\in\{0.2,0.45,0.7,0.9\}$
+with the optimal $s$).  Their intersection $\mathcal L(\{P\})$ (shaded) equals
+the closed convex hull of the single-tilt exponents $\mathcal A(P)$, and each
+supporting line touches the boundary at the exponent pair of an optimal tilt
+(dots).  By Lemma~\ref{lem:taylor-hc}, the same region is an inner bound on
+$\mathcal L(\{P\})$ for every finite-alphabet law in which some standardized
+pair $(\tilde f,\tilde g)$ has correlation $\rho$.}
+\label{fig:hc-duality}
+\end{figure}

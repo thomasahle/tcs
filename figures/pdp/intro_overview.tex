@@ -1,0 +1,105 @@
+% DNNS in one picture (introduction, Figure fig:intro-overview).  Left: a small dataset
+% and a query.  Middle: the types of two of the pairs as column counts, stacked over a
+% shared axis.  Right: where the types land.  All strings have six ones, so they share
+% their marginals as Definition def:compact-pdp requires.
+% Needs TikZ libraries arrows.meta, shapes.geometric, decorations.pathreplacing.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+   % cells are separated by white rules, so the colours carry the structure
+   cell/.style={draw=white, line width=0.6pt, minimum width=4mm, minimum height=4mm,
+                inner sep=0pt, font=\scriptsize},
+   key/.style={cell, minimum width=3.6mm, minimum height=3mm, font=\tiny},
+   head/.style={font=\footnotesize\bfseries, text=black!75, anchor=base},
+   note/.style={font=\scriptsize, text=black!65, anchor=base},
+   ring/.style={thick, rounded corners=2pt},
+   arr/.style={-{Stealth[length=4.5pt]}, thick, shorten >=1.5pt},
+   pstar/.style={star, star points=5, star point ratio=2.3,
+                fill=closec, inner sep=1.1pt},
+   pfar/.style={circle, fill=farc, inner sep=0pt, minimum size=2.9pt},
+]
+% cuq is the colour of a column with data symbol u and query symbol q
+\colorlet{c00}{blue!14}\colorlet{c11}{blue!36}
+\colorlet{c01}{red!38}\colorlet{c10}{red!17}
+\colorlet{cq}{black!8}
+\colorlet{closec}{blue!70!black}\colorlet{farc}{red!70!black}
+% ================= the input =================
+\node[head] at (3.2,3.0) {Dataset and query};
+\foreach \y/\lab/\mark/\pairs in {
+   2.20/1/pfar/{0/1,1/1,1/0,0/1,0/0,1/0,1/1,0/0,0/1,1/1,1/0,0/0},
+   1.70/2/pstar/{1/1,1/1,0/0,1/1,1/0,0/0,1/1,0/0,1/1,0/1,0/0,0/0},
+   1.20/3/pfar/{1/1,0/1,1/0,0/1,1/0,0/0,0/1,1/0,1/1,0/1,0/0,1/0},
+   0.32/n/pfar/{1/1,0/1,0/0,1/1,1/0,0/0,0/1,1/0,0/1,1/1,0/0,1/0}} {
+   \node[\mark] at (0.12,\y) {};
+   \node at (0.48,\y) {$u_{\lab}$};
+   \foreach \u/\q [count=\i] in \pairs
+      \node[cell, fill=c\u\q] at (0.6+\i*0.4,\y) {$\u$};
+}
+\node[text=black!65, scale=0.75] at (0.48,0.86) {$\vdots$};
+\node[text=black!65, scale=0.75] at (3.2,0.86) {$\vdots$};
+\node at (0.48,-0.35) {$q$};
+\foreach \q [count=\i] in {1,1,0,1,0,0,1,0,1,1,0,0}
+   \node[cell, fill=cq] at (0.6+\i*0.4,-0.35) {$\q$};
+\draw[decorate, decoration={brace, mirror, amplitude=3.5pt}, black!55]
+   (0.82,-0.62) -- (5.58,-0.62);
+\node[note] at (3.2,-1.27) {$d$ coordinates};
+% the two pairs that are followed through the picture
+\draw[ring, closec] (0.77,1.47) rectangle (5.63,1.93);
+\draw[ring, farc]   (0.77,0.09) rectangle (5.63,0.55);
+% ================= the types: count the columns =================
+\node[head] at (7.75,3.0) {Column counts};
+\foreach \B/\lab/\top/\counts in {1.25/2/2.58/{5,5,1,1}, -0.35/n/0.70/{3,3,3,3}} {
+   \node at (7.75,\top) {$d\cdot\widehat P_{u_{\lab},q}$};
+   \foreach \n [count=\k] in \counts {
+      \pgfmathsetmacro{\x}{6.65+0.44*\k}
+      \pgfmathsetmacro{\h}{\B+0.15*\n}
+      \edef\cc{\ifcase\k\or c00\or c11\or c01\or c10\fi}
+      \fill[\cc] (\x-0.17,\B) rectangle (\x+0.17,\h);
+      \node[font=\tiny, above, inner sep=1.5pt] at (\x,\h) {$\n$};
+   }
+   \draw[black!60] (6.83,\B) -- (8.67,\B);
+}
+% shared axis: the four kinds of columns
+\foreach \u/\q [count=\k] in {0/0, 1/1, 0/1, 1/0} {
+   \node[key, fill=c\u\q] at (6.65+0.44*\k,-0.55) {$\u$};
+   \node[key, fill=cq]    at (6.65+0.44*\k,-0.85) {$\q$};
+}
+\node[font=\tiny] at (6.7,-0.55) {$u$};
+\node[font=\tiny] at (6.7,-0.85) {$q$};
+\node[note, text=closec] at (7.31,-1.27) {agree};
+\node[note, text=farc]   at (8.19,-1.27) {differ};
+% ================= the promise, in the space of types =================
+\node[head] at (12.1,3.0) {The DNNS promise};
+\draw[black!45, fill=black!3, line join=round]
+   (9.8,-0.78) -- (14.4,-0.78) -- (12.1,2.72) -- cycle;
+\node[note] at (12.1,-1.27) {all types $\Delta(\U\times\Q)$ (schematic)};
+\filldraw[fill=blue!14, draw=closec] plot[smooth cycle, tension=0.8] coordinates
+   {(11.68,1.45) (11.85,1.72) (12.2,1.76) (12.52,1.5) (12.4,1.2) (11.95,1.13)};
+\node[text=closec, anchor=west] at (12.98,1.5) {$\PcloseSet$};
+\filldraw[fill=red!10, draw=farc] plot[smooth cycle, tension=0.8] coordinates
+   {(10.62,-0.15) (11.0,0.3) (11.9,0.42) (12.8,0.4) (13.45,0.05)
+    (13.3,-0.45) (12.4,-0.6) (11.2,-0.52)};
+\node[text=farc] at (12.95,-0.08) {$\PfarSet$};
+\node[pstar] (planted) at (12.08,1.47) {};
+\node[pfar]  (far) at (11.05,-0.1) {};
+\foreach \p in {(11.35,0.18),(11.75,-0.08),(12.1,0.2),(12.3,-0.28),
+                (11.45,-0.35),(11.95,-0.42),(12.65,0.22)}
+   \node[pfar] at \p {};
+% ================= following the two pairs =================
+\draw[arr, closec] (5.63,1.7) to[out=0, in=180] (6.72,1.47);
+\draw[arr, farc]   (5.63,0.32) to[out=0, in=180] (6.72,-0.1);
+\draw[arr, closec] (8.78,1.47) -- (planted);
+\draw[arr, farc]   (8.78,-0.1) -- (far);
+\end{tikzpicture}
+\caption{DNNS in one picture.  Each cell of a data point $u_j$ is coloured by the
+pair $(u_{j,i},q_i)$ it forms with the query: blue where they agree, red where
+they differ.  Counting the four kinds of columns gives the \emph{type}
+$\widehat P_{u_j,q}$, a distribution on $\U\times\Q$.  Classical similarities are
+read off the type; the Hamming distance, for instance, is the total height of the
+red bars.  DNNS fixes two disjoint sets of types and promises that the planted
+point (here $u_2$, marked $\bigstar$) has its type in $\PcloseSet$, while every
+other point (red dots) has its type in $\PfarSet$.  Apart from this promise the input is
+arbitrary, and the two sets can have any shape, not just the slabs
+$\set{P(U\ne Q)\le r}$ and $\set{P(U\ne Q)\ge cr}$ of Hamming space.}
+\label{fig:intro-overview}
+\end{figure}

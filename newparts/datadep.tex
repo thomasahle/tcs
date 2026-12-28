@@ -1,0 +1,175 @@
+\section{Data-dependent search}\label{sec:datadep}
+
+In this section we drop the assumption that far points are independent of the query, and allow the algorithm to look at the data.
+We also drop the common-marginal assumption: from now on $\PcloseSet$ and $\PfarSet$ are any two disjoint compact sets of distributions.
+
+\subsection{Why looking at the data helps}
+
+Recall the Gaussian example of Section~\ref{sec:filters}, where the far points have correlation $\beta>0$ with the query.
+Here is one way an adversary could produce such far points.
+Give each coordinate $i$ a hidden ``centre'' value $c_i$, with $\E[c_i^2]=\beta$, and write every data point and the query as the centre plus some noise:
+\[
+   u_i=c_i+\tilde u_i,\qquad q_i=c_i+\tilde q_i .
+\]
+If the noise of a far point is independent of the noise of the query, then its correlation with the query is $\beta$, all of it coming from the shared centre.
+For the planted point, the noise must be correlated: to get total correlation $\alpha$, the normalized noise correlation must be
+\[
+   \frac{\E[\tilde u\tilde q]}{\sqrt{\E[\tilde u^2]\E[\tilde q^2]}}
+   =\frac{\alpha-\beta}{1-\beta}
+   =1-\frac1{c^2},
+   \qquad\text{where } c^2=\frac{1-\beta}{1-\alpha}.
+\]
+Now, the centre is shared by \emph{all} the data points, so it is visible in the data.
+An algorithm that subtracts it is left with a problem where the far points are independent of the query, and the close correlation is $1-1/c^2$.
+By Section~\ref{sec:hc}, the optimal trade-off for that problem is $\mathcal L_{\mathrm{Gauss}}(1-1/c^2)$, which (after multiplying through by $c^2$) is
+\[
+   c^2\sqrt{\rho_q}+(c^2-1)\sqrt{\rho_u}\ge\sqrt{2c^2-1}.
+\]
+This is the ALRW trade-off~\cite{andoni2017optimal}!
+So the gap between data-independent and data-dependent search on the sphere comes down to this: correlation with the query that is explained by a shared centre is useless to the adversary, as long as the algorithm can find the centre.
+
+Of course, a real dataset doesn't have a single centre.
+It can have many clusters, at many scales, with different centres.
+Finding those is the job of the data structure in Section~\ref{sec:peeling-tree}.
+
+\subsection{The data-dependent region}
+
+The example suggests how to define the optimal region in general.
+Let us generalize the ``centre'' to a hidden label on each coordinate.
+
+Suppose each coordinate $i\in[d]$ has a hidden label $w$, with label $w$ appearing on a $\pi_w$ fraction of the coordinates.
+On the coordinates labelled $w$, the planted pair behaves like the joint law $P_w$, while far pairs behave like independent samples $P_w^\otimes\coloneqq P_{w,\U}\otimes P_{w,\Q}$ from its marginals.
+Then the type of the planted pair is $\sum_w\pi_wP_w$ and the type of a far pair is $\sum_w\pi_wP_w^\otimes$.
+For this to be a valid instance we need
+\[
+   \sum_w\pi_wP_w\in\PcloseSet
+   \qquad\text{and}\qquad
+   \sum_w\pi_wP_w^\otimes\in\PfarSet.
+\]
+Let $\mathcal W(\PcloseSet,\PfarSet)$ be the set of all such finite mixtures $W=\set{(\pi_w,P_w)}_w$.
+
+What could an algorithm do on such an instance?
+If it knew the labels, it could restrict its filters to the coordinates with a single label $w$.
+There the far points are independent of the query, so Section~\ref{sec:hc} tells us exactly what is possible: the region $\mathcal L(\set{P_w})$.
+Sampling coordinates with different labels lets it interpolate between labels, which gives the convex hull.
+On the other hand, this random instance has no structure beyond the labels, so the lower bound argument of Section~\ref{sec:hc} says it can't do better.
+Taking the worst mixture gives our candidate for the optimal region,
+\begin{equation}\label{eq:add}
+   \begin{aligned}
+   \mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)
+   &=\bigcap_W C_W,
+   \qquad W\in\mathcal W(\PcloseSet,\PfarSet),
+   \\
+   C_W&\coloneqq
+     \overline{\operatorname{conv}}
+     \left(\bigcup_{w}\mathcal L(\set{P_w})\right).
+   \end{aligned}
+\end{equation}
+We use the convention $\mathcal A_{\mathrm{DD}}=\R_{\ge0}^2$ if no mixture
+exists.  In the appendix the union is written over the filter sets
+$\mathcal A(P_w)$ of Section~\ref{sec:filters}.  The duality in
+Section~\ref{sec:hc} shows that the two forms agree.
+
+Our main results say that this candidate is right: the algorithm doesn't need to know the labels, and the intersection over all mixtures is achievable on every instance, including those that are not generated this way.
+
+Let us sanity-check~\eqref{eq:add} on our two running examples.
+\begin{itemize}
+   \item \emph{Independent far law.}
+   If $\PfarSet=\set{P_\U\otimes P_\Q}$, the one-atom mixture $W=\set{(1,P)}$ is valid for every $P\in\PcloseSet$, so $\mathcal A_{\mathrm{DD}}\subseteq\mathcal L(\PcloseSet)$.
+   Conversely, the data-independent filters of Theorem~\ref{thm:informal-independent} are themselves succinct list-of-points structures, so by the lower bound of Theorem~\ref{thm:informal-dd-lower} below, $\mathcal L(\PcloseSet)\subseteq\mathcal A_{\mathrm{DD}}$.
+   So the two regions are equal: looking at the data doesn't help when the far points are independent of the query.
+   \item \emph{Gaussian correlations.}
+   With close correlation at least $\alpha$ and far correlation at most $\beta\ge0$, the centre construction above is a mixture in $\mathcal W$ (with the centre value as the label), and every label has the same residual correlation $\kappa_*=\frac{\alpha-\beta}{1-\beta}=1-\frac1{c^2}$.
+   It turns out to be the worst one: in a continuous version of the model, $\mathcal A_{\mathrm{DD}}=\mathcal L_{\mathrm{Gauss}}(\kappa_*)$ (Theorem~\ref{thm:exact-gaussian-dd}, which also covers $\beta<0$).
+\end{itemize}
+
+\paragraph{Computing the region.}
+The intersection over all mixtures in~\eqref{eq:add} looks intimidating, but there is a more practical description.
+For $\theta\in(0,1)$, let $V^{\mathrm{ind}}_\theta(P)$ be the smallest value of $\theta\rho_q+(1-\theta)\rho_u$ over $\mathcal L(\set{P})$, and let
+\[
+   \underline V_{\mathrm{DD}}(\theta)
+   =\sup_{W\in\mathcal W(\PcloseSet,\PfarSet)}\ \min_{w}V^{\mathrm{ind}}_\theta(P_w).
+\]
+Then $\mathcal A_{\mathrm{DD}}$ is exactly the set of $(\rho_q,\rho_u)$ with $\theta\rho_q+(1-\theta)\rho_u\ge\underline V_{\mathrm{DD}}(\theta)$ for all $\theta$ (Proposition~\ref{prop:dd-halfspace}).
+For fixed $\theta$ and a candidate value $V$, the laws $P$ with $V^{\mathrm{ind}}_\theta(P)\ge V$ are those with $(1/\theta,\,1/(1-\theta+V))\in\HC(P)$.
+Given a fine grid of such laws, checking whether some mixture of them is valid is a linear program in the weights $\pi_w$, as long as $\PcloseSet$ and $\PfarSet$ are described by linear constraints.
+This is how we computed the numbers for set similarity in Section~\ref{sec:applications}.
+By Carath\'eodory's theorem, mixtures with $2\abs{\U}\abs{\Q}-1$ atoms suffice.
+
+\subsection{The algorithm: peel dense balls, then filter}\label{sec:peeling-tree}
+
+We now describe a data structure that achieves $\mathcal A_{\mathrm{DD}}$.
+Like the algorithm of Andoni and Razenshteyn~\cite{andoni2015optimal}, it alternates between finding dense clusters and running data-independent filters on what is left.
+Two things are new: clusters are found in the space of \emph{distributions} over $\U$, and the filters are likelihood-ratio filters adapted to the centre of the cluster.
+
+\paragraph{Geometry.}
+Embed each data point $u\in\U^d$ as a sequence of point masses $(\delta_{u_1},\dots,\delta_{u_d})\in\Delta(\U)^d$, with the inner product $\innerprod{x}{y}=\frac1d\sum_i\sum_{a\in\U}x_i(a)y_i(a)$.
+A \emph{centre} $w=(w_1,\dots,w_d)\in\Delta(\U)^d$ is a distribution for each coordinate, which is exactly the kind of object the hidden labels above produce.
+Write $R_2(u,w)=\frac1d\sum_i\norm{\delta_{u_i}-w_i}{2}^2$ for the squared distance.
+Every point is at squared distance $1-1/\abs\U$ from the uniform centre, so the root of the tree is a ball containing all of $M$.
+
+\paragraph{The tree.}
+Each node holds a set $S$ of data points in a ball of squared radius $R$ around a centre $w$.
+If $S$ is small, it is a leaf, and the query just checks every point.
+Otherwise, the node is one of two kinds (see Figure~\ref{fig:peeling-tree}).
+\begin{description}
+   \item[Case 1: peel a dense ball.]
+   Try to find a cluster: pick a uniformly random point $x^*\in S$, and move the centre a small step towards it, $\hat w=(1-\eta)w+\eta x^*$.
+   If some constant fraction of $S$ lies in the slightly smaller ball of squared radius $R-\eta^2/4$ around $\hat w$, split that cluster off as a child, and keep the rest of $S$ as another child.
+   The query visits both.
+   \item[Case 2: filter.]
+   If many trials fail, then with high probability $S$ has no dense ball, and we apply likelihood-ratio filters tuned to the centre $w$.
+   Each point that passes a filter goes to a child, which is processed recursively.
+\end{description}
+
+\input{figures/pdp/ball_peeling}
+
+\paragraph{Why one random point is enough.}
+It may be surprising that a single random point finds a dense ball.
+The reason is a simple identity in Hilbert space (Lemma~\ref{lem:hilbert-peeling}): the average squared distance from a set of points to any centre is their average squared distance to their own centroid plus the squared distance from the centroid to the centre.
+If a $\beta$ fraction of $S$ lies in a ball of squared radius $R-\eta$, then a random point from that cluster pulls the centre towards the cluster by enough to shrink the ball, and this happens with probability $\Omega(\eta^2\beta)$ (Figure~\ref{fig:ball-peeling}).
+Each peel reduces the squared radius by $\eta^2/4$, so a point is peeled at most $O(1/\eta^2)$ times.
+
+\paragraph{Why no dense ball means far points look independent.}
+The same identity gives \emph{centroid rigidity}: if $S$ has no dense ball, then every large subset of $S$ has its centroid close to $w$.
+Intuitively, the far points can't be correlated with the query beyond what the centre already explains, since otherwise the far points that are correlated with this query would form a large subset whose centroid has moved away from $w$.
+This is the situation of the hidden-label instances: the centre $w_i$ of coordinate $i$ plays the role of its label.
+So a Case~2 node groups the coordinates into buckets according to $w_i$ (rounded to a finite net on $\Delta(\U)$), sets aside the few outlier points that don't fit the bucket marginals, and samples filter coordinates from one or two buckets.
+Using two buckets is what gives the convex hull in~\eqref{eq:add}.
+The filters are universal: they accept based on the empirical type of the sampled coordinates, using Sanov's theorem with a capped relative entropy, so they work for every close law at once.
+
+\input{figures/pdp/peeling_tree}
+
+\begin{theorem}[Data-dependent upper bound; informal version of Theorems~\ref{thm:kl-peeling} and~\ref{thm:tv-robustness}]
+\label{thm:informal-peeling}
+Let $\PcloseSet,\PfarSet\subseteq\Delta(\U\times\Q)$ be disjoint compact sets.
+For every $(\rho_q,\rho_u)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$, there is a data structure for DNNS (exact or $\epsd$-robust) with space $d\cdot n^{1+\rho_u+o(1)}$ and query time $d\cdot n^{\rho_q+o(1)}$.
+\end{theorem}
+
+The $o(1)$ terms can be made explicit.
+At every point in the interior of $\mathcal A_{\mathrm{DD}}$ they are $O\bigl((\log\log n/\log n)^{1/(2\abs\U+5)}\bigr)$, so for binary data alphabets and any query alphabet the overhead is $O\bigl((\log\log n/\log n)^{1/9}\bigr)$.
+The constants grow exponentially with $\abs\U+\abs\Q$, which we discuss in Section~\ref{sec:discussion}.
+
+\subsection{The matching lower bound}
+
+The lower bound formalizes the hidden-label intuition.
+Given a mixture $W\in\mathcal W$, split the coordinates into blocks of sizes $\pi_wd$, and on block $w$ draw the planted pair from $P_w$ and everything else independently from its marginals.
+This is a product of different channels, and by tensorization a pair $(r,s)$ is hypercontractive for the product if it is hypercontractive for every block.
+The argument of Section~\ref{sec:hc} then shows that $(\rho_q,\rho_u)\in\overline{\operatorname{conv}}\bigcup_w\mathcal L(\set{P_w})$, and since the adversary can pick any $W$, the exponents must lie in $\mathcal A_{\mathrm{DD}}$.
+
+\begin{theorem}[Data-dependent lower bound; informal version of Theorem~\ref{thm:dd-lower}]
+\label{thm:informal-dd-lower}
+Every succinct list-of-points data structure for the $\epsd$-robust DNNS has
+exponent pair in
+\[
+  \mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet).
+\]
+\end{theorem}
+
+There is one caveat, which we want to be upfront about.
+The succinct model requires the cells of the data structure to be described by $n^{o(1)}$ bits.
+Our peeling tree doesn't fit into this model, since its cells depend on the data through more than $n^{o(1)}$ bits.
+So Theorems~\ref{thm:informal-peeling} and~\ref{thm:informal-dd-lower} together say that $\mathcal A_{\mathrm{DD}}$ is the exact answer for succinct data structures, and that a (non-succinct) tree achieves it.
+Showing that no richer data structure can do better is open.
+
+Finally, data dependence never hurts: the exponents of every data-independent score filter of Section~\ref{sec:filters} lie in $\mathcal A_{\mathrm{DD}}$ (Proposition~\ref{prop:dd-dominates-di}).

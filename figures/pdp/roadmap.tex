@@ -1,0 +1,83 @@
+% Roadmap of the formal results of dnns.tex (stated in its appendix).
+% Input at the start of the appendix in dnns.tex; requires TikZ libraries arrows.meta, positioning.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+   font=\footnotesize,
+   box/.style={draw, rounded corners=2pt, align=center, text width=4.0cm,
+               inner sep=3pt, minimum height=11mm, fill=white},
+   ub/.style={box, draw=blue!70!black, fill=blue!5},
+   lb/.style={box, draw=red!70!black, fill=red!5},
+   ch/.style={box, draw=black!70, fill=gray!8},
+   app/.style={box, draw=green!50!black, fill=green!5},
+   arr/.style={-{Stealth[length=4pt]}, thin, black!70},
+]
+% Row 0: problem
+\node[ch, text width=7.2cm] (def) at (4.6,0)
+   {DNNS (Def.~\ref{def:compact-pdp}): close/far empirical types
+    $\PcloseSet,\PfarSet\subseteq\Delta(\U\times\Q)$};
+% Row 1: basic tools
+\node[ub] (score) at (0,-1.9)
+   {Score-threshold filter tree, robust close/far rates
+    (Thm.~\ref{thm:score-upper})};
+\node[ch] (dual) at (4.6,-1.9)
+   {Entropic HC duality\\
+    $\overline{\mathrm{conv}}\,\mathcal A(P)=\mathcal L(\{P\})$
+    (Lem.~\ref{lem:hc-entropic-duality})};
+\node[lb] (hclb) at (9.2,-1.9)
+   {HC tensorization and succinct list-of-points lower bound
+    (Lem.~\ref{lem:hc-tensorization}, Thm.~\ref{thm:succinct-product-lower})};
+% Row 2: independent far
+\node[ch, text width=7.2cm] (indep) at (4.6,-3.8)
+   {Independent far law: exact data-independent region
+    $\overline{\mathrm{conv}}\,\mathcal A_{\mathrm{DI}}=\mathcal L(\PcloseSet)$
+    (Thm.~\ref{thm:compact-sharp}, Cor.~\ref{cor:adi-frontier})};
+% Row 3: data-dependent DNNS
+\node[ub] (peel) at (0,-5.9)
+   {Ball-or-filter peeling tree achieves $\mathcal A_{\mathrm{DD}}$
+    (Thm.~\ref{thm:kl-peeling})};
+\node[ch] (add) at (4.6,-5.9)
+   {Universal region $\mathcal A_{\mathrm{DD}}$: half-spaces
+    (Prop.~\ref{prop:dd-halfspace}), TV continuity
+    (Thm.~\ref{thm:tv-robustness}), dominates score filters
+    (Prop.~\ref{prop:dd-dominates-di})};
+\node[lb] (ddlb) at (9.2,-5.9)
+   {Matching lower bound in the fixed-description model
+    (Thm.~\ref{thm:dd-lower})};
+% Row 4: applications
+\node[app] (alrw) at (0,-8.0)
+   {Sphere: exact ALRW frontier
+    (Thms.~\ref{thm:alrw-unconditional} and~\ref{thm:alrw-continuous})};
+\node[app] (gapss) at (4.6,-8.0)
+   {GapSS: dominance and strict separation
+    (Prop.~\ref{prop:gapss-dominance}, Thm.~\ref{thm:gapss-strict-separation})};
+\node[app] (misc) at (9.2,-8.0)
+   {Hamming/$\ell_1$, additive costs, MIPS
+    (Cors.~\ref{cor:hamming-dd}--\ref{cor:mips})};
+% Arrows
+\draw[arr] (def.south) -- ++(0,-0.25) -| (score.north);
+\draw[arr] (def.south) -- ++(0,-0.25) -| (hclb.north);
+\draw[arr] (score.south) |- (indep.west);
+\draw[arr] (dual) -- (indep);
+\draw[arr] (hclb.south) |- (indep.east);
+\draw[arr] (indep) -- (add);
+\draw[arr] (add) -- (peel);
+\draw[arr] (add) -- (ddlb);
+\draw[arr] (hclb.east) -- ++(0.35,0) |- (ddlb.east);
+\draw[arr] (peel) -- (alrw);
+\draw[arr] (add) -- (gapss);
+\draw[arr] (ddlb) -- (misc);
+% Legend
+\begin{scope}[box/.append style={text width=1.9cm, minimum height=5mm, inner sep=2pt}]
+\node[ub] (l1) at (0.55,-9.35) {upper bound};
+\node[lb, right=2mm of l1] (l2) {lower bound};
+\node[ch, right=2mm of l2, text width=2.4cm] (l3) {characterization};
+\node[app, right=2mm of l3] {application};
+\end{scope}
+\end{tikzpicture}
+\caption{Roadmap of the main results.  Blue boxes are algorithms (upper
+bounds), red boxes are lower bounds in list-of-points models, grey boxes are
+structural characterizations of the exponent regions, and green boxes are
+applications.  Arrows indicate the main logical dependencies.}
+\label{fig:roadmap}
+\end{figure}

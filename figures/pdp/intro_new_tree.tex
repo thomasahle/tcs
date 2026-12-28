@@ -1,0 +1,61 @@
+% New option 2: the data-dependent preprocessing tree as a visual story.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  point/.style={circle, inner sep=1.7pt, fill=black!60},
+  far/.style={point, fill=red!65!black},
+  close/.style={point, fill=blue!70!black},
+  nodebox/.style={draw=black!45, rounded corners=2pt, fill=black!3,
+                  minimum width=2.8cm, minimum height=1.12cm, align=center},
+  arr/.style={-{Stealth[length=4pt]}, thick, black!55},
+  lab/.style={font=\scriptsize, text=black!70, align=center},
+]
+% database cloud
+\node[font=\small\bfseries] at (-3.25,2.05) {preprocess the database};
+\draw[black!35, rounded corners=8pt, fill=black!2] (-5.1,-1.25) rectangle (-1.4,1.65);
+\foreach \x/\y in {-4.75/1.25,-4.1/1.38,-3.4/1.15,-2.35/1.34,-1.78/1.03,
+                    -4.65/0.62,-4.0/0.72,-3.35/0.58,-2.6/0.68,-1.8/0.52,
+                    -4.58/-0.12,-3.9/0.02,-3.25/-0.2,-2.42/-0.05,-1.82/-0.25,
+                    -4.45/-0.78,-3.75/-0.67,-3.05/-0.9,-2.35/-0.72,-1.72/-0.85}
+  \fill[far] (\x,\y) circle (1.8pt);
+\fill[close] (-3.25,0.72) circle (2.4pt);
+\fill[close] (-3.55,0.43) circle (2.4pt);
+\fill[close] (-2.95,0.38) circle (2.4pt);
+\draw[blue!65!black, thick, rounded corners=5pt] (-3.92,0.12) rectangle (-2.62,1.02);
+\node[lab] at (-3.25,-1.58) {a dense cluster is visible\\in the data};
+
+% first split
+\draw[arr] (-1.1,0.2) -- node[above, lab] {peel a dense\\ball} (0.25,0.2);
+\node[nodebox, fill=blue!8, draw=blue!60!black] (ball) at (1.55,0.78)
+  {cluster\\$S_{\rm in}$};
+\node[nodebox, fill=black!4] (rest) at (1.55,-0.65)
+  {remaining\\points $S_{\rm out}$};
+\draw[arr] (0.25,0.2) -- (ball.west);
+\draw[arr] (0.25,0.2) -- (rest.west);
+
+% filter split
+\draw[arr] (3.12,0.78) -- node[above, lab] {likelihood\\filters} (4.18,0.78);
+\node[nodebox, fill=green!8, draw=green!50!black] (filter) at (5.38,0.78)
+  {local filter\\for the cluster centre};
+\draw[arr] (filter.east) -- (6.78,0.78);
+\node[nodebox, fill=blue!8, draw=blue!60!black] (keep) at (8.0,0.78)
+  {keep likely\\close points};
+
+% query route
+\node[font=\small\bfseries] at (5.45,-1.55) {query};
+\draw[black!45, thick, ->] (5.45,-1.35) -- (5.45,-0.32);
+\node[draw=black!45, rounded corners=2pt, fill=orange!12,
+      minimum width=3.3cm, minimum height=0.72cm, align=center]
+  at (5.45,-2.25) {visit only accepting\\branches};
+\draw[arr, orange!75!black] (5.45,-1.9) -- (5.45,-1.55);
+\node[lab] at (8.0,-0.25) {candidate checks\\fall to $n^{\rho_q+o(1)}$};
+\node[lab] at (1.55,1.62) {recursive repetition};
+\end{tikzpicture}
+\caption{The data-dependent idea in operational form.  Preprocessing finds a
+dense cluster, tunes a likelihood filter to its local centre, and recurses on
+the resulting cells.  The query follows only branches whose query-side tests
+accept.  The formal peeling theorem shows that this achieves the mixture-defined
+region $\mathcal A_{\mathrm{DD}}$ without knowing the hidden decomposition.}
+\label{fig:intro-tree}
+\end{figure}

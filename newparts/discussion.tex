@@ -1,0 +1,27 @@
+\section{Discussion and open problems}\label{sec:discussion}
+
+Formulating near-neighbor search through compact families of empirical joint types separates the promise of the problem from the design of algorithmic filters: scores, likelihood tilts, thresholds and relative-entropy rates belong entirely to the algorithms and their analysis.
+In the independent-far case this yields a complete characterization via hypercontractivity; in the general correlated-far case it yields a universal data-dependent region $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ achieved by recursive 1-point $\ell_2^2$-ball-or-filter peeling, matched by a lower bound in the fixed-description succinct list-of-points model.
+
+Four natural open problems remain.
+
+\begin{enumerate}[label=(\arabic*)]
+   \item \emph{Polynomial dependence on the alphabet sizes and general spaces.}
+   For general compact families, the hidden prefactors in Theorem~\ref{thm:kl-peeling} grow exponentially in $\abs{\U}+\abs{\Q}$: filter nodes use a net of size $K\le(14/\sigma_{\mathrm{net}})^{\abs{\U}-1}$ on $\Delta(\U)$ (which enters the peeling depth and the query-time slack exponent) and count empirical types over $\U$ and $\Q$.
+   On the sphere $S^{m-1}$, direct Hilbert peeling (Theorem~\ref{thm:alrw-continuous}) avoids discretization altogether, and on arbitrary measurable spaces our quantization-lifting lemma (Appendix~\ref{sec:quantization-lifting}, Lemma~\ref{lem:quantization-lifting} and Corollary~\ref{cor:quantization-diagonalization}) extends finite-alphabet peeling whenever a refining sequence of separating finite quantizers exists.
+   For completely general families on infinite spaces, however, no finite separating quantizer with manageable cost need exist; extending Sanov KL peeling via the variational representation $\D{\mu}{R}=\sup_{f\in\mathcal F}\{\int f\,d\mu-\log\int e^f\,dR\}$ over a bounded-entropy function class $\mathcal F$, or obtaining $\poly(\abs{\U},\abs{\Q})$ prefactors for large finite alphabets, remains open.
+
+   \item \emph{Polynomial-time computation of $\mathcal A_{\mathrm{DD}}$ and constructive tilt bounds.}
+   In Appendix~\ref{sec:effective-approx} (Theorem~\ref{thm:effective-approx}) we give an effective finite-grid algorithm that approximates bounded-tilt rates and certifies hypercontractivity $\HC(P)$ for fixed finite alphabets, with grid sizes exponential in $\abs{\U}+\abs{\Q}$.
+   And on correlation-floor families, Lemma~\ref{lem:explicit-second-order-tilts} and Corollary~\ref{cor:constructive-rates} eliminate the existential compactness constants of Lemma~\ref{lem:compact-tilts}.
+   Evaluating $\mathcal A_{\mathrm{DD}}$ (or certifying $\HC(P)$) in time \emph{polynomial} in $\abs{\U}$ and $\abs{\Q}$, and proving constructive boundary moduli for general polytopal families, remain open.
+
+   \item \emph{Adaptive-tree lower bounds and distances decided by a few coordinates.}
+   Theorem~\ref{thm:dd-lower} matches $\mathcal A_{\mathrm{DD}}$ in the fixed-description succinct list-of-points model, whereas our recursive peeling tree uses an adaptive representation whose description length depends on the tree size.
+   Extending the lower bound to adaptive trees, broader branching-program models, or cell-probe models would close this model gap.
+   On the algorithmic side, combining empirical-type peeling with coordinate-wise heavy-hitter peeling for distances that a few coordinates can decide---such as $\ell_\infty$~\cite{indyk2001approximate} or spiky $\ell_p$ ($p>2$)~\cite{andoni2018holder}---remains an inviting direction.
+
+   \item \emph{Data-independent correlated-far frontier.}
+   When $\PfarSet$ contains correlated laws, we characterize the optimal \emph{data-dependent} region $\mathcal A_{\mathrm{DD}}$, whereas our data-independent upper bound (Theorem~\ref{thm:score-upper}) uses single-coordinate score thresholds.
+   Determining the exact data-independent frontier for correlated $\PfarSet$---in particular, when multi-coordinate data-independent filters can strictly outperform single-coordinate score thresholds---is still open.
+\end{enumerate}

@@ -1,0 +1,75 @@
+% Geometry of the 1-point ball-finding step, Lemma lem:hilbert-peeling(iii).
+% Not to scale: eta = 1/2 and R_v = 1 (radii are square roots of R_2-radii).
+% Point coordinates are fixed (generated once with a seeded RNG).
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.15, font=\footnotesize,
+   pt/.style={circle, inner sep=0pt, minimum size=3.2pt},
+   lbl/.style={fill=white, inner sep=1pt, fill opacity=0.85, text opacity=1}]
+% Outer ball B_2(w, R_v): radius 2.2 represents sqrt(R_v)
+\fill[gray!6] (0,0) circle (2.2);
+\draw[black!70, thick] (0,0) circle (2.2);
+% Dense ball B_2(w', R_v - eta): radius 2.2*sqrt(1/2)
+\draw[red!70!black, dashed, thick] (0.95,0.35) circle (1.556);
+% New ball B_2(w_hat, R_v - eta^2/4): radius 2.2*sqrt(15/16)
+\fill[blue!8, fill opacity=0.6] (0.72,0.365) circle (2.130);
+\draw[blue!80!black, very thick] (0.72,0.365) circle (2.130);
+% Points of S outside the new ball (remain in S \ C)
+\foreach \p in {(-0.78,-1.54),(0.66,-1.88),(-1.94,0.03),(-2.04,-0.29),(-1.66,-1.22),
+                (0.21,-1.92),(-1.53,-0.05),(-1.63,-1.11),(-1.85,-0.22),(-1.42,-1.18)}
+   \node[pt, draw=black!60, fill=white] at \p {};
+% Remaining (non-cluster) points of S inside the new ball
+\foreach \p in {(0.16,-0.59),(-0.33,1.44),(0.56,1.97),(0.34,-0.45),(1.58,-0.93),
+                (-0.84,1.39),(-1.40,0.36),(0.61,-0.56),(-0.82,0.38),(-0.21,-0.88),
+                (-1.13,0.33),(0.11,1.65),(1.01,-0.93),(-0.36,1.13),(1.65,-0.82),
+                (-0.11,0.72),(1.42,-0.95),(-0.50,0.74),(-0.48,1.63),(0.22,1.69),
+                (-0.97,-0.37),(-0.62,1.69),(-1.17,-0.07),(0.39,-1.04)}
+   \node[pt, fill=black!55] at \p {};
+% Dense cluster points (the set C of the lemma)
+\foreach \p in {(1.45,0.36),(0.55,0.78),(1.57,0.16),(0.34,0.29),(0.87,0.19),(1.50,-0.06),
+                (1.44,-0.14),(0.57,0.66),(1.14,0.43),(1.03,0.65),(0.85,0.50),
+                (1.25,0.35),(1.33,0.63),(1.67,0.47),(0.72,0.15),(0.94,0.81),(0.77,0.56),
+                (1.40,-0.28),(0.42,0.46),(1.16,0.48),(0.73,0.68),(1.10,0.08),(1.70,0.46),
+                (0.66,0.30),(0.83,0.32)}
+   \node[pt, fill=red!70!black] at \p {};
+% Centers and the convex-combination step
+\draw[blue!80!black, thick, -{Stealth[length=5pt]}] (0,0) -- (0.70,0.355);
+\draw[black!50, densely dotted] (0.72,0.365) -- (1.44,0.73);
+\node[pt, fill=black, minimum size=4.5pt] (w) at (0,0) {};
+\node[pt, fill=blue!80!black, minimum size=4.5pt] (wh) at (0.72,0.365) {};
+\node[draw=red!70!black, fill=yellow!80!orange, star, star points=5,
+      inner sep=0pt, minimum size=8pt] (xs) at (1.44,0.73) {};
+\node[pt, draw=red!70!black, fill=white, minimum size=4.5pt] at (0.95,0.35) {};
+\node[lbl, below left=1pt and -2pt] at (w) {$w$};
+\draw[blue!70!black, thin] (wh) -- (0.05,1.05) node[lbl, above, text=blue!70!black] {$\hat w$};
+\node[lbl, above right=0pt] at (xs) {$x^*$};
+\draw[red!60!black, thin] (0.95,0.35) -- (1.15,-0.85) node[lbl, below, text=red!60!black] {$w'$};
+% Region labels
+\node[lbl, text=black!70] at (-1.35,-2.0) {$B_2(w,R_v)\supseteq S$};
+\draw[red!60!black, thin] (2.30,-0.43) -- (2.75,-1.55)
+   node[lbl, below, text=red!60!black, align=center]
+   {$C\subseteq B_2(w',R_v-\eta)$,\ $|C|\ge\beta N$};
+\node[lbl, text=blue!70!black] at (2.55,2.4)
+   {$B_2\big(\hat w,\,R_v-\tfrac{\eta^2}{4}\big)$};
+% Formula
+\node[align=left, anchor=west, font=\footnotesize] at (3.7,0.5)
+   {$\hat w=(1-\eta)\,w+\eta\,x^*$,\\[2pt]
+    $x^*$ drawn uniformly from $S$.\\[6pt]
+    With probability $\ge\tfrac{\eta^2}{2}\beta$:\\
+    $\bigl|S\cap B_2(\hat w,R_v-\tfrac{\eta^2}{4})\bigr|\ge\tfrac{\eta^2\beta}{4}N$.\\[6pt]
+    \tikz\node[pt, fill=black!55]{}; \ in new ball (peeled child),\\
+    \tikz\node[pt, draw=black!60, fill=white]{}; \ left in $S\setminus C$.};
+\end{tikzpicture}
+\caption{The 1-point ball-finding step of
+Lemma~\ref{lem:hilbert-peeling}(iii), drawn with $\eta=\frac12$ and
+$R_v=1$ (circle radii are $\sqrt{R}$, since $R_2$ is a squared distance; not to
+scale).  If a $\beta$-fraction of $S$ (red) lies in a ball of squared radius
+$R_v-\eta$, then moving the centre a fraction $\eta$ towards a \emph{single}
+uniformly sampled point $x^*$ yields, with probability
+$\Omega(\eta^2\beta)$, a ball of squared radius $R_v-\eta^2/4$ that still
+captures an $\Omega(\eta^2\beta)$ fraction of $S$.  Each peel lowers the
+squared radius by $\eta^2/4$, so after at most $D_{\mathrm{peel}}=\lceil
+4R_0/\eta^2\rceil$ peels a node reaches level $k(R_v)=0$, where centroid
+rigidity (Lemma~\ref{lem:hilbert-peeling}(ii)) holds unconditionally.}
+\label{fig:ball-peeling}
+\end{figure}

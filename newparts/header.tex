@@ -1,0 +1,104 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.3in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[UKenglish]{babel}
+
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+%\usepackage{nath}
+\usepackage{subcaption}
+\usepackage[T1]{fontenc}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+
+% Thomas packages
+
+\usepackage{todonotes}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage[hypertexnames=false]{hyperref}
+\usepackage[nameinlink]{cleveref}
+\DeclareMathAlphabet{\mathpzc}{OT1}{pzc}{m}{it}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{float}
+\usepackage[newfloat]{minted}
+\usepackage{upquote}
+\usepackage{inconsolata}
+
+\usemintedstyle{friendly}
+\setminted{
+  fontsize=\small,
+  breaklines,
+  autogobble,
+  linenos,
+  frame=lines
+}
+
+\DeclareMathOperator{\poly}{poly}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\asvec}{vec}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\Var}{Var}
+% Allow page break in align
+\allowdisplaybreaks
+
+
+\usepackage[showonlyrefs]{mathtools}
+\DeclarePairedDelimiterX{\infdivx}[2]{(}{)}{#1 \,\delimsize\|\, #2}
+\DeclareMathOperator*{\Div}{D}
+\newcommand{\D}{\Div\infdivx}
+\DeclareMathOperator*{\smallDiv}{d}
+\newcommand{\di}{\smallDiv\infdivx}
+\DeclareMathOperator*{\h}{h}
+
+% Jakob packages
+\newcommand{\eps}{\varepsilon}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\Q}{\mathcal{Q}}
+
+% Shortcuts
+\newcommand{\Pclose}{P_\text{close}}
+\newcommand{\Pfar}{P_\text{far}}
+
+
+\newcommand{\ep}[2][]{\E\limits_{#1}\!\left[ #2 \right]}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\set}[1]{\left\{ #1 \right\}}
+\newcommand{\setbuilder}[2]{\left\{ #1 \; \middle\vert \; #2 \right\}}
+\newcommand{\norm}[2]{\left\| #1 \right\|_{#2}}
+\newcommand{\innerprod}[2]{\left\langle #1, \; #2 \right\rangle}
+
+\newcommand{\Prp}[1]{\Pr\!\left[#1 \right]}
+\newcommand{\Prpcond}[2]{\Pr\!\left[#1 \; \middle| \; #2 \right]}
+\DeclareMathOperator*{\E}{E}
+\newcommand{\Epcond}[2]{\E\!\left[#1 \; \middle| \; #2 \right]}
+
+\newcommand{\br}[1]{\left( #1 \right)}
+
+
+\newcommand{\smat}[1]{\left[\begin{smallmatrix}#1\end{smallmatrix}\right]}
+\newcommand{\svec}[1]{[\begin{smallmatrix}#1\end{smallmatrix}]}
+
+% --- Additions for the DNNS paper (dnns.tex) ---
+\setlength{\emergencystretch}{2em}
+\usepackage{array}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,decorations.pathreplacing,calc}
+
+\newcommand{\PcloseSet}{\mathcal P_{\mathrm{close}}}
+\newcommand{\PfarSet}{\mathcal P_{\mathrm{far}}}
+\newcommand{\HC}{\operatorname{HC}}
+\newcommand{\Rate}{\mathsf I}
+\newcommand{\epsd}{\varepsilon_d}

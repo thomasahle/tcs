@@ -44,6 +44,7 @@ We spell out the parameter algebra, the routing algorithm, and the survival esti
 \end{abstract}
 
 \section{Scope and notation}
+\label{sec:scope-guards}
 
 Let $P\subseteq\R^d$ be a set of $n$ data points. The target parameters are a fixed approximation factor $c>1$ and a pair $(\rhouv,\rhoq)$ satisfying
 \begin{equation}\label{eq:alrw}
@@ -755,12 +756,14 @@ three exclusions are therefore scope conditions rather than omitted lemmas.
 The accompanying Lean files check the exponent algebra, the finite counting
 and second-moment bookkeeping, the scalar Gaussian Chernoff inequality, the
 scalar Gaussian translation likelihood ratio, the generic weak-$L^1$ Doob
-inequality, and the deterministic tube geometry. The two-dimensional Gaussian
-tube estimate,
-its change-of-measure continuation bound, and the complete data-structure
-resource theorem remain proved in the text from the stated analytic
-inequalities. They are not claimed to be a full mechanized probability
-formalization.
+inequality, the deterministic tube geometry, and the finite
+Paley--Zygmund survival implication. The two-dimensional Gaussian tube
+estimate, its change-of-measure continuation bound, and the complete
+data-structure resource theorem remain proved in the text from the stated
+analytic inequalities. They are not claimed to be a full mechanized
+probability formalization. The Lean scope guards in
+Section~\ref{sec:scope-guards} also check that exact-correlation hypotheses do
+not encode monotonicity and that finite-bit generators have finite range.
 
 \section{Conclusion}
 

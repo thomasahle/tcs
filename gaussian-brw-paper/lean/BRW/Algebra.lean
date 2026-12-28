@@ -1,6 +1,9 @@
 import Mathlib.Data.Real.Sqrt
-import Mathlib.Tactic
-
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 namespace GaussianBRW
 
 /-! The exact exponent algebra from Sections 2 and 3 of the paper. -/
@@ -45,6 +48,62 @@ theorem far_gap (s u q : ℝ) (hs : s ^ 2 ≠ 1) :
   unfold exponentL discriminant
   field_simp [hs]
   ring
+
+theorem far_condition_iff
+    (s u q : ℝ) (hs : 0 ≤ s) (hs1 : s < 1)
+    (hu : 0 ≤ u) (hq : 0 ≤ q) :
+    exponentL s u q ≥ 1 + u ^ 2 ↔
+      Real.sqrt (1 - s ^ 2) ≤ q + s * u := by
+  have hden : 0 < 1 - s ^ 2 := by nlinarith
+  have hsq : (Real.sqrt (1 - s ^ 2)) ^ 2 = 1 - s ^ 2 :=
+    Real.sq_sqrt (le_of_lt hden)
+  have hsqrt : 0 ≤ Real.sqrt (1 - s ^ 2) := Real.sqrt_nonneg _
+  have hsum : 0 ≤ q + s * u := by positivity
+  constructor
+  · intro hL
+    have h : 0 ≤ exponentL s u q - (1 + u ^ 2) := sub_nonneg.mpr hL
+    rw [far_gap s u q (ne_of_gt hden)] at h
+    have hsq' : 1 - s ^ 2 ≤ (q + s * u) ^ 2 := by
+      have hnum : 0 ≤ (q + s * u) ^ 2 - (1 - s ^ 2) := by
+        exact (le_div_iff₀ hden).mp h
+      linarith
+    nlinarith
+  · intro hsqrt_le
+    have hsq' : 1 - s ^ 2 ≤ (q + s * u) ^ 2 := by
+      nlinarith [hsq]
+    have hnum : 0 ≤ (q + s * u) ^ 2 - (1 - s ^ 2) := by linarith
+    have h : 0 ≤ exponentL s u q - (1 + u ^ 2) := by
+      rw [far_gap s u q (ne_of_gt hden)]
+      exact (le_div_iff₀ hden).mpr hnum
+    exact sub_nonneg.mp h
+
+theorem alrw_correlation_conversion {c : ℝ} (hc : 1 < c) :
+    c ^ 2 * Real.sqrt (1 - (1 - 1 / c ^ 2) ^ 2) =
+      Real.sqrt (2 * c ^ 2 - 1) := by
+  have hc0 : 0 < c := lt_trans (by norm_num) hc
+  have hc2 : 0 < c ^ 2 := sq_pos_of_pos hc0
+  have hc2ne : c ^ 2 ≠ 0 := ne_of_gt hc2
+  have hident : 1 - (1 - 1 / c ^ 2) ^ 2 =
+      (2 * c ^ 2 - 1) / (c ^ 2) ^ 2 := by
+    field_simp [hc2ne]
+    ring
+  have hright : 0 ≤ 2 * c ^ 2 - 1 := by nlinarith
+  have hleft : 0 ≤ 1 - (1 - 1 / c ^ 2) ^ 2 := by
+    rw [hident]
+    positivity
+  have hsleft : (Real.sqrt (1 - (1 - 1 / c ^ 2) ^ 2)) ^ 2 =
+      1 - (1 - 1 / c ^ 2) ^ 2 := Real.sq_sqrt hleft
+  have hsright : (Real.sqrt (2 * c ^ 2 - 1)) ^ 2 =
+      2 * c ^ 2 - 1 := Real.sq_sqrt hright
+  have hsq : (c ^ 2 * Real.sqrt (1 - (1 - 1 / c ^ 2) ^ 2)) ^ 2 =
+      2 * c ^ 2 - 1 := by
+    rw [mul_pow, hsleft, hident]
+    field_simp [hc2ne]
+    ring
+  have hnonneg : 0 ≤ c ^ 2 * Real.sqrt (1 - (1 - 1 / c ^ 2) ^ 2) := by
+    positivity
+  have hrightnonneg : 0 ≤ Real.sqrt (2 * c ^ 2 - 1) := Real.sqrt_nonneg _
+  nlinarith
 
 theorem nonpos_corr_quadratic_bound {s x y : ℝ}
     (hs : s ≤ 0) (hx : 0 ≤ x) (hy : 0 ≤ y) :

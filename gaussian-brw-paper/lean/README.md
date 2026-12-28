@@ -23,6 +23,14 @@ The checked files are:
   by the tube proof.
 - `BRW/TubeElementary.lean` proves the deterministic norm and path-event
   implications used by the tube argument.
+- `BRW/Critical.lean` proves the complete finite second-moment survival bound
+  from the two moment estimates supplied by the analytic tube calculation,
+  including the exact depth-weight cancellation.
+- `BRW/Amplification.lean` proves the independent-table failure and success
+  inequalities used to turn a one-table hit probability into constant success.
+- `BRW/Scope.lean` proves the elementary scope guards used in the paper.  In
+  particular, an exact correlation assumption does not encode monotonicity,
+  and every finite-bit generator has finite range.
 
 The paper's two-dimensional Gaussian tube estimate, Anderson shift inequality,
 full product-path construction, and the complete spherical data-structure
@@ -31,7 +39,9 @@ from the explicitly stated analytic inputs. The Lean files contain no `sorry`
 or project-local `axiom`. The three scope exclusions in the paper remain
 explicit: exact correlation is not extended to all larger correlations,
 finite-bit Gaussian edge generation is not claimed, and the
-arbitrary-Euclidean dense-cluster recursion is not claimed.
+arbitrary-Euclidean dense-cluster recursion is not claimed. `Critical.lean`
+ensures that once the analytic moment bounds are supplied, the survival step
+itself is fully checked rather than being left as prose.
 
 To check the project on the Slurm farm, build this directory with Lean 4.29 and
 run `lake build BRW`, followed by the standalone `Basic.lean` and

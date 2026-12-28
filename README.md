@@ -47,12 +47,17 @@ The key reference for the historical one-dimensional analogue is Berestycki, Ber
 
 The exact, fully stated data-structure theorem in the source is the exact-correlation planted spherical theorem. The final arbitrary-Euclidean composition is described as an interface to the existing dense-cluster recursion. It is not presented as a new proof of the complete worst-case recursion. The extension from exact correlation to all larger near-pair correlations is also left explicit rather than assumed.
 
-## Lean sanity check
+## Lean formalization status
 
-`gaussian-brw-paper/lean/Basic.lean` is a small Lean 4 check of the exact
-natural-number power identities used in the lowest-common-ancestor
-second-moment bookkeeping. It verifies the prefix-pair count and the critical
-power cancellation with the bundled Lean toolchain. It is intentionally not
-presented as a formalization of Gaussian probability. The repository has no
-probability library, so claiming a full formal proof of the tube estimate in
-Lean would be misleading.
+The Lean project checks the exponent algebra, finite product probabilities,
+scalar Gaussian Chernoff and translation identities, deterministic tube
+geometry, weak-$L^1$ Doob interface, lowest-common-ancestor counting,
+Paley--Zygmund survival, critical depth cancellation, and independent-table
+amplification. `BRW/Critical.lean` proves the complete finite survival
+implication from the first and second moment bounds used by the paper.
+
+The two-dimensional Gaussian tube estimate, Anderson's Gaussian shift
+inequality, the path-level change-of-measure construction, and the complete
+arbitrary-Euclidean dense-cluster recursion remain explicit paper-level
+arguments. The exact-correlation promise, finite-bit implementation, and
+Euclidean recursion are not silently strengthened in the Lean files.

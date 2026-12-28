@@ -1,6 +1,9 @@
 import BRW.PaleyZygmund
-import Mathlib.Tactic
-
+import Mathlib.Data.Real.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Fintype.Card
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.NormNum
 namespace GaussianBRW
 
 variable {α β : Type*} [Fintype α] [Fintype β]

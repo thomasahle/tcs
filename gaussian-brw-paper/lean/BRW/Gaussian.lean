@@ -1,7 +1,8 @@
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Tactic
-
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 namespace GaussianBRW
 open MeasureTheory
 open ProbabilityTheory

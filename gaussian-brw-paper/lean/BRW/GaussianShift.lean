@@ -1,6 +1,7 @@
 import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.Tactic
-
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 namespace GaussianBRW
 open ProbabilityTheory
 

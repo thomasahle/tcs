@@ -7,5 +7,6 @@ import BRW.Gaussian
 import BRW.GaussianShift
 import BRW.LCA
 import BRW.PaleyZygmund
+import BRW.PathChange
 import BRW.Scope
 import BRW.TubeElementary

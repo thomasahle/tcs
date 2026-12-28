@@ -9,7 +9,8 @@ The checked files are:
 - `Basic.lean` and `FiniteProbability.lean` prove the original finite counting
   identities.
 - `BRW/Algebra.lean` proves the real exponent identities, including the near
-  rate and far-candidate algebra.
+  rate and far-candidate algebra, and the nonnegative endpoint-multiplier
+  identities used in the correlated Gaussian Markov bound.
 - `BRW/PaleyZygmund.lean` proves the finite Paley--Zygmund inequality.
 - `BRW/LCA.lean` proves the finite lowest-common-ancestor counts and an
   abstract second-moment implication.
@@ -19,10 +20,14 @@ The checked files are:
   Mathlib's Gaussian MGF and integral Markov inequality.
 - `BRW/GaussianShift.lean` proves the pointwise scalar Gaussian translation
   likelihood ratio.
+- `BRW/PathChange.lean` proves the corresponding finite-dimensional product
+  density identity for a translated Gaussian path, including collection of the
+  exponent into the path sum and length.
 - `BRW/Doob.lean` exposes Mathlib's weak-$L^1$ Doob inequality in the form used
   by the tube proof.
 - `BRW/TubeElementary.lean` proves the deterministic norm and path-event
-  implications used by the tube argument.
+  implications used by the tube argument, including finite prefix-sum tube
+  endpoint bookkeeping.
 - `BRW/Critical.lean` proves the complete finite second-moment survival bound
   from the two moment estimates supplied by the analytic tube calculation,
   including the exact depth-weight cancellation.
@@ -30,10 +35,11 @@ The checked files are:
   inequalities used to turn a one-table hit probability into constant success.
 - `BRW/Scope.lean` proves the elementary scope guards used in the paper.  In
   particular, an exact correlation assumption does not encode monotonicity,
-  and every finite-bit generator has finite range.
+  every finite-bit generator has finite range, and an injective lazy-node
+  charging map gives the claimed finite node bound.
 
 The paper's two-dimensional Gaussian tube estimate, Anderson shift inequality,
-full product-path construction, and the complete spherical data-structure
+full path-space product construction, and the complete spherical data-structure
 resource theorem are not yet mechanized here. They are proved in the paper
 from the explicitly stated analytic inputs. The Lean files contain no `sorry`
 or project-local `axiom`. The three scope exclusions in the paper remain

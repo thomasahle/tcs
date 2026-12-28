@@ -53,11 +53,15 @@ The Lean project checks the exponent algebra, finite product probabilities,
 scalar Gaussian Chernoff and translation identities, deterministic tube
 geometry, weak-$L^1$ Doob interface, lowest-common-ancestor counting,
 Paley--Zygmund survival, critical depth cancellation, and independent-table
-amplification. `BRW/Critical.lean` proves the complete finite survival
-implication from the first and second moment bounds used by the paper.
+amplification. It also checks the finite-dimensional product Gaussian
+likelihood-ratio identity used by the change-of-measure calculation and the
+finite lazy-materialization charging bound. `BRW/Critical.lean` proves the
+complete finite survival implication from the first and second moment bounds
+used by the paper.
 
 The two-dimensional Gaussian tube estimate, Anderson's Gaussian shift
-inequality, the path-level change-of-measure construction, and the complete
+inequality, the path-space (as opposed to finite-dimensional density)
+change-of-measure construction, and the complete
 arbitrary-Euclidean dense-cluster recursion remain explicit paper-level
 arguments. The exact-correlation promise, finite-bit implementation, and
 Euclidean recursion are not silently strengthened in the Lean files.

@@ -753,15 +753,16 @@ real-RAM model with independent Gaussian samples, and the explicit candidate
 and traversal bounds proved above. It never substitutes a larger near
 correlation, a finite-bit generator, or an Euclidean recursion estimate. The
 three exclusions are therefore scope conditions rather than omitted lemmas.
-The accompanying Lean files check the exponent algebra, the finite counting
-and second-moment bookkeeping, the scalar Gaussian Chernoff inequality, the
-scalar Gaussian translation likelihood ratio, the generic weak-$L^1$ Doob
-inequality, the deterministic tube geometry, and the finite
-Paley--Zygmund survival implication. The two-dimensional Gaussian tube
-estimate, its change-of-measure continuation bound, and the complete
-data-structure resource theorem remain proved in the text from the stated
-analytic inequalities. They are not claimed to be a full mechanized
-probability formalization. The Lean scope guards in
+The accompanying Lean files check the exponent algebra, including the endpoint
+multiplier identities, the finite counting and second-moment bookkeeping, the
+scalar Gaussian Chernoff inequality, the scalar Gaussian translation
+likelihood ratio and its finite-dimensional path-product form, the generic
+weak-$L^1$ Doob inequality, the deterministic tube geometry, the lazy-node
+charging bound, and the finite Paley--Zygmund survival implication. The
+two-dimensional Gaussian tube estimate, its path-space change-of-measure
+continuation bound, and the complete data-structure resource theorem remain
+proved in the text from the stated analytic inequalities. They are not claimed
+to be a full mechanized probability formalization. The Lean scope guards in
 Section~\ref{sec:scope-guards} also check that exact-correlation hypotheses do
 not encode monotonicity and that finite-bit generators have finite range.
 

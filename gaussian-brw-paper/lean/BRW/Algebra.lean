@@ -141,4 +141,34 @@ theorem balanced_multiplier_nonneg (s u q : ℝ) (hs : 0 < s) (hs1 : s < 1)
     simp only [zero_mul]
     exact mul_nonneg hq (by nlinarith [hs, hs1])
 
+/-! The two endpoint inequalities used in the spherical proof can be made
+explicit in the square-root parameterization.  Writing `u = √U` and
+`q = √Q`, these identities are the algebraic reason that the exponential
+Markov multipliers have nonnegative coordinates. -/
+theorem balanced_endpoint_differences (s u q : ℝ) (hs : 0 < s) (hs1 : s < 1)
+    (hu : 0 ≤ u) (hq : 0 ≤ q) (h : u + q > 0) :
+    balancedB s u q ^ 2 - s ^ 2 * balancedA s u q ^ 2 =
+      (1 - s ^ 2) * ((1 + s ^ 2) * u ^ 2 + 2 * s * u * q) /
+        (discriminant s u q) ∧
+    balancedA s u q ^ 2 - s ^ 2 * balancedB s u q ^ 2 =
+      (1 - s ^ 2) * ((1 + s ^ 2) * q ^ 2 + 2 * s * u * q) /
+        (discriminant s u q) := by
+  have hD : 0 < discriminant s u q := discriminant_pos hs hs1 hu hq h
+  have hDne : discriminant s u q ≠ 0 := ne_of_gt hD
+  have hsqrtne : Real.sqrt (discriminant s u q) ≠ 0 :=
+    ne_of_gt (Real.sqrt_pos.2 hD)
+  have hsquare : (Real.sqrt (discriminant s u q)) ^ 2 =
+      discriminant s u q := Real.sq_sqrt (le_of_lt hD)
+  constructor
+  · unfold balancedA balancedB
+    field_simp [hDne, hsqrtne]
+    rw [hsquare]
+    unfold discriminant
+    ring
+  · unfold balancedA balancedB
+    field_simp [hDne, hsqrtne]
+    rw [hsquare]
+    unfold discriminant
+    ring
+
 end GaussianBRW

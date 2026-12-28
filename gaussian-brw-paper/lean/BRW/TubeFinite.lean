@@ -5,6 +5,8 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 namespace GaussianBRW
 
+open scoped NNReal
+
 open ProbabilityTheory
 open scoped BigOperators NNReal
 

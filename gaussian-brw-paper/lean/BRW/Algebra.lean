@@ -8,14 +8,14 @@ namespace GaussianBRW
 
 /-! The exact exponent algebra from Sections 2 and 3 of the paper. -/
 
-def rate (s a b : ℝ) : ℝ := (a ^ 2 - 2 * s * a * b + b ^ 2) / (1 - s ^ 2)
+noncomputable def rate (s a b : ℝ) : ℝ := (a ^ 2 - 2 * s * a * b + b ^ 2) / (1 - s ^ 2)
 
 def discriminant (s u q : ℝ) : ℝ := u ^ 2 + q ^ 2 + 2 * s * u * q
 
-def balancedA (s u q : ℝ) : ℝ :=
+noncomputable def balancedA (s u q : ℝ) : ℝ :=
   (q + s * u) / Real.sqrt (discriminant s u q)
 
-def balancedB (s u q : ℝ) : ℝ :=
+noncomputable def balancedB (s u q : ℝ) : ℝ :=
   (u + s * q) / Real.sqrt (discriminant s u q)
 
 theorem discriminant_pos {s u q : ℝ} (hs : 0 < s) (hs1 : s < 1)
@@ -38,7 +38,6 @@ theorem near_rate (s u q : ℝ) (hs : 0 < s) (hs1 : s < 1)
   unfold rate balancedA balancedB
   dsimp [D] at hsquare hDne ⊢
   field_simp [hden, hDne, hsquare]
-  ring
 
 def exponentL (s u q : ℝ) : ℝ := discriminant s u q / (1 - s ^ 2)
 
@@ -47,7 +46,6 @@ theorem far_gap (s u q : ℝ) (hs : s ^ 2 ≠ 1) :
       ((q + s * u) ^ 2 - (1 - s ^ 2)) / (1 - s ^ 2) := by
   unfold exponentL discriminant
   field_simp [hs]
-  ring
 
 theorem far_condition_iff
     (s u q : ℝ) (hs : 0 ≤ s) (hs1 : s < 1)
@@ -62,7 +60,7 @@ theorem far_condition_iff
   constructor
   · intro hL
     have h : 0 ≤ exponentL s u q - (1 + u ^ 2) := sub_nonneg.mpr hL
-    rw [far_gap s u q (ne_of_gt hden)] at h
+    rw [far_gap s u q (by nlinarith [hden])] at h
     have hsq' : 1 - s ^ 2 ≤ (q + s * u) ^ 2 := by
       have hnum : 0 ≤ (q + s * u) ^ 2 - (1 - s ^ 2) := by
         exact (le_div_iff₀ hden).mp h
@@ -73,7 +71,7 @@ theorem far_condition_iff
       nlinarith [hsq]
     have hnum : 0 ≤ (q + s * u) ^ 2 - (1 - s ^ 2) := by linarith
     have h : 0 ≤ exponentL s u q - (1 + u ^ 2) := by
-      rw [far_gap s u q (ne_of_gt hden)]
+      rw [far_gap s u q (by nlinarith [hden])]
       exact (le_div_iff₀ hden).mpr hnum
     exact sub_nonneg.mp h
 
@@ -108,7 +106,8 @@ theorem alrw_correlation_conversion {c : ℝ} (hc : 1 < c) :
 theorem nonpos_corr_quadratic_bound {s x y : ℝ}
     (hs : s ≤ 0) (hx : 0 ≤ x) (hy : 0 ≤ y) :
     (x ^ 2 + 2 * s * x * y + y ^ 2) / 2 ≤ (x ^ 2 + y ^ 2) / 2 := by
-  nlinarith [mul_nonneg (mul_nonneg (-s) hx) hy]
+  have hsneg : 0 ≤ -s := neg_nonneg.mpr hs
+  nlinarith [mul_nonneg (mul_nonneg hsneg hx) hy]
 
 theorem balanced_multiplier_nonneg (s u q : ℝ) (hs : 0 < s) (hs1 : s < 1)
     (hu : 0 ≤ u) (hq : 0 ≤ q) (h : u + q > 0) :
@@ -119,10 +118,12 @@ theorem balanced_multiplier_nonneg (s u q : ℝ) (hs : 0 < s) (hs1 : s < 1)
   have hqsu : 0 ≤ q + s * u := by positivity
   have husq : 0 ≤ u + s * q := by positivity
   have hsqrt : 0 < Real.sqrt (discriminant s u q) := Real.sqrt_pos.2 hD
-  constructor <;>
-    unfold balancedA balancedB
+  constructor
+  · unfold balancedA balancedB
     field_simp
-    · positivity
-    · positivity
+    positivity
+  · unfold balancedA balancedB
+    field_simp
+    positivity
 
 end GaussianBRW

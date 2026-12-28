@@ -90,8 +90,6 @@ theorem critical_survival_from_exp_moments
   have heq : (Real.exp (-h)) ^ 2 / ((k + 1 : ℝ) * Real.exp (5 * h)) =
       Real.exp (-7 * h) / (k + 1 : ℝ) := by
     field_simp [he, ne_of_gt hk]
-    rw [← Real.exp_add, ← Real.exp_mul]
-    ring_nf
   rw [← heq]
   exact hmain
 

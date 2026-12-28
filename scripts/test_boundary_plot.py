@@ -3,8 +3,11 @@
 
 import numpy as np
 import matplotlib.pyplot as plt
+from pathlib import Path
 
-data = np.load('../figures/contour_boyd2_fullview_data.npz')
+PLOTS_DIR = Path(__file__).resolve().parent / "data" / "plots"
+
+data = np.load(PLOTS_DIR / 'contour_boyd2_fullview_data.npz')
 r_hc = data['r_hc_boundary']
 s_hc = data['s_hc_boundary']
 
@@ -26,5 +29,5 @@ ax.set_xlim(0.5, 10)
 ax.set_ylim(0.5, 10)
 
 plt.tight_layout()
-plt.savefig('../figures/test_boundary.png', dpi=150)
-print("Saved to ../figures/test_boundary.png")
+plt.savefig(PLOTS_DIR / 'test_boundary.png', dpi=150)
+print(f"Saved to {PLOTS_DIR / 'test_boundary.png'}")

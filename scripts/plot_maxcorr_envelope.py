@@ -12,6 +12,9 @@ This envelope provides an upper bound on the admissible band boundary μ*(λ).
 import numpy as np
 import matplotlib.pyplot as plt
 import argparse
+from pathlib import Path
+
+PLOTS_DIR = Path(__file__).resolve().parent / "data" / "plots"
 
 
 def mu_rho(lam, rho, eps=1e-12):
@@ -48,7 +51,7 @@ def main():
     parser.add_argument('--rho-values', type=float, nargs='+',
                         default=[0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
                         help='Values of ρ to plot (default: 0.0 0.2 0.4 0.6 0.8 1.0)')
-    parser.add_argument('--output', type=str, default='../figures/maxcorr_envelope.png',
+    parser.add_argument('--output', type=str, default=str(PLOTS_DIR / 'maxcorr_envelope.png'),
                         help='Output file path')
     parser.add_argument('--dpi', type=int, default=200,
                         help='DPI for output image')

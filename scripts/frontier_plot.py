@@ -14,6 +14,10 @@ except Exception:  # pragma: no cover - optional dependency fallback
 
 from distributions import randomP, max_correlation, mutual_information
 from boyd import boyd2
+from pathlib import Path
+
+PLOTS_DIR = Path(__file__).resolve().parent / "data" / "plots"
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
 def likelihood_radii(P: torch.Tensor, eps: float = 1e-12) -> tuple:
     """Compute D_inf-style radii L_Y and L_X from conditional channels.
@@ -788,24 +792,24 @@ def main(matrix: torch.Tensor, family: str = None, size: tuple = None,
     plt.legend(loc='upper right', fontsize='small')
     plt.tight_layout()
 
-    output_file = f"../figures/frontier_boyd.{output_format}"
+    output_file = str(PLOTS_DIR / f"frontier_boyd.{output_format}")
     print(f"Saving figure to {output_file}")
     if output_format == "png":
         plt.savefig(output_file, dpi=200)
     else:
         plt.savefig(output_file)
 
-    np.save("data/frontier_matrix.npy", P.detach().cpu().numpy())
-    np.save("data/frontier_maxcorr_christiani.npy", np.column_stack((rho_q_chr, rho_u_chr)))
+    np.save(DATA_DIR / "frontier_matrix.npy", P.detach().cpu().numpy())
+    np.save(DATA_DIR / "frontier_maxcorr_christiani.npy", np.column_stack((rho_q_chr, rho_u_chr)))
 
     if 'Boyd search' in curves:
-        np.save("data/frontier_points_boyd.npy", curves['Boyd search'])
-        np.save("data/frontier_points.npy", curves['Boyd search'])
+        np.save(DATA_DIR / "frontier_points_boyd.npy", curves['Boyd search'])
+        np.save(DATA_DIR / "frontier_points.npy", curves['Boyd search'])
         # Save the corresponding optimized marginals T_Q and T_U and metadata in a single NPZ
-        np.save("data/frontier_marginals_TQ.npy", TQ)
-        np.save("data/frontier_marginals_TU.npy", TU)
+        np.save(DATA_DIR / "frontier_marginals_TQ.npy", TQ)
+        np.save(DATA_DIR / "frontier_marginals_TU.npy", TU)
         np.savez(
-            "data/frontier_marginals_bundle.npz",
+            DATA_DIR / "frontier_marginals_bundle.npz",
             betas=betas_sorted,
             rho_q=curves['Boyd search'][:, 0],
             rho_u=curves['Boyd search'][:, 1],

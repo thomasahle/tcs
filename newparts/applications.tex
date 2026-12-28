@@ -20,7 +20,7 @@ there is a data structure for the problem above with space $m\cdot n^{1+\rho_u+o
 \end{theorem}
 
 The trade-off is the one of~\cite{andoni2017optimal}, with balanced exponent $\rho_q=\rho_u=\frac1{2c^2-1}$.
-The quantized reduction loses an arbitrarily small constant in the exponents.
+With a fixed number of bins $B$ the quantized reduction loses a small constant in the exponents, which vanishes as $B\to\infty$; letting $B$ grow slowly with $n$ makes the loss only $n^{o(1)}$ (Corollary~\ref{cor:alrw-quantized-diagonal}).
 Alternatively, the peeling tree can run directly in $\R^m$ with no quantization at all, since Lemma~\ref{lem:hilbert-peeling} works in any Hilbert space.
 This gives an explicit overhead of $n^{O((\log\log n/\log n)^{1/7})}$ (Theorem~\ref{thm:alrw-continuous}).
 At the level of the moment-defined continuous correlation model, the region is

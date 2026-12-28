@@ -21,6 +21,9 @@ import numpy as np
 import torch
 
 from sweep_true_areas import compute_hc_band_alpha_beta, areas_against_bounds
+from pathlib import Path
+
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
 def make_mean_zero_modes(n: int, seed: int) -> np.ndarray:
@@ -102,7 +105,7 @@ def main():
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--trials', type=int, default=50)
     ap.add_argument('--timeout', type=int, default=None)
-    ap.add_argument('--save', type=str, default='scripts/data/best_P_param_eps.npz')
+    ap.add_argument('--save', type=str, default=str(DATA_DIR / 'best_P_param_eps.npz'))
     args = ap.parse_args()
 
     try:

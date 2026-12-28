@@ -472,7 +472,7 @@ def main():
 
     # Optional scatter plots for top predictors vs gap
     if getattr(args, 'plot', False):
-        outdir = ROOT.parent / "figures"
+        outdir = ROOT / "data" / "plots"
         outdir.mkdir(parents=True, exist_ok=True)
         # Rank by |Pearson| with avg gap target
         ranking = sorted([(k, abs(corrcoef(arr(k), target))) for k in predictors], key=lambda t: -t[1])

@@ -26,6 +26,9 @@ from sweep_true_areas import (
     compute_hc_band_alpha_beta,
     areas_against_bounds,
 )
+from pathlib import Path
+
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
 def softmax_to_P(w: np.ndarray, n: int = 3, m: int = 3) -> torch.Tensor:
@@ -69,8 +72,8 @@ def main():
     ap.add_argument('--batch', type=int, default=96)
     ap.add_argument('--thresholds', type=str, default='-1e-5,-5e-6,-1e-6,-1e-7')
     ap.add_argument('--seed', type=int, default=0)
-    ap.add_argument('--save', type=str, default='scripts/data/best_P_optuna.npz')
-    ap.add_argument('--storage', type=str, default='sqlite:///scripts/data/optuna.db', help='Optuna storage URL (sqlite recommended)')
+    ap.add_argument('--save', type=str, default=str(DATA_DIR / 'best_P_optuna.npz'))
+    ap.add_argument('--storage', type=str, default=f"sqlite:///{DATA_DIR / 'optuna.db'}", help='Optuna storage URL (sqlite recommended)')
     ap.add_argument('--study-name', type=str, default='bo_P', help='Optuna study name')
     args = ap.parse_args()
 
@@ -82,7 +85,7 @@ def main():
         print('[error] optuna is not installed. Install with: pip install optuna')
         raise
 
-    os.makedirs('scripts/data', exist_ok=True)
+    os.makedirs(DATA_DIR, exist_ok=True)
     sampler = optuna.samplers.TPESampler(seed=args.seed, multivariate=True)
     pruner = optuna.pruners.MedianPruner(n_warmup_steps=20)
     study = optuna.create_study(direction='minimize', sampler=sampler, pruner=pruner,
@@ -121,7 +124,7 @@ def main():
     print('P=\n', P_best.numpy())
 
     try:
-        os.makedirs('scripts/data', exist_ok=True)
+        os.makedirs(DATA_DIR, exist_ok=True)
         np.savez(args.save, P=P_best.numpy(), ratio=ratio, area_red=area_red, area_rho=area_rho, w=w_best)
         print(f'Saved to {args.save}')
     except Exception as e:

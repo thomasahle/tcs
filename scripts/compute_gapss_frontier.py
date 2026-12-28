@@ -667,7 +667,7 @@ def main() -> None:
     parser.add_argument(
         "--out",
         type=Path,
-        default=Path("scripts/data/gapss_frontier.json"),
+        default=Path(__file__).resolve().parent / "data" / "gapss_frontier.json",
         help="Path to write JSON frontier data.",
     )
     args = parser.parse_args()

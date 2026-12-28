@@ -7,6 +7,9 @@ This envelope bounds the admissible region R_P = {(λ, μ) ∈ [0, 1]² : ||T||_
 
 import numpy as np
 import matplotlib.pyplot as plt
+from pathlib import Path
+
+PLOTS_DIR = Path(__file__).resolve().parent / "data" / "plots"
 
 def mu_rho(lam, rho):
     """
@@ -88,12 +91,12 @@ ax.text(0.02, 0.35, props_text, transform=ax.transAxes,
 plt.tight_layout()
 
 # Save figure
-output_path = '../figures/envelope.pdf'
+output_path = str(PLOTS_DIR / 'envelope.pdf')
 plt.savefig(output_path, dpi=300, bbox_inches='tight')
 print(f"Saved envelope plot to {output_path}")
 
 # Also save as PNG for easy viewing
-png_path = '../figures/envelope.png'
+png_path = str(PLOTS_DIR / 'envelope.png')
 plt.savefig(png_path, dpi=150, bbox_inches='tight')
 print(f"Saved envelope plot to {png_path}")
 

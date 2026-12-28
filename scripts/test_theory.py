@@ -53,7 +53,7 @@ def theorem1_gaussian_line(alpha: float, beta: float = 0.0, num: int = 200):
 
 def gaussian_theory_experiment(alpha: float, beta: float = 0.0, outdir: Path = None):
     if outdir is None:
-        outdir = ROOT.parent / "figures"
+        outdir = ROOT / "data" / "plots"
     outdir.mkdir(parents=True, exist_ok=True)
     # Theorem-1 (sqrt space) line
     x_th, y_th = theorem1_gaussian_line(alpha, beta, num=400)
@@ -102,7 +102,7 @@ def factor_gaussian_theory(alphas, outdir: Path = None):
     Compare Theorem-1 (hardest factor line) vs rc bound from the largest alpha.
     """
     if outdir is None:
-        outdir = ROOT.parent / "figures"
+        outdir = ROOT / "data" / "plots"
     outdir.mkdir(parents=True, exist_ok=True)
     alphas = [abs(float(a)) for a in alphas]
     alpha_hard = min(alphas)  # hardest factor controls J
@@ -165,7 +165,7 @@ def main():
     b.add_argument('--points', type=int, default=25)
 
     args = ap.parse_args()
-    outdir = ROOT.parent / 'figures'
+    outdir = ROOT / 'data' / 'plots'
 
     if args.cmd == 'gaussian':
         gaussian_theory_experiment(args.alpha, args.beta, outdir)
@@ -268,7 +268,7 @@ def bernoulli_closed_form_frontier(P: np.ndarray, M: int = 101, eps: float = 1e-
 
 def bernoulli_2x2_experiment(p00, p01, p10, p11, points=25, outdir: Path = None):
     if outdir is None:
-        outdir = ROOT.parent / 'figures'
+        outdir = ROOT / 'data' / 'plots'
     outdir.mkdir(parents=True, exist_ok=True)
     P = np.array([[p00, p01], [p10, p11]], dtype=float)
     P = np.clip(P, 1e-12, 1.0)

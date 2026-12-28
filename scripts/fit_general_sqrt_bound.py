@@ -11,6 +11,9 @@ from distributions import max_correlation, mutual_information, randomP
 from boyd import logboyd
 from tqdm import tqdm
 import matplotlib.pyplot as plt
+from pathlib import Path
+
+PLOTS_DIR = Path(__file__).resolve().parent / "data" / "plots"
 
 torch.set_default_dtype(torch.float64)
 
@@ -256,8 +259,8 @@ def main():
     axes[1, 1].grid(True, alpha=0.3)
 
     plt.tight_layout()
-    plt.savefig('../figures/sqrt_bound_analysis.png', dpi=150, bbox_inches='tight')
-    print(f"\nPlot saved to ../figures/sqrt_bound_analysis.png")
+    plt.savefig(PLOTS_DIR / 'sqrt_bound_analysis.png', dpi=150, bbox_inches='tight')
+    print(f"\nPlot saved to {PLOTS_DIR / 'sqrt_bound_analysis.png'}")
 
     # Summary
     print(f"\n{'='*80}")

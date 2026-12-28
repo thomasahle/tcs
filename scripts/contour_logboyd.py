@@ -19,6 +19,9 @@ from tqdm import tqdm
 from boyd import logboyd, boyd2, _epsilon_simplex_points
 from frontier_plot import generate_matrix_with_constraints
 from distributions import max_correlation, mutual_information
+from pathlib import Path
+
+PLOTS_DIR = Path(__file__).resolve().parent / "data" / "plots"
 # Certified method disabled: not imported
 
 
@@ -406,8 +409,8 @@ def main():
                         help='Random seed used when init=random (default: 0)')
 
     # Output parameters
-    parser.add_argument('--output', type=str, default='../figures/contour_logboyd.png',
-                        help='Output file path (default: ../figures/contour_logboyd.png)')
+    parser.add_argument('--output', type=str, default=str(PLOTS_DIR / 'contour_logboyd.png'),
+                        help='Output file path (default: scripts/data/plots/contour_logboyd.png)')
     parser.add_argument('--dpi', type=int, default=200,
                         help='DPI for output image (default: 200)')
     parser.add_argument('--levels', type=int, default=20,

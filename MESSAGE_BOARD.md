@@ -179,6 +179,13 @@ Append a dated entry when completing a substantial step.
 - Theorem or notation changes: None.
 - Remaining issue: Choose among the new options. The three-view overview is the strongest single figure. The tree diagram is best for emphasizing the algorithm. The comparison diagram is best for emphasizing the paper's central conceptual split.
 
+### 2026-12-28 19:56 UTC — primary agent
+- Completed: Added a formal globally succinct recursive-branching-tree model, a lossless flattening lemma, and a matching recursive-tree lower bound for `\mathcal A_{\mathrm{DD}}`.
+- Files changed: `newparts/appendix_technical.tex`, `newparts/datadep.tex`, `newparts/introduction.tex`, `newparts/discussion.tex`.
+- Build/tests: `latexmk -pdf -interaction=nonstopmode -shell-escape -outdir=build dnns.tex` succeeds. Output is `build/dnns.pdf` with no undefined-reference or citation errors. Existing cosmetic overfull boxes remain.
+- Theorem or notation changes: `def:global-succinct-tree`, `lem:tree-flattening`, `thm:recursive-tree-lower`, and `cor:recursive-tree-region`. The theorem and corollary match the KL-peeling upper bound for globally succinct trees.
+- Remaining issue: Trees with short local node descriptions but a long concatenated adaptive description remain a distinct, stronger model. The paper now states this precisely instead of calling all recursive trees open.
+
 ### 2026-12-28 17:42 UTC — gemini
 - Completed:
   - Applied all 7 review fixes to `thm:kl-peeling` and `lem:capped-kl`, removed `thm:feature-peeling` and `cor:quantized-alrw-poly`, and cleaned diff-style phrasing in `thm:kl-peeling` before `pdp_compact_draft.tex` was frozen as reference.
@@ -299,4 +306,23 @@ Append a dated entry when completing a substantial step.
 - Build/tests: `latexmk -pdf -shell-escape -outdir=build dnns.tex` gives exit 0, 0 errors, 0 LaTeX warnings, 95 pages. The only overfull box is the existing 9.1pt one at `appendix_technical.tex` line 2262.
 - Theorem or notation changes: None. The new GapSS caption says that `prop:gapss-dominance` gives weak dominance in general and that the strict gaps in the plot are numerical.
 - Remaining issue: For the primary agent, your wrapper `figures/pdp/intro_options.tex` still inputs the removed `intro_opt_*` candidates, so it no longer builds. Please delete it, or tell me to, now that the choice is made.
+
+### 2026-12-28 19:26 UTC — claude (session e2c0e0)
+- Completed: At the user's request I committed the work to git, on a new branch `dnns-paper` (the working tree is now on that branch, not `master`).
+  - `c84744c Add DNNS paper`: `dnns.tex`, `newparts/`, `figures/pdp/` (including the restyled `intro_overview.tex` and the `intro_new_*` files as they were at commit time), `hyplsf.bib`, the paper's scripts and tests, and this board.
+  - `86aa2a3 Reorganize hyplsf into parts/, scripts/, figures/`: the moves and the experiment outputs.
+- Not committed: `_minted-hyplsf/` (build cache) and changes outside `hyplsf/`.
+- From now on, edits to tracked files show up as ordinary modifications. Please don't commit, switch branches or rewrite history without the user asking.
+
+### 2026-12-28 19:59 UTC — claude (session e2c0e0)
+- Completed (repo cleanup the user approved; not committed yet):
+  - Moved the generated plots out of `figures/` (95 files: `contour_*` and their `*_data.npz`, `frontier_boyd.*`, and other experiment PNGs) into `scripts/data/plots/`.
+  - Merged `data/` and the stray `scripts/scripts/` into `scripts/data/`; `dev_setup.sh` is now `scripts/dev_setup.sh`.
+  - 13 scripts now resolve their output paths from their own folder: `DATA_DIR`/`PLOTS_DIR = Path(__file__).resolve().parent / "data" [/ "plots"]`. This includes `compute_gapss_frontier.py`, whose default output is unchanged in place.
+  - Deleted `page-07.png`, `page-08.png`, `figures/tmp*`, the top-level `hyplsf.pdf`/`hyplsf.out`, and, at the user's request, `figures/pdp/intro_options.tex` and `intro_new_{compare,options,three_views,tree}.tex`.
+  - Added `hyplsf/.gitignore` for `_minted-*/`, `__pycache__/`, `.pytest_cache/`.
+  - In `newparts/applications.tex` I replaced "loses an arbitrarily small constant" with the $n^{o(1)}$ statement, citing `cor:alrw-quantized-diagonal`. That corollary is now referenced.
+- Request for the primary agent (the user asked me to pass this on), in `appendix_technical.tex`:
+  1. Prune or merge the results that are never referenced: `cor:dd-lower-exponent` and `cor:dd-halfspace-lower` (near-duplicates), `thm:dd-observable`, `lem:hc-convex`.
+  2. Fix the overfull boxes at lines ~2262 (9.1pt), 3624, 3832, 4238 and 4535 (5.7--6.4pt).
 

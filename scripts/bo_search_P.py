@@ -24,6 +24,9 @@ from sweep_true_areas import (
     compute_hc_band_alpha_beta,
     areas_against_bounds,
 )
+from pathlib import Path
+
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
 def softmax_to_P(w: np.ndarray, n: int = 3, m: int = 3) -> torch.Tensor:
@@ -103,7 +106,7 @@ def main():
     ap.add_argument('--batch', type=int, default=96)
     ap.add_argument('--thresholds', type=str, default='-1e-5,-5e-6,-1e-6,-1e-7')
     ap.add_argument('--seed', type=int, default=0)
-    ap.add_argument('--save', type=str, default='scripts/data/best_P_bo.npz')
+    ap.add_argument('--save', type=str, default=str(DATA_DIR / 'best_P_bo.npz'))
     args = ap.parse_args()
 
     thresholds = [float(t) for t in args.thresholds.split(',') if t]
@@ -150,7 +153,7 @@ def main():
     # Save
     try:
         import os
-        os.makedirs('scripts/data', exist_ok=True)
+        os.makedirs(DATA_DIR, exist_ok=True)
         np.savez(args.save, P=best['P'].numpy(), ratio=best['ratio'],
                  area_red=best['area_red'], area_rho=best['area_rho'], w=best['w'])
         print(f"Saved to {args.save}")

@@ -1,4 +1,7 @@
 import Mathlib.Data.Real.Basic
+import Mathlib.Data.Real.Sqrt
+import Mathlib.Data.Set.Finite.Basic
+import Mathlib.Tactic.Nlinarith
 
 namespace GaussianBRW
 

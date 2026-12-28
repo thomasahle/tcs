@@ -38,7 +38,10 @@ theorem near_rate (s u q : ℝ) (hs : 0 < s) (hs1 : s < 1)
   have hsqrtne : Real.sqrt D ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hD)
   unfold rate balancedA balancedB
   dsimp [D] at hsquare hDne ⊢
-  field_simp [hden, hDne, hsqrtne, hsquare]
+  dsimp [D] at hsqrtne
+  field_simp [hden, hDne, hsqrtne]
+  rw [← inv_pow, hsquare]
+  field_simp [hDne]
   ring_nf
 
 noncomputable def exponentL (s u q : ℝ) : ℝ := discriminant s u q / (1 - s ^ 2)
@@ -47,7 +50,8 @@ theorem far_gap (s u q : ℝ) (hs : s ^ 2 ≠ 1) :
     exponentL s u q - (1 + u ^ 2) =
       ((q + s * u) ^ 2 - (1 - s ^ 2)) / (1 - s ^ 2) := by
   unfold exponentL discriminant
-  field_simp [hs]
+  have hden : 1 - s ^ 2 ≠ 0 := by nlinarith
+  field_simp [hden]
   ring_nf
 
 theorem far_condition_iff

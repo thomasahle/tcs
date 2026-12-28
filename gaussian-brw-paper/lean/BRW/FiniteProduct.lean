@@ -33,7 +33,9 @@ theorem finiteProbability_prod (e : α → Prop) (f : β → Prop)
     finiteProbability (Ω := α × β) (fun p ↦ e p.1 ∧ f p.2) =
       finiteProbability e * finiteProbability f := by
   classical
-  rw [finiteProbability_eq_card_div _ (mul_ne_zero hα hβ)]
+  have hprod : Fintype.card (α × β) ≠ 0 := by
+    simpa [Fintype.card_prod] using mul_ne_zero hα hβ
+  rw [finiteProbability_eq_card_div (Ω := α × β) _ hprod]
   rw [finiteProbability_eq_card_div e hα,
       finiteProbability_eq_card_div f hβ]
   rw [card_event_prod]

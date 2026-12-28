@@ -1,6 +1,7 @@
 import BRW.LCA
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -66,6 +67,7 @@ theorem critical_survival_from_moments
         unfold finiteAverage at hz
         have hcardpos : 0 < (Fintype.card Ω : ℝ) := by
           exact_mod_cast Nat.pos_of_ne_zero hΩ
+        have hinvpos : 0 < (Fintype.card Ω : ℝ)⁻¹ := by positivity
         nlinarith [hz]
       have htermzero : X ω ^ 2 = 0 := le_antisymm (by simpa [hsumzero] using hle) hnonneg
       nlinarith [htermzero]

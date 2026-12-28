@@ -30,7 +30,7 @@ theorem gaussian_tail_chernoff (μ : ℝ) (v : ℝ≥0) (t r : ℝ) (ht : 0 ≤ 
     intro x hx
     dsimp [f]
     apply Real.one_le_exp
-    exact mul_nonneg ht (sub_nonneg.mpr hx)
+    simpa [mul_sub] using mul_nonneg ht (sub_nonneg.mpr hx)
   have hmark := hf.measure_le_integral hnonneg hmajor
   have hint : (∫ x, f x ∂gaussianReal μ v) =
       Real.exp (-t * r + μ * t + (v : ℝ) * t ^ 2 / 2) := by

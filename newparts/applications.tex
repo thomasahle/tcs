@@ -23,10 +23,7 @@ The trade-off is the one of~\cite{andoni2017optimal}, with balanced exponent $\r
 With a fixed number of bins $B$ the quantized reduction loses a small constant in the exponents, which vanishes as $B\to\infty$; letting $B$ grow slowly with $n$ makes the loss only $n^{o(1)}$ (Corollary~\ref{cor:alrw-quantized-diagonal}).
 Alternatively, the peeling tree can run directly in $\R^m$ with no quantization at all, since Lemma~\ref{lem:hilbert-peeling} works in any Hilbert space.
 This gives an explicit overhead of $n^{O((\log\log n/\log n)^{1/7})}$ (Theorem~\ref{thm:alrw-continuous}).
-At the level of the moment-defined continuous correlation model, the region is
-exactly $\mathcal L_{\mathrm{Gauss}}(1-1/c^2)$ (Theorem~\ref{thm:exact-gaussian-dd}).
-The finite-quantization and direct continuous peeling theorems transfer this
-frontier to spherical search with vanishing exponent loss.
+If close and far are defined only through correlations, as in the inner-product example of the introduction, then $\mathcal A_{\mathrm{DD}}$ is exactly $\mathcal L_{\mathrm{Gauss}}(1-1/c^2)$, the ALRW region (Theorem~\ref{thm:exact-gaussian-dd}).
 Figure~\ref{fig:gaussian-frontier} compares the data-independent trade-offs~\eqref{eq:gauss-di} with the data-dependent one.
 
 \input{figures/pdp/gaussian_frontier}
@@ -103,7 +100,7 @@ Here the tilt constants can be computed explicitly, giving a fully constructive 
 \subsection{Arbitrary additive costs}
 
 Let $c:\U\times\Q\to\R$ be any cost function, symmetric or not, metric or not, and let close and far mean average cost at most $r_1$ and at least $r_2$, respectively.
-Then $\mathcal A_{\mathrm{DD}}$ is the exact answer in the succinct model, and the half-space description becomes a small linear program: $\underline V_{\mathrm{DD}}(\theta)\ge V$ if and only if
+Then the peeling tree achieves $\mathcal A_{\mathrm{DD}}$, no succinct list-of-points structure can beat it, and the half-space description becomes a small linear program: $\underline V_{\mathrm{DD}}(\theta)\ge V$ if and only if
 \[
    \min_{\pi\ge0}\ \sum_k\pi_k\E_{P_k}[c(U,Q)]
    \quad\text{s.t.}\quad

@@ -67,7 +67,8 @@ The same goes for any distance that a few coordinates can decide.
 DNNS covers the similarities that are \emph{continuous} functions of the type; that is why our title says ``beyond metrics'' rather than ``all coordinate-wise similarities''.
 
 \paragraph{Contributions.}
-We characterize the data-independent exponents exactly in the independent-far model, and give a matching succinct-model characterization for the data-dependent region.
+In short: when far points are independent of the query, we determine the best exponents for succinct data structures exactly, and data-independent filters achieve them.
+In general, we give a region that a data-dependent algorithm achieves and that no succinct data structure can beat.
 \begin{enumerate}
    \item \emph{Data-independent filters (Section~\ref{sec:filters}).}
    If we sample random coordinates of a pair $(u,q)$, we get i.i.d.\ samples from its type, regardless of how adversarial the input is.
@@ -87,8 +88,8 @@ We characterize the data-independent exponents exactly in the independent-far mo
       = \bigcap_{W}\ \overline{\operatorname{conv}}\bigcup_{w}\mathcal L(\set{P_w}),
    \]
    where $W$ ranges over ways of writing a close law as a mixture $\sum_w\pi_wP_w$ such that the matching mixture of independent laws $\sum_w\pi_w P_{w,\U}\otimes P_{w,\Q}$ is far.
-   A recursive tree that alternates between peeling off dense balls and applying likelihood filters achieves this region with $n^{o(1)}$ overhead (Theorem~\ref{thm:informal-peeling}), and no succinct list-of-points data structure can do better (Theorem~\ref{thm:informal-dd-lower}).
-   The tree itself is not succinct, so whether richer data structures like it can beat $\mathcal A_{\mathrm{DD}}$ is a separate, open question.
+   A recursive tree that alternates between peeling off dense balls and applying likelihood filters achieves this region with $n^{o(1)}$ overhead (Theorem~\ref{thm:informal-peeling}), and no succinct data structure, whether a list of cells or a recursive tree, can do better (Theorem~\ref{thm:informal-dd-lower}).
+   The peeling tree itself stores a data-dependent centre at every node, so it is not known to be succinct, and whether data structures like it can beat $\mathcal A_{\mathrm{DD}}$ remains open.
 
    \item \emph{Applications (Section~\ref{sec:applications}).}
    We recover the optimal trade-off $c^2\sqrt{\rho_q}+(c^2-1)\sqrt{\rho_u}=\sqrt{2c^2-1}$ of Andoni, Laarhoven, Razenshteyn and Waingarten (ALRW)~\cite{andoni2017optimal} on the sphere and its analogue for Hamming space.

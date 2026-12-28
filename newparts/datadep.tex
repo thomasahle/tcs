@@ -150,26 +150,29 @@ The $o(1)$ terms can be made explicit.
 At every point in the interior of $\mathcal A_{\mathrm{DD}}$ they are $O\bigl((\log\log n/\log n)^{1/(2\abs\U+5)}\bigr)$, so for binary data alphabets and any query alphabet the overhead is $O\bigl((\log\log n/\log n)^{1/9}\bigr)$.
 The constants grow exponentially with $\abs\U+\abs\Q$, which we discuss in Section~\ref{sec:discussion}.
 
-\subsection{The matching lower bound}
+\subsection{The lower bound}
 
 The lower bound formalizes the hidden-label intuition.
 Given a mixture $W\in\mathcal W$, split the coordinates into blocks of sizes $\pi_wd$, and on block $w$ draw the planted pair from $P_w$ and everything else independently from its marginals.
 This is a product of different channels, and by tensorization a pair $(r,s)$ is hypercontractive for the product if it is hypercontractive for every block.
 The argument of Section~\ref{sec:hc} then shows that $(\rho_q,\rho_u)\in\overline{\operatorname{conv}}\bigcup_w\mathcal L(\set{P_w})$, and since the adversary can pick any $W$, the exponents must lie in $\mathcal A_{\mathrm{DD}}$.
 
-\begin{theorem}[Data-dependent lower bound; informal version of Theorem~\ref{thm:dd-lower}]
-\label{thm:informal-dd-lower}
+\begin{theorem}[Data-dependent lower bound; informal version of Theorems~\ref{thm:dd-lower} and~\ref{thm:recursive-tree-lower}]
+\label{thm:informal-dd-lower}\label{thm:informal-recursive-tree-lower}
 Every succinct list-of-points data structure for the $\epsd$-robust DNNS has
 exponent pair in
 \[
   \mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet).
 \]
+The same holds for every recursive tree whose whole structure has an $n^{o(1)}$-bit description.
 \end{theorem}
 
-There is one caveat, which we want to be upfront about.
-The succinct model requires the cells of the data structure to be described by $n^{o(1)}$ bits.
-Our peeling tree doesn't fit into this model, since its cells depend on the data through more than $n^{o(1)}$ bits.
-So Theorems~\ref{thm:informal-peeling} and~\ref{thm:informal-dd-lower} together say that $\mathcal A_{\mathrm{DD}}$ is the exact answer for succinct data structures, and that a (non-succinct) tree achieves it.
-Showing that no richer data structure can do better is open.
+The second sentence follows from the first: such a tree can be flattened into a list of cells, one for each node, without changing its space, query time or success probability (Lemma~\ref{lem:tree-flattening}).
+
+There is one gap, which we want to be upfront about.
+The peeling tree stores a data-dependent centre at each of its many nodes, so its full description is long, and the lower bound does not cover it.
+So Theorems~\ref{thm:informal-peeling} and~\ref{thm:informal-dd-lower} together say that the peeling tree achieves $\mathcal A_{\mathrm{DD}}$, and that no data structure with a short description can do better.
+If the peeling tree could be given a short description, the two bounds would match exactly (Corollary~\ref{cor:recursive-tree-region}).
+Whether data structures whose description grows with the data, like ours, can beat $\mathcal A_{\mathrm{DD}}$ is open; Section~\ref{sec:discussion} says more.
 
 Finally, data dependence never hurts: the exponents of every data-independent score filter of Section~\ref{sec:filters} lie in $\mathcal A_{\mathrm{DD}}$ (Proposition~\ref{prop:dd-dominates-di}).

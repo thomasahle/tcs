@@ -2648,7 +2648,7 @@ $\PfarSet$ except via the final candidate check at leaves: the same universal
 Sanov index simultaneously achieves $(\rho_q,\rho_u)$ for every compact DNNS
 family whose uniform tilt constants fall within those bounds.
 
-\subsection{Matching succinct data-dependent lower bound for \texorpdfstring{$\mathcal A_{\mathrm{DD}}$}{A\_DD}}
+\subsection{Fixed-description succinct lower bound for \texorpdfstring{$\mathcal A_{\mathrm{DD}}$}{A\_DD}}
 
 We now give a lower bound matching the region
 $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ for the fixed-description
@@ -2659,7 +2659,7 @@ $\log m=n^{o(1)}$.
 The recursive peeling tree above has many separately data-dependent internal
 nodes, so identifying the two models requires an additional encoding theorem.
 
-\begin{theorem}[Matching succinct lower bound for $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$]
+\begin{theorem}[Fixed-description succinct lower bound for $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$]
 \label{thm:dd-lower}
 Let $\PcloseSet,\PfarSet\subseteq\Delta(\U\times\Q)$ be nonempty disjoint
 compact sets.  Consider any sequence of succinct data-dependent list-of-points
@@ -2791,11 +2791,89 @@ the resulting half-space intersection with $\mathcal A_{\mathrm{DD}}$.
 \end{proof}
 
 Theorem~\ref{thm:dd-lower} is therefore a sharp lower bound for the
-fixed-description model.  Together with Theorem~\ref{thm:kl-peeling}, it
-matches the recursive upper bound whenever the latter admits a description of
-the form required by Definition~\ref{def:succinct-lop}.  Proving such an
-encoding for the full recursive tree, or extending the lower bound directly to
-deep adaptive trees, remains open.  Notice two structural points:
+fixed-description model.  The following definition isolates the recursive-tree
+extension that follows by a lossless flattening argument.
+
+\begin{definition}[Globally succinct recursive branching tree]
+\label{def:global-succinct-tree}
+A globally succinct recursive branching tree has a preprocessing description
+$\pi\in\{0,1\}^b$ which determines a rooted tree with at most $m$ nodes.
+Every non-root node $v$ has an update predicate $A_v\subseteq\U^d$ and a
+query predicate $B_v\subseteq\Q^d$.  A database point is copied to $v$ only
+if it satisfies every update predicate on the root-to-$v$ path, and a query
+visits $v$ only if it satisfies every query predicate on that path.  The tree
+stores the resulting point buckets at its nodes.  Space is the total number of
+stored point references, and query time is the number of visited nodes plus the
+number of scanned references.  The tree is globally succinct when
+$b=n^{o(1)}$ and $\log m=n^{o(1)}$.
+\end{definition}
+
+\begin{lemma}[Lossless flattening of recursive trees]
+\label{lem:tree-flattening}
+Every globally succinct recursive branching tree can be represented as a
+succinct data-dependent list-of-points structure with the same description
+length, at most $m$ cells, identical stored references, and identical query
+work and success probability.
+\end{lemma}
+
+\begin{proof}
+For each tree node $v$, let $A_v^*$ be the intersection of the update
+predicates on its path and let $B_v^*$ be the intersection of the query
+predicates on its path.  Make one list-of-points cell $(A_v^*,B_v^*)$ for each
+node that stores references.  Its bucket is exactly the bucket stored at $v$.
+The description $\pi$ determines all pairs $(A_v^*,B_v^*)$.  A query probes
+exactly the cells corresponding to the nodes it visits, and scans exactly the
+same references.  Thus space, query time, and the event of returning the
+planted point are unchanged.
+\end{proof}
+
+\begin{theorem}[Recursive-tree lower bound]
+\label{thm:recursive-tree-lower}
+Under the hypotheses of Theorem~\ref{thm:dd-lower}, every sequence of globally
+succinct recursive branching trees solving the $\epsd$-robust DNNS with
+expected space $n^{1+\rho_u+o(1)}$ and expected query time
+$n^{\rho_q+o(1)}$ satisfies
+\[
+   (\rho_q,\rho_u)\in
+   \mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet).
+\]
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:tree-flattening}.  The resulting list-of-points
+structure has $b=n^{o(1)}$, $\log m=n^{o(1)}$, and exactly the same asymptotic
+space, query time, and success probability.  Theorem~\ref{thm:dd-lower}
+therefore gives the claim.
+\end{proof}
+
+\begin{corollary}[Conditional exactness for globally succinct trees]
+\label{cor:recursive-tree-region}
+Let $\mathcal A_{\mathrm{tree}}$ denote the exponent region of globally
+succinct recursive branching trees for the robust DNNS.  Then
+\[
+   \mathcal A_{\mathrm{tree}}
+   \subseteq\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet).
+\]
+If, in addition, the KL-peeling construction of Theorem~\ref{thm:kl-peeling}
+admits a globally succinct routing description, then equality holds after
+closure.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:recursive-tree-lower} gives the inclusion
+$\mathcal A_{\mathrm{tree}}\subseteq\mathcal A_{\mathrm{DD}}$.  Under the
+additional encoding hypothesis, Theorem~\ref{thm:kl-peeling} supplies a
+globally succinct tree with exponent pair arbitrarily close to every point of
+$\mathcal A_{\mathrm{DD}}$.  Since the region is upward closed, taking the
+closure gives equality.
+\end{proof}
+
+Consequently, Theorem~\ref{thm:recursive-tree-lower} gives the matching lower
+bound for globally succinct recursive trees, conditional on an encoding of the
+KL-peeling construction in that model.  The remaining stronger model would allow every node to have
+a short local description while permitting the concatenation of all node
+descriptions to be long.  That model is genuinely more permissive and is not
+covered by the flattening lemma.  Notice two structural points:
 (i)~because $P_{\mathrm{prod}}(W)$ uses fixed coordinate blocks
 $I_1,\ldots,I_k$, the lower bound holds even if the algorithm is given the
 block partition $I_1,\ldots,I_k$ as an oracle, and therefore holds \emph{a
@@ -2806,6 +2884,46 @@ multi-table data-dependent structures with $L\le n^{1-\delta}$ tables and
 per-table succinctness $b=n^{o(1)}$ (total description length up to
 $n^{1-\delta}$), whereas lower bounds for arbitrary deep adaptive trees with
 $n^{1+\rho_u}$ separately data-dependent internal nodes remain open.
+
+There is a useful intermediate extension when local states come from a fixed
+finite dictionary.
+
+\begin{definition}[Dictionary-succinct recursive tree]
+\label{def:dictionary-tree}
+Fix a finite dictionary $\mathcal D$ of local node descriptions, with
+$|\mathcal D|=C$.  A dictionary-succinct tree has depth at most $D$, and every
+node uses one description from $\mathcal D$ and one of at most $B$ branch
+labels.  The local predicates and corresponding child predicates are
+determined by the dictionary entry and branch label.  The database may choose
+which resulting path words are present, and this choice is part of the
+preprocessing description.
+\end{definition}
+
+\begin{theorem}[Lower bound for dictionary-succinct trees]
+\label{thm:dictionary-tree-lower}
+Under the hypotheses of Theorem~\ref{thm:dd-lower}, suppose a sequence of
+dictionary-succinct trees satisfies
+\[
+   D\log(2BC)=o(\log n).
+\]
+Then every exponent pair achieved by the trees belongs to
+$\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$.
+\end{theorem}
+
+\begin{proof}
+There are at most
+\[
+   F\coloneqq\sum_{j=0}^{D}(BC)^j\le (2BC)^D=n^{o(1)}
+\]
+possible path words.  Encode the subset of path words present in the
+preprocessed tree, together with their ordering, using
+$O(F\log(F+1))=n^{o(1)}$ bits.  For each present path word, intersect the
+update predicates along the path and intersect the query predicates along the
+path.  This produces one list-of-points cell with exactly the bucket and
+routing set of the original node.  The resulting global description has
+$n^{o(1)}$ bits and at most $F$ cells.  Space, query work, and success
+probability are unchanged, so Theorem~\ref{thm:recursive-tree-lower} applies.
+\end{proof}
 
 Finally, Theorem~\ref{thm:kl-peeling} is stated for exact empirical types in
 $(\PcloseSet,\PfarSet)$, whereas Theorem~\ref{thm:dd-lower} operates on the

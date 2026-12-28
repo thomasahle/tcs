@@ -6,7 +6,7 @@ import Mathlib.Tactic.Ring
 namespace GaussianBRW
 open MeasureTheory
 open ProbabilityTheory
-open scoped ENNReal
+open scoped ENNReal NNReal
 
 /-- A scalar Gaussian Chernoff bound, stated directly for the Gaussian measure.
 The proof is an application of the integral Markov inequality and the exact
@@ -28,7 +28,7 @@ theorem gaussian_tail_chernoff (μ : ℝ) (v : ℝ≥0) (t r : ℝ) (ht : 0 ≤ 
   have hmajor : ∀ x ∈ ({x : ℝ | r ≤ x} : Set ℝ), 1 ≤ f x := by
     intro x hx
     dsimp [f]
-    apply (Real.one_le_exp).mpr
+    apply Real.one_le_exp
     nlinarith
   have hmark := hf.measure_le_integral hnonneg hmajor
   have hint : (∫ x, f x ∂gaussianReal μ v) =

@@ -4,6 +4,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 namespace GaussianBRW
 open ProbabilityTheory
+open scoped NNReal
 
 /-- The pointwise likelihood ratio for translating a nondegenerate scalar
 Gaussian. This is the one-coordinate change-of-measure identity used in the

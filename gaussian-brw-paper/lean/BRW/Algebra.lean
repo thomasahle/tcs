@@ -35,9 +35,10 @@ theorem near_rate (s u q : ℝ) (hs : 0 < s) (hs1 : s < 1)
     exact Real.sq_sqrt (le_of_lt hD)
   have hden : 1 - s ^ 2 ≠ 0 := by nlinarith
   have hDne : D ≠ 0 := ne_of_gt hD
+  have hsqrtne : Real.sqrt D ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hD)
   unfold rate balancedA balancedB
   dsimp [D] at hsquare hDne ⊢
-  field_simp [hden, hDne, hsquare]
+  field_simp [hden, hDne, hsqrtne, hsquare]
   ring_nf
 
 def exponentL (s u q : ℝ) : ℝ := discriminant s u q / (1 - s ^ 2)

@@ -60,4 +60,83 @@ theorem gaussian_path_pdf_shift_ratio_sum
     simp [Finset.sum_const, nsmul_eq_mul] <;> field_simp [hvR] <;> ring
   rw [Finset.sum_sub_distrib, h₁, h₂]
 
+/-! The next two lemmas are the finite-dimensional tilted-tube bounds.  They
+are purely pointwise consequences of the density identity above.  A separate
+path-space construction is still needed to turn them into the stochastic
+statement in the paper. -/
+
+theorem gaussian_path_pdf_shift_ratio_lower_of_sum_bound
+    (m : ℕ) (μ t : ℝ) (v : ℝ≥0) (hv : v ≠ 0) (w : ℝ)
+    (y : Fin m → ℝ) (hsum : |∑ i : Fin m, y i| ≤ w) :
+    Real.exp
+        (-((m : ℝ) * t ^ 2 / (2 * (v : ℝ))) - |t| * w / (v : ℝ)) *
+        (∏ i : Fin m, gaussianPDFReal μ v (μ + y i)) ≤
+      (∏ i : Fin m, gaussianPDFReal (μ + t) v (μ + y i)) := by
+  have hvRpos : 0 < (v : ℝ) := by
+    exact_mod_cast (show 0 < v from pos_of_ne_zero hv)
+  have hbase : 0 ≤ ∏ i : Fin m, gaussianPDFReal μ v (μ + y i) := by
+    exact Finset.prod_nonneg (fun i hi => gaussianPDFReal_nonneg _ _ _)
+  have hprod : |t * (∑ i : Fin m, y i)| ≤ |t| * w := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left hsum (abs_nonneg _)
+  have hlin : -(|t| * w) ≤ t * (∑ i : Fin m, y i) := by
+    exact (neg_le_neg hprod).trans (neg_abs_le _)
+  have hlin_div : -(|t| * w) / (v : ℝ) ≤
+      t * (∑ i : Fin m, y i) / (v : ℝ) :=
+    div_le_div_of_nonneg_right hlin (le_of_lt hvRpos)
+  have hlin_div' : -(|t| * w / (v : ℝ)) ≤
+      t * (∑ i : Fin m, y i) / (v : ℝ) := by
+    convert hlin_div using 1 <;> ring
+  have hexp :
+      -((m : ℝ) * t ^ 2 / (2 * (v : ℝ))) - |t| * w / (v : ℝ) ≤
+        t * (∑ i : Fin m, y i) / (v : ℝ) -
+          (m : ℝ) * t ^ 2 / (2 * (v : ℝ)) := by
+    calc
+      -((m : ℝ) * t ^ 2 / (2 * (v : ℝ))) - |t| * w / (v : ℝ) =
+          -(|t| * w / (v : ℝ)) -
+            (m : ℝ) * t ^ 2 / (2 * (v : ℝ)) := by ring
+      _ ≤ t * (∑ i : Fin m, y i) / (v : ℝ) -
+          (m : ℝ) * t ^ 2 / (2 * (v : ℝ)) :=
+        sub_le_sub_right hlin_div' _
+  have hexp' := Real.exp_le_exp.mpr hexp
+  have hmul := mul_le_mul_of_nonneg_right hexp' hbase
+  rw [gaussian_path_pdf_shift_ratio_sum m μ t v hv y]
+  exact hmul
+
+theorem gaussian_path_pdf_shift_ratio_upper_of_sum_bound
+    (m : ℕ) (μ t : ℝ) (v : ℝ≥0) (hv : v ≠ 0) (w : ℝ)
+    (y : Fin m → ℝ) (hsum : |∑ i : Fin m, y i| ≤ w) :
+      (∏ i : Fin m, gaussianPDFReal (μ + t) v (μ + y i)) ≤
+    Real.exp
+        (-((m : ℝ) * t ^ 2 / (2 * (v : ℝ))) + |t| * w / (v : ℝ)) *
+        (∏ i : Fin m, gaussianPDFReal μ v (μ + y i)) := by
+  have hvRpos : 0 < (v : ℝ) := by
+    exact_mod_cast (show 0 < v from pos_of_ne_zero hv)
+  have hbase : 0 ≤ ∏ i : Fin m, gaussianPDFReal μ v (μ + y i) := by
+    exact Finset.prod_nonneg (fun i hi => gaussianPDFReal_nonneg _ _ _)
+  have hprod : |t * (∑ i : Fin m, y i)| ≤ |t| * w := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left hsum (abs_nonneg _)
+  have hlin : t * (∑ i : Fin m, y i) ≤ |t| * w :=
+    (le_abs_self _).trans hprod
+  have hlin_div : t * (∑ i : Fin m, y i) / (v : ℝ) ≤
+      |t| * w / (v : ℝ) :=
+    div_le_div_of_nonneg_right hlin (le_of_lt hvRpos)
+  have hexp :
+      t * (∑ i : Fin m, y i) / (v : ℝ) -
+          (m : ℝ) * t ^ 2 / (2 * (v : ℝ)) ≤
+        -((m : ℝ) * t ^ 2 / (2 * (v : ℝ))) + |t| * w / (v : ℝ) := by
+    calc
+      t * (∑ i : Fin m, y i) / (v : ℝ) -
+          (m : ℝ) * t ^ 2 / (2 * (v : ℝ)) ≤
+          |t| * w / (v : ℝ) -
+            (m : ℝ) * t ^ 2 / (2 * (v : ℝ)) :=
+        sub_le_sub_right hlin_div _
+      _ = -((m : ℝ) * t ^ 2 / (2 * (v : ℝ))) +
+          |t| * w / (v : ℝ) := by ring
+  have hexp' := Real.exp_le_exp.mpr hexp
+  have hmul := mul_le_mul_of_nonneg_right hexp' hbase
+  rw [gaussian_path_pdf_shift_ratio_sum m μ t v hv y]
+  exact hmul
+
 end GaussianBRW

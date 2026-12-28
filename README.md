@@ -58,7 +58,8 @@ geometry, weak-$L^1$ Doob interface, lowest-common-ancestor counting,
 Paley--Zygmund survival, critical depth cancellation, and independent-table
 amplification. It also checks the finite-dimensional product Gaussian
 likelihood-ratio identity used by the change-of-measure calculation and the
-finite lazy-materialization charging bound. `BRW/Critical.lean` proves the
+finite tilted-path likelihood bounds, rectangular-tube support inequalities,
+and lazy-materialization charging bound. `BRW/Critical.lean` proves the
 complete finite survival implication from the first and second moment bounds
 used by the paper.
 

@@ -15,6 +15,36 @@ def boxTubePath (y : List (ℝ × ℝ)) (w₁ w₂ : ℝ) : Prop :=
   ∀ j ≤ y.length,
     |(prefixSum y j).1| ≤ w₁ ∧ |(prefixSum y j).2| ≤ w₂
 
+def pairDot (z y : ℝ × ℝ) : ℝ := z.1 * y.1 + z.2 * y.2
+
+def boxSupport (z : ℝ × ℝ) (w₁ w₂ : ℝ) : ℝ :=
+  w₁ * |z.1| + w₂ * |z.2|
+
+theorem pairDot_abs_le_boxSupport {z y : ℝ × ℝ} {w₁ w₂ : ℝ}
+    (hw₁ : 0 ≤ w₁) (hw₂ : 0 ≤ w₂)
+    (hy₁ : |y.1| ≤ w₁) (hy₂ : |y.2| ≤ w₂) :
+    |pairDot z y| ≤ boxSupport z w₁ w₂ := by
+  have h₁ : |z.1 * y.1| ≤ |z.1| * w₁ := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left hy₁ (abs_nonneg _)
+  have h₂ : |z.2 * y.2| ≤ |z.2| * w₂ := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left hy₂ (abs_nonneg _)
+  unfold pairDot boxSupport
+  calc
+    |z.1 * y.1 + z.2 * y.2| ≤ |z.1 * y.1| + |z.2 * y.2| := abs_add_le _ _
+    _ ≤ |z.1| * w₁ + |z.2| * w₂ := add_le_add h₁ h₂
+    _ = w₁ * |z.1| + w₂ * |z.2| := by ring
+
+theorem pairDot_box_lower_upper {z y : ℝ × ℝ} {w₁ w₂ : ℝ}
+    (hw₁ : 0 ≤ w₁) (hw₂ : 0 ≤ w₂)
+    (hy₁ : |y.1| ≤ w₁) (hy₂ : |y.2| ≤ w₂) :
+    -boxSupport z w₁ w₂ ≤ pairDot z y ∧
+      pairDot z y ≤ boxSupport z w₁ w₂ := by
+  have habs := pairDot_abs_le_boxSupport (z := z) hw₁ hw₂ hy₁ hy₂
+  exact ⟨(neg_le_neg habs).trans (neg_abs_le _),
+    (le_abs_self _).trans habs⟩
+
 theorem boxTubePath_endpoint {y : List (ℝ × ℝ)} {w₁ w₂ : ℝ}
     (hpath : boxTubePath y w₁ w₂) :
     |(prefixSum y y.length).1| ≤ w₁ ∧

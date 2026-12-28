@@ -22,12 +22,13 @@ The checked files are:
   likelihood ratio.
 - `BRW/PathChange.lean` proves the corresponding finite-dimensional product
   density identity for a translated Gaussian path, including collection of the
-  exponent into the path sum and length.
+  exponent into the path sum and length, plus lower and upper likelihood bounds
+  when the path endpoint sum is bounded.
 - `BRW/Doob.lean` exposes Mathlib's weak-$L^1$ Doob inequality in the form used
   by the tube proof.
 - `BRW/TubeElementary.lean` proves the deterministic norm and path-event
   implications used by the tube argument, including finite prefix-sum tube
-  endpoint bookkeeping.
+  endpoint bookkeeping and the support-function bounds for a rectangular tube.
 - `BRW/Critical.lean` proves the complete finite second-moment survival bound
   from the two moment estimates supplied by the analytic tube calculation,
   including the exact depth-weight cancellation.

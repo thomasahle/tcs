@@ -86,6 +86,8 @@ end GaussianBRW
 
 namespace GaussianBRW
 
+open scoped NNReal
+
 /-- The lower finite weighted tube bound with the event expressed directly as
 all prefix sums of the increment path remaining in a rectangular tube. -/
 theorem finite_pair_tube_shift_lower_of_box_tube

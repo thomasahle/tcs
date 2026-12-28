@@ -1,4 +1,5 @@
 import BRW.LCA
+import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

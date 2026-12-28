@@ -41,7 +41,7 @@ theorem near_rate (s u q : ℝ) (hs : 0 < s) (hs1 : s < 1)
   field_simp [hden, hDne, hsqrtne, hsquare]
   ring_nf
 
-def exponentL (s u q : ℝ) : ℝ := discriminant s u q / (1 - s ^ 2)
+noncomputable def exponentL (s u q : ℝ) : ℝ := discriminant s u q / (1 - s ^ 2)
 
 theorem far_gap (s u q : ℝ) (hs : s ^ 2 ≠ 1) :
     exponentL s u q - (1 + u ^ 2) =
@@ -66,7 +66,7 @@ theorem far_condition_iff
     rw [far_gap s u q (by nlinarith [hden])] at h
     have hsq' : 1 - s ^ 2 ≤ (q + s * u) ^ 2 := by
       have hnum : 0 ≤ (q + s * u) ^ 2 - (1 - s ^ 2) := by
-        exact (le_div_iff₀ hden).mp h
+        simpa using (le_div_iff₀ hden).mp h
       linarith
     nlinarith
   · intro hsqrt_le
@@ -75,7 +75,7 @@ theorem far_condition_iff
     have hnum : 0 ≤ (q + s * u) ^ 2 - (1 - s ^ 2) := by linarith
     have h : 0 ≤ exponentL s u q - (1 + u ^ 2) := by
       rw [far_gap s u q (by nlinarith [hden])]
-      exact (le_div_iff₀ hden).mpr hnum
+      simpa using (le_div_iff₀ hden).mpr hnum
     exact sub_nonneg.mp h
 
 theorem alrw_correlation_conversion {c : ℝ} (hc : 1 < c) :
@@ -100,7 +100,6 @@ theorem alrw_correlation_conversion {c : ℝ} (hc : 1 < c) :
       2 * c ^ 2 - 1 := by
     rw [mul_pow, hsleft, hident]
     field_simp [hc2ne]
-    ring
   have hnonneg : 0 ≤ c ^ 2 * Real.sqrt (1 - (1 - 1 / c ^ 2) ^ 2) := by
     positivity
   have hrightnonneg : 0 ≤ Real.sqrt (2 * c ^ 2 - 1) := Real.sqrt_nonneg _
@@ -124,9 +123,7 @@ theorem balanced_multiplier_nonneg (s u q : ℝ) (hs : 0 < s) (hs1 : s < 1)
   constructor
   · unfold balancedA balancedB
     field_simp
-    positivity
   · unfold balancedA balancedB
     field_simp
-    positivity
 
 end GaussianBRW

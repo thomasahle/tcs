@@ -2,6 +2,7 @@ import BRW.PaleyZygmund
 import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 namespace GaussianBRW

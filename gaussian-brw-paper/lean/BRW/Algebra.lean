@@ -40,8 +40,8 @@ theorem near_rate (s u q : ℝ) (hs : 0 < s) (hs1 : s < 1)
   dsimp [D] at hsquare hDne ⊢
   dsimp [D] at hsqrtne
   field_simp [hden, hDne, hsqrtne]
-  rw [← inv_pow, hsquare]
-  field_simp [hDne]
+  rw [hsquare]
+  dsimp [discriminant]
   ring_nf
 
 noncomputable def exponentL (s u q : ℝ) : ℝ := discriminant s u q / (1 - s ^ 2)
@@ -50,7 +50,10 @@ theorem far_gap (s u q : ℝ) (hs : s ^ 2 ≠ 1) :
     exponentL s u q - (1 + u ^ 2) =
       ((q + s * u) ^ 2 - (1 - s ^ 2)) / (1 - s ^ 2) := by
   unfold exponentL discriminant
-  have hden : 1 - s ^ 2 ≠ 0 := by nlinarith
+  have hden : 1 - s ^ 2 ≠ 0 := by
+    intro hden
+    apply hs
+    nlinarith
   field_simp [hden]
   ring_nf
 
@@ -127,9 +130,15 @@ theorem balanced_multiplier_nonneg (s u q : ℝ) (hs : 0 < s) (hs1 : s < 1)
   constructor
   · unfold balancedA balancedB
     field_simp
-    simpa using (mul_nonneg (le_of_lt (by nlinarith [hs, hs1])) hu)
+    have hfactor : u + s * q - s * (q + u * s) = u * (1 - s ^ 2) := by ring
+    rw [hfactor]
+    simp only [zero_mul]
+    exact mul_nonneg hu (by nlinarith [hs, hs1])
   · unfold balancedA balancedB
     field_simp
-    simpa using (mul_nonneg (le_of_lt (by nlinarith [hs, hs1])) hq)
+    have hfactor : q + s * u - s * (u + q * s) = q * (1 - s ^ 2) := by ring
+    rw [hfactor]
+    simp only [zero_mul]
+    exact mul_nonneg hq (by nlinarith [hs, hs1])
 
 end GaussianBRW

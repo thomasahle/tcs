@@ -19,8 +19,8 @@ phrase such as ``the second moment argument''.
 -/
 
 theorem critical_depth_weight_sum (B k : ℕ) :
-    (∑ i in Finset.range (k + 1),
-      (B : ℝ) ^ (2 * k - i) * (B : ℝ) ^ i) =
+    (Finset.sum (Finset.range (k + 1)) (fun i ↦
+      (B : ℝ) ^ (2 * k - i) * (B : ℝ) ^ i)) =
       (k + 1 : ℝ) * (B : ℝ) ^ (2 * k) := by
   have hterm : ∀ i ∈ Finset.range (k + 1),
       (B : ℝ) ^ (2 * k - i) * (B : ℝ) ^ i = (B : ℝ) ^ (2 * k) := by
@@ -31,9 +31,9 @@ theorem critical_depth_weight_sum (B k : ℕ) :
     congr 1
     omega
   calc
-    (∑ i in Finset.range (k + 1),
-        (B : ℝ) ^ (2 * k - i) * (B : ℝ) ^ i) =
-        ∑ _i in Finset.range (k + 1), (B : ℝ) ^ (2 * k) := by
+    (Finset.sum (Finset.range (k + 1)) (fun i ↦
+        (B : ℝ) ^ (2 * k - i) * (B : ℝ) ^ i)) =
+        Finset.sum (Finset.range (k + 1)) (fun _i ↦ (B : ℝ) ^ (2 * k)) := by
           apply Finset.sum_congr rfl
           intro i hi
           exact hterm i hi

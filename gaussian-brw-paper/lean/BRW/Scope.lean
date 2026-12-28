@@ -1,7 +1,8 @@
 import Mathlib.Data.Real.Basic
 import Mathlib.Data.Real.Sqrt
 import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Tactic.Nlinarith
+import Mathlib.Data.Set.Finite.Range
+import Mathlib.Tactic.Linarith
 
 namespace GaussianBRW
 
@@ -13,7 +14,7 @@ while refactoring the implementation.
 
 def planarCorrelation (x y : ℝ × ℝ) : ℝ := x.1 * y.1 + x.2 * y.2
 
-def unitPlanar (r : ℝ) : ℝ × ℝ := (r, Real.sqrt (1 - r ^ 2))
+noncomputable def unitPlanar (r : ℝ) : ℝ × ℝ := (r, Real.sqrt (1 - r ^ 2))
 
 theorem unitPlanar_self {r : ℝ} (hr : |r| ≤ 1) :
     planarCorrelation (unitPlanar r) (unitPlanar r) = 1 := by
@@ -42,6 +43,6 @@ theorem exact_correlation_is_not_a_monotonicity_claim
 
 theorem finite_bit_generator_has_finite_range
     {m : ℕ} (f : Fin m → ℝ) : (Set.range f).Finite := by
-  exact Set.Finite.range f
+  exact Set.finite_range f
 
 end GaussianBRW

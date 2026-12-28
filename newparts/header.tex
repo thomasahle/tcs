@@ -97,6 +97,28 @@
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,decorations.pathreplacing,calc}
 
+% Shared look of the figures in figures/pdp: one colour per method, everywhere.
+\colorlet{figblue}{blue!75!black}    % this paper, close, algorithms
+\colorlet{figred}{red!70!black}      % Supermajorities, far, lower bounds
+\colorlet{figgreen}{green!50!black}  % ALRW, applications
+\pgfplotsset{
+   tradeoff/.style={
+      axis lines*=left, axis line style={black!60}, tick style={black!60},
+      tick align=outside, major tick length=3pt,
+      grid=major, grid style={black!8}, axis on top=false,
+      xlabel={query exponent $\rho_q$}, ylabel={space exponent $\rho_u$},
+      label style={font=\footnotesize}, tick label style={font=\scriptsize},
+      legend style={font=\footnotesize, draw=none, fill=none, cells={anchor=west},
+                    row sep=1pt},
+      clip mode=individual,
+   },
+   ours/.style={figblue, line width=1.5pt},
+   alrw/.style={figgreen, dashdotted, line width=1.2pt},
+   supermaj/.style={figred, dashed, line width=1.2pt},
+   dilsf/.style={black!65, densely dotted, line width=1.2pt},
+   balanced/.style={black!35, line width=0.6pt},
+}
+
 \newcommand{\PcloseSet}{\mathcal P_{\mathrm{close}}}
 \newcommand{\PfarSet}{\mathcal P_{\mathrm{far}}}
 \newcommand{\HC}{\operatorname{HC}}

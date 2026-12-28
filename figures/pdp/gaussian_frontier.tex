@@ -8,38 +8,35 @@
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
-\begin{axis}[
-   width=0.66\textwidth, height=0.5\textwidth,
+% Data-independent curves are grey, darker as beta grows; the data-dependent one is blue.
+\begin{axis}[tradeoff,
+   width=0.72\textwidth, height=0.5\textwidth,
    xmin=0, xmax=0.68, ymin=0, ymax=1.85,
-   xlabel={$\rho_q$}, ylabel={$\rho_u$},
-   label style={font=\small}, tick label style={font=\footnotesize},
-   grid=major, grid style={gray!20},
-   legend style={font=\footnotesize, draw=gray!40, at={(0.98,0.98)}, anchor=north east,
-                 cells={anchor=west}},
+   legend style={at={(0.99,0.97)}, anchor=north east},
 ]
+\addplot[balanced, domain=0.142857:0.68, samples=2, forget plot] {x};
+\node[font=\scriptsize, text=black!50, anchor=south east, inner sep=1pt] at (axis cs:0.68,0.70) {$\rho_u=\rho_q$};
 % DI limit (alpha,beta -> 1): 5 sqrt(rq) + 3 sqrt(ru) = 4
-\addplot[gray!70!black, densely dotted, line width=1.2pt, domain=0:0.8, samples=150, variable=\t]
+\addplot[black!85, densely dotted, line width=1.2pt, domain=0:0.8, samples=150, variable=\t]
    ({\t^2}, {((4 - 5*\t)/3)^2});
-\addlegendentry{DI, $\beta\rightarrow1$ (spherical LSF)}
+\addlegendentry{data-independent, $\beta\rightarrow1$ (spherical LSF)}
 % DI at (alpha,beta) = (0.95, 0.8)
-\addplot[red!75!black, dashed, line width=1.1pt, domain=0:0.78063, samples=150, variable=\t]
+\addplot[black!65, dashed, line width=1.1pt, domain=0:0.78063, samples=150, variable=\t]
    ({\t^2}, {((0.187350 - 0.24*\t)/0.15)^2});
-\addlegendentry{DI, $(\alpha,\beta)=(0.95,0.8)$}
+\addlegendentry{data-independent, $(\alpha,\beta)=(0.95,0.8)$}
 % DI at (alpha,beta) = (0.875, 0.5)
-\addplot[orange!85!black, dashdotted, line width=1.1pt, domain=0:0.745356, samples=150, variable=\t]
+\addplot[black!45, dashdotted, line width=1.1pt, domain=0:0.745356, samples=150, variable=\t]
    ({\t^2}, {((0.419263 - 0.5625*\t)/0.375)^2});
-\addlegendentry{DI, $(\alpha,\beta)=(0.875,0.5)$}
+\addlegendentry{data-independent, $(\alpha,\beta)=(0.875,0.5)$}
 % ALRW: 4 sqrt(rq) + 3 sqrt(ru) = sqrt(7)  (= DI at (alpha,beta)=(0.75,0))
-\addplot[blue!80!black, line width=1.5pt, domain=0:0.661438, samples=150, variable=\t]
+\addplot[ours, domain=0:0.661438, samples=150, variable=\t]
    ({\t^2}, {((2.645751 - 4*\t)/3)^2});
-\addlegendentry{ALRW / DD-DNNS $=$ DI at $(\alpha,\beta)=(0.75,0)$}
-% balanced line and points
-\addplot[black!45, densely dotted, domain=0:0.68, forget plot] {x};
-\addplot[only marks, mark=*, mark size=1.7pt, black, forget plot] coordinates {
-   (0.142857,0.142857) (0.25,0.25)};
-\node[font=\scriptsize, anchor=west, align=left] at (axis cs:0.40,0.62)
-   {balanced ($\rho_q=\rho_u$):\\ ALRW: $\frac{1}{2c^2-1}=\frac17$\\
-    DI, $\beta\rightarrow1$: $\frac{1}{c^2}=\frac14$};
+\addlegendentry{ALRW $=$ DD-DNNS, for every $\beta$}
+% balanced points
+\addplot[only marks, mark=*, mark size=1.9pt, black!85, forget plot] coordinates {(0.25,0.25)};
+\addplot[only marks, mark=*, mark size=1.9pt, figblue, forget plot] coordinates {(0.142857,0.142857)};
+\node[font=\scriptsize, anchor=south west, inner sep=2.5pt] at (axis cs:0.25,0.38) {$\rho=\frac{1}{c^2}=\frac14$};
+\node[font=\scriptsize, anchor=north east, inner sep=1pt, text=figblue] at (axis cs:0.126,0.165) {$\frac{1}{2c^2-1}=\frac17$};
 \end{axis}
 \end{tikzpicture}
 \caption{Time--space trade-offs for Gaussian correlation search at fixed

@@ -4,56 +4,56 @@
 \centering
 \begin{tikzpicture}[
    font=\footnotesize,
-   nd/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, fill=white},
-   par/.style={nd, very thick, draw=black!80, fill=gray!10},
-   ball/.style={nd, draw=red!70!black, fill=red!5},
-   rest/.style={nd, draw=black!60},
-   outl/.style={nd, draw=orange!80!black, fill=orange!6},
-   buck/.style={nd, draw=blue!70!black, fill=blue!5},
-   leaf/.style={nd, draw=green!50!black, fill=green!6},
-   edge/.style={-{Stealth[length=4pt]}, thin, black!70},
-   qedge/.style={-{Stealth[length=4pt]}, thick, blue!70!black},
-   note/.style={font=\scriptsize, text=black!65, align=center},
+   nd/.style={draw, rounded corners=2pt, align=center, inner sep=3.5pt, fill=white},
+   par/.style={nd, thick, draw=black!70, fill=black!5, minimum height=9.5mm},
+   child/.style={nd, minimum height=10.5mm},
+   ball/.style={child, draw=figred, fill=figred!6},
+   rest/.style={child, draw=black!55},
+   outl/.style={child, draw=orange!80!black, fill=orange!8},
+   buck/.style={nd, draw=figblue, fill=figblue!7, minimum width=6.5mm, minimum height=6mm},
+   skip/.style={buck, draw=black!40, fill=white, text=black!55},
+   leaf/.style={nd, draw=figgreen, fill=figgreen!7},
+   edge/.style={-{Stealth[length=4pt]}, black!45, densely dashed},
+   qedge/.style={-{Stealth[length=4.5pt]}, thick, figblue},
+   head/.style={font=\footnotesize, anchor=base},
+   note/.style={font=\scriptsize, text=black!70, align=center, anchor=north},
 ]
 % ---------- Case 1 ----------
+\node[head] at (0,0.85) {\textbf{Case 1:} a dense ball is found};
 \node[par] (c1) at (0,0) {$(S,w,R_v)$\\ $|S|=N$, level $k\ge1$};
-\node[note, above=1mm of c1] {\textbf{Case 1:} a dense ball is found};
-\node[ball] (c1a) at (-1.55,-2.0) {$(C,\hat w,R_v-\tfrac{\eta^2}{4})$\\ level $\le k-1$};
-\node[rest] (c1b) at (1.55,-2.0) {$(S\setminus C,w,R_v)$\\ size $\le(1-\beta')N$};
-\draw[qedge] (c1) -- (c1a);
-\draw[qedge] (c1) -- (c1b);
-\node[note] at (0,-3.05) {query visits \emph{both} children};
-
+\node[ball] (c1a) at (-1.4,-1.9) {$(C,\hat w,R_v-\tfrac{\eta^2}{4})$\\ level $\le k-1$};
+\node[rest] (c1b) at (1.4,-1.9) {$(S\setminus C,w,R_v)$\\ size $\le(1-\beta')N$};
+\draw[qedge] (c1) -- (c1a.north);
+\draw[qedge] (c1) -- (c1b.north);
+\node[note] at (0,-2.75) {the query visits \emph{both} children};
+\draw[black!20] (3.0,1.1) -- (3.0,-3.75);
 % ---------- Case 2 ----------
-\begin{scope}[xshift=7.4cm]
-\node[par] (c2) at (0,0) {$(S,w,R_v)$\\ $|S|=N$, no dense ball};
-\node[note, above=1mm of c2] {\textbf{Case 2:} centroid rigidity $\Rightarrow$ filter node};
-\node[outl] (out) at (-3.0,-2.0) {$S_{\mathrm{out}}$\\ $\le\tfrac14\gamma_0^{1-\kappa_{\mathrm{cap}}}N$};
-\node[buck] (b1) at (-1.15,-2.0) {$B_1$};
-\node[buck] (b2) at (-0.15,-2.0) {$B_2$};
-\node at (0.75,-2.0) {$\cdots$};
-\node[buck] (bj) at (1.65,-2.0) {$B_j$};
-\node at (2.45,-2.0) {$\cdots$};
-\node[buck] (bJ) at (3.25,-2.0) {$B_J$};
-\draw[qedge] (c2) -- (out);
-\draw[edge] (c2) -- (b1);
-\draw[qedge] (c2) -- (b2);
-\draw[edge] (c2) -- (bj);
-\draw[qedge] (c2) -- (bJ);
-\draw[decorate, decoration={brace, mirror, amplitude=4pt}, black!60]
-   (-1.5,-2.45) -- (3.6,-2.45)
-   node[midway, below=5pt, note]
+\begin{scope}[xshift=7.55cm]
+\node[head] at (0,0.85) {\textbf{Case 2:} no dense ball, so filter};
+\node[par] (c2) at (0,0) {$(S,w,R_v)$\\ $|S|=N$, centroid rigidity};
+\node[outl] (out) at (-3.0,-1.9) {outliers $S_{\mathrm{out}}$\\ $\le\tfrac14\gamma_0^{1-\kappa_{\mathrm{cap}}}N$};
+\node[skip] (b1) at (-1.1,-1.9) {$B_1$};
+\node[buck] (b2) at (-0.2,-1.9) {$B_2$};
+\node[text=black!60] at (0.6,-1.9) {$\cdots$};
+\node[skip] (bj) at (1.4,-1.9) {$B_j$};
+\node[text=black!60] at (2.2,-1.9) {$\cdots$};
+\node[buck] (bJ) at (3.0,-1.9) {$B_J$};
+\draw[qedge] (c2) -- (out.north);
+\draw[edge] (c2) -- (b1.north);
+\draw[qedge] (c2) -- (b2.north);
+\draw[edge] (c2) -- (bj.north);
+\draw[qedge] (c2) -- (bJ.north);
+\draw[decorate, decoration={brace, mirror, amplitude=4pt}, black!50]
+   (-1.45,-2.35) -- (3.35,-2.35);
+\node[note] at (0.95,-2.55)
    {filter buckets, kept only if $|B_j|\le 6\gamma_0^{1-\kappa_{\mathrm{cap}}}N$;\\
     the query follows the routed configurations\\ whose filter accepts $q$};
 \end{scope}
-
-% ---------- Leaf ----------
-\node[leaf] (lf) at (5.6,-4.6) {\textbf{Leaf} ($N\le N_0$): scan $S$ and test
+% ---------- Leaf and key ----------
+\node[leaf, anchor=east] (lf) at (11.0,-4.4) {\textbf{Leaf} ($N\le N_0$): scan $S$ and test
    $\widehat P_{u,q}\in\PcloseSet$};
-
-% ---------- Legend ----------
-\draw[qedge] (-2.4,-4.35) -- ++(0.7,0) node[right, note, text=black] {visited by the query};
-\draw[edge] (-2.4,-4.85) -- ++(0.7,0) node[right, note, text=black] {not visited};
+\draw[qedge] (-2.75,-4.4) -- ++(0.7,0) node[right, black, font=\scriptsize] {visited by the query};
+\draw[edge] (0.95,-4.4) -- ++(0.7,0) node[right, black, font=\scriptsize] {not visited};
 \end{tikzpicture}
 \caption{The two kinds of internal node in the ball-or-filter peeling tree of
 Theorem~\ref{thm:kl-peeling}.  In Case~1, a 1-point trial

@@ -139,4 +139,54 @@ theorem gaussian_path_pdf_shift_ratio_upper_of_sum_bound
   rw [gaussian_path_pdf_shift_ratio_sum m μ t v hv y]
   exact hmul
 
+theorem gaussian_pair_path_pdf_shift_ratio
+    (m : ℕ) (μ₁ μ₂ t₁ t₂ : ℝ) (v₁ v₂ : ℝ≥0)
+    (hv₁ : v₁ ≠ 0) (hv₂ : v₂ ≠ 0) (y : Fin m → ℝ × ℝ) :
+    (∏ i : Fin m,
+      gaussianPDFReal (μ₁ + t₁) v₁ (μ₁ + (y i).1) *
+        gaussianPDFReal (μ₂ + t₂) v₂ (μ₂ + (y i).2)) =
+      Real.exp
+        ((∑ i : Fin m,
+          (t₁ * (y i).1 / (v₁ : ℝ) - t₁ ^ 2 / (2 * (v₁ : ℝ)))) +
+         (∑ i : Fin m,
+          (t₂ * (y i).2 / (v₂ : ℝ) - t₂ ^ 2 / (2 * (v₂ : ℝ))))) *
+        ((∏ i : Fin m, gaussianPDFReal μ₁ v₁ (μ₁ + (y i).1)) *
+         (∏ i : Fin m, gaussianPDFReal μ₂ v₂ (μ₂ + (y i).2))) := by
+  classical
+  calc
+    (∏ i : Fin m,
+      gaussianPDFReal (μ₁ + t₁) v₁ (μ₁ + (y i).1) *
+        gaussianPDFReal (μ₂ + t₂) v₂ (μ₂ + (y i).2)) =
+      (∏ i : Fin m, gaussianPDFReal (μ₁ + t₁) v₁ (μ₁ + (y i).1)) *
+        (∏ i : Fin m, gaussianPDFReal (μ₂ + t₂) v₂ (μ₂ + (y i).2)) := by
+      rw [Finset.prod_mul_distrib]
+    _ =
+      (Real.exp (∑ i : Fin m,
+          (t₁ * (y i).1 / (v₁ : ℝ) - t₁ ^ 2 / (2 * (v₁ : ℝ)))) *
+        (∏ i : Fin m, gaussianPDFReal μ₁ v₁ (μ₁ + (y i).1))) *
+      (Real.exp (∑ i : Fin m,
+          (t₂ * (y i).2 / (v₂ : ℝ) - t₂ ^ 2 / (2 * (v₂ : ℝ)))) *
+        (∏ i : Fin m, gaussianPDFReal μ₂ v₂ (μ₂ + (y i).2))) := by
+      rw [gaussian_path_pdf_shift_ratio m μ₁ t₁ v₁ hv₁
+        (fun i ↦ (y i).1)]
+      rw [gaussian_path_pdf_shift_ratio m μ₂ t₂ v₂ hv₂
+        (fun i ↦ (y i).2)]
+    _ =
+      (Real.exp (∑ i : Fin m,
+          (t₁ * (y i).1 / (v₁ : ℝ) - t₁ ^ 2 / (2 * (v₁ : ℝ)))) *
+        Real.exp (∑ i : Fin m,
+          (t₂ * (y i).2 / (v₂ : ℝ) - t₂ ^ 2 / (2 * (v₂ : ℝ))))) *
+      ((∏ i : Fin m, gaussianPDFReal μ₁ v₁ (μ₁ + (y i).1)) *
+       (∏ i : Fin m, gaussianPDFReal μ₂ v₂ (μ₂ + (y i).2))) := by
+      ring
+    _ =
+      Real.exp
+        ((∑ i : Fin m,
+          (t₁ * (y i).1 / (v₁ : ℝ) - t₁ ^ 2 / (2 * (v₁ : ℝ)))) +
+         (∑ i : Fin m,
+          (t₂ * (y i).2 / (v₂ : ℝ) - t₂ ^ 2 / (2 * (v₂ : ℝ))))) *
+        ((∏ i : Fin m, gaussianPDFReal μ₁ v₁ (μ₁ + (y i).1)) *
+         (∏ i : Fin m, gaussianPDFReal μ₂ v₂ (μ₂ + (y i).2))) := by
+      rw [Real.exp_add]
+
 end GaussianBRW

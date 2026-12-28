@@ -1,6 +1,5 @@
 import BRW.PathChange
 import BRW.TubeElementary
-import BRW.TubeElementary
 import BRW.WeightedFinite
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
@@ -105,7 +104,7 @@ theorem finite_pair_tube_shift_lower_of_box_tube
   apply finite_pair_tube_shift_lower m μ₁ μ₂ t₁ t₂ v₁ v₂ hv₁ hv₂ w₁ w₂ Y event
   intro ω hω
   have hEndpoint := boxTubePath_endpoint_sum (hEvent ω hω)
-  simpa [List.sum_ofFn] using hEndpoint
+  simpa [List.sum_ofFn, Prod.fst_sum, Prod.snd_sum] using hEndpoint
 
 /-- The matching upper finite weighted tube bound for a rectangular prefix tube. -/
 theorem finite_pair_tube_shift_upper_of_box_tube
@@ -126,6 +125,6 @@ theorem finite_pair_tube_shift_upper_of_box_tube
   apply finite_pair_tube_shift_upper m μ₁ μ₂ t₁ t₂ v₁ v₂ hv₁ hv₂ w₁ w₂ Y event
   intro ω hω
   have hEndpoint := boxTubePath_endpoint_sum (hEvent ω hω)
-  simpa [List.sum_ofFn] using hEndpoint
+  simpa [List.sum_ofFn, Prod.fst_sum, Prod.snd_sum] using hEndpoint
 
 end GaussianBRW

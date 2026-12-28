@@ -38,6 +38,7 @@ theorem near_rate (s u q : ℝ) (hs : 0 < s) (hs1 : s < 1)
   unfold rate balancedA balancedB
   dsimp [D] at hsquare hDne ⊢
   field_simp [hden, hDne, hsquare]
+  ring_nf
 
 def exponentL (s u q : ℝ) : ℝ := discriminant s u q / (1 - s ^ 2)
 
@@ -46,6 +47,7 @@ theorem far_gap (s u q : ℝ) (hs : s ^ 2 ≠ 1) :
       ((q + s * u) ^ 2 - (1 - s ^ 2)) / (1 - s ^ 2) := by
   unfold exponentL discriminant
   field_simp [hs]
+  ring_nf
 
 theorem far_condition_iff
     (s u q : ℝ) (hs : 0 ≤ s) (hs1 : s < 1)

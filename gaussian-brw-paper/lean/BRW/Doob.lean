@@ -3,7 +3,7 @@ import Mathlib.Probability.Martingale.OptionalStopping
 namespace GaussianBRW
 
 open MeasureTheory
-open scoped ENNReal
+open scoped ENNReal NNReal
 
 /-! A direct project-facing wrapper for Mathlib's weak-L¹ Doob inequality.
 The Gaussian tube proof uses this statement for the squared norm of a centered

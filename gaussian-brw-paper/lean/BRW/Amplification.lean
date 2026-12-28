@@ -10,7 +10,7 @@ theorem failure_power_le_exp
     (1 - p) ^ R ≤ Real.exp (-(R : ℝ) * p) := by
   have hbase : 1 - p ≤ Real.exp (-p) := Real.one_sub_le_exp_neg p
   have hpow : (1 - p) ^ R ≤ (Real.exp (-p)) ^ R := by
-    exact pow_le_pow_left' hbase R
+    gcongr
   calc
     (1 - p) ^ R ≤ (Real.exp (-p)) ^ R := hpow
     _ = Real.exp (-(R : ℝ) * p) := by

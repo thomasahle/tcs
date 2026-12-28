@@ -30,6 +30,9 @@ pdflatex paper.tex
 ```
 
 The source and rendered PDF live in `gaussian-brw-paper/`.
+The checked-in PDF predates the latest source-only formalization-status edits.
+No TeX engine is available in the current environment, so it was not
+regenerated here.
 
 ## Contents
 

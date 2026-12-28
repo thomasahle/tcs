@@ -89,7 +89,7 @@ namespace GaussianBRW
 all prefix sums of the increment path remaining in a rectangular tube. -/
 theorem finite_pair_tube_shift_lower_of_box_tube
     {Ω : Type*} [Fintype Ω]
-    (m : ℕ) (μ₁ μ₂ t₁ t₂ : ℝ) (v₁ v₂ : ℝ≥0)
+    (m : ℕ) (μ₁ μ₂ t₁ t₂ : ℝ) (v₁ v₂ : NNReal)
     (hv₁ : v₁ ≠ 0) (hv₂ : v₂ ≠ 0) (w₁ w₂ : ℝ)
     (Y : Ω → Fin m → ℝ × ℝ)
     (event : Ω → Prop) [DecidablePred event]
@@ -110,7 +110,7 @@ theorem finite_pair_tube_shift_lower_of_box_tube
 /-- The matching upper finite weighted tube bound for a rectangular prefix tube. -/
 theorem finite_pair_tube_shift_upper_of_box_tube
     {Ω : Type*} [Fintype Ω]
-    (m : ℕ) (μ₁ μ₂ t₁ t₂ : ℝ) (v₁ v₂ : ℝ≥0)
+    (m : ℕ) (μ₁ μ₂ t₁ t₂ : ℝ) (v₁ v₂ : NNReal)
     (hv₁ : v₁ ≠ 0) (hv₂ : v₂ ≠ 0) (w₁ w₂ : ℝ)
     (Y : Ω → Fin m → ℝ × ℝ)
     (event : Ω → Prop) [DecidablePred event]

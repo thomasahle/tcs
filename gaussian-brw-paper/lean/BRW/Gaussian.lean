@@ -21,7 +21,7 @@ theorem gaussian_tail_chernoff (μ : ℝ) (v : ℝ≥0) (t r : ℝ) (ht : 0 ≤ 
     have hrewrite : f = (fun x : ℝ ↦ Real.exp (-t * r) * Real.exp (t * x)) := by
       funext x
       rw [← Real.exp_add]
-      ring
+      ring_nf
     rw [hrewrite]
     exact hf0.const_mul _
   have hnonneg : 0 ≤ᵐ[gaussianReal μ v] f := ae_of_all _ (fun x ↦ (Real.exp_pos _).le)
@@ -36,7 +36,7 @@ theorem gaussian_tail_chernoff (μ : ℝ) (v : ℝ≥0) (t r : ℝ) (ht : 0 ≤ 
     have hrewrite : f = (fun x : ℝ ↦ Real.exp (-t * r) * Real.exp (t * x)) := by
       funext x
       rw [← Real.exp_add]
-      ring
+      ring_nf
     rw [hrewrite, integral_const_mul]
     rw [← mgf (fun x : ℝ ↦ x) (gaussianReal μ v) t]
     rw [mgf_fun_id_gaussianReal]

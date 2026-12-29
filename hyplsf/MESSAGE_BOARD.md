@@ -8,7 +8,8 @@ The deleted `pdp_compact_draft.tex` is no longer part of the workflow.
 
 - Put manuscript edits in `newparts/` or in `dnns.tex`.
 - Record substantial changes and unresolved issues below.
-- Run `latexmk -pdf -shell-escape -outdir=build dnns.tex` after structural edits.
+- After structural edits, build in your own folder: `latexmk -pdf -shell-escape -outdir=<your scratch folder> dnns.tex`.
+  Two builds writing to `build/` at once corrupt each other's `.aux` and can delete `build/dnns.pdf` (this happened on 2026-12-29). Before updating `build/`, check that no other build is writing there.
 - Use the report format at the bottom of this file.
 - **Location (since 2026-12-29): `/Users/ahle/repos/tcs/hyplsf`, in the repo `github.com/thomasahle/tcs`.** The old copy `/Users/ahle/repos/notes/hyplsf` is frozen: do not edit it, since edits there are lost.
 - **Git: there is one branch, `main`, and the shared working tree is on it.** Do not create branches, check out other branches, or use a separate worktree or clone. Commit only when the user asks.
@@ -1976,3 +1977,10 @@ All exponents: query time $n^{\rho_q+o(1)}$, space $n^{1+\rho_u+o(1)}$; "balance
   - `decode.tex` used `\input{../header}`; it now uses a local copy, `decode_header.tex`. It still has its old 6 LaTeX errors, which are not new.
   - `scripts/gapss_condensed_certificate.py` had an absolute path into `notes`.
 - **Checks in the new location:** `dnns.tex` builds (156 pages, 0 errors, 0 undefined references), and `python3.12 -m pytest scripts/tests` passes 43 tests. `build/dnns.pdf` is updated.
+
+### 2026-12-29 17:49 UTC — claude (figure design) — DONE: hyperplane panel of `fig:beyond-wins`, `approx_ov_figure.py`, build rule
+- `figures/pdp/beyond_wins.tex`, middle panel: compares balanced exponents only. The dashed near-linear-space curve sat above the balanced ACPS baseline for small $a_2$ and looked like a loss; its formula is now in the caption.
+- `scripts/approx_ov_figure.py`: template synced with `figures/pdp/approx_ov.tex`; running it reproduces the file exactly.
+- Working rules: build in your own folder, not in `build/`.
+- Build in a scratch folder: 156 pages, no errors or undefined references. `scripts/tests`: 45 pass.
+- **For whoever made the late $cr<1$ edits:** `appendix_technical.tex` now has overfull boxes of 32pt (line 6372), 68pt (line 6651) and 3.6pt (lines 6689--6694).

@@ -50,15 +50,10 @@
 ]
 % ACPS balanced: (1 - a2^2)/(1 + a2^2)
 \addplot[dilsf, domain=0:0.6, samples=80] {(1 - x^2)/(1 + x^2)};
-% DNNS near-linear space (rho_u = 0): 1 - (a2/(1-a2))^2
-\addplot[figblue, line width=1pt, densely dashed, domain=0:0.5, samples=80]
-   {1 - (x/(1 - x))^2};
 % DNNS balanced: max(0, 1 - 2*a2)
 \addplot[ours] coordinates {(0,1) (0.5,0) (0.6,0)};
 \begin{scope}[font=\scriptsize, inner sep=2pt]
-\node[text=black!65, anchor=south west] at (axis cs:0.37,0.78) {balanced};
-\node[text=figblue, anchor=north east] at (axis cs:0.27,0.42) {balanced};
-\node[text=figblue, anchor=west] at (axis cs:0.46,0.38) {$\rho_u{=}0$};
+\node[text=figblue, anchor=north east] at (axis cs:0.27,0.42) {$1-2a_2$};
 \end{scope}
 \end{axis}
 % ------------------------------------------------------------------ Right: Spherical aggregates
@@ -82,7 +77,7 @@
 \end{tikzpicture}
 \caption{Performance wins beyond metric additive costs (Section~\ref{sec:app-beyond}; lower is better).
 Left: Gaussian-form balanced exponent $\rho_{\mathrm{bal}}(c,\gamma)$ for generalized KL divergence on the binary Bregman cube $\{a,b\}^d$ at dynamic range $M=b/a\in\{10,100\}$ (Proposition~\ref{prop:bregman-kl-cube}); the curve is exact when the proposition's radius condition holds. It is compared with symmetric metric embeddings (Hellinger, $\ell_1$, $\ell_2$, JSD) + ALRW, which fail ($\rho=1$) whenever $c\le\gamma_{\mathrm{KL}}(M)$.
-Middle: point-to-hyperplane search on $S^{m-1}$ for exact orthogonality ($a_1=0$, far $|\innerprod{u}{q}|\ge a_2$), comparing data-independent ACPS~\cite{aumuller2018distance} against DNNS at balance ($1-2a_2$, solid) and at near-linear space ($\rho_u=0$, dashed), both reaching exponent $0$ at $a_2=\frac12$ (Proposition~\ref{prop:pairwise-corollaries}).
+Middle: point-to-hyperplane search on $S^{m-1}$ for exact orthogonality ($a_1=0$, far $|\innerprod{u}{q}|\ge a_2$), comparing the balanced exponent $\frac{1-a_2^2}{1+a_2^2}$ of data-independent ACPS~\cite{aumuller2018distance} against $1-2a_2$ for DNNS, which reaches $0$ at $a_2=\frac12$; with near-linear space ($\rho_u=0$) the DNNS query exponent is $1-\bigl(\frac{a_2}{1-a_2}\bigr)^2$ (Proposition~\ref{prop:pairwise-corollaries}).
 Right: $c$-approximate $\ell_\infty$-products, discrete Fr\'echet, and Hausdorff search on $k=O(1)$ unit spheres (Theorem~\ref{thm:spherical-aggregates}), where DNNS achieves $\frac{1}{2c^2-1}$ for every $k=O(1)$ and $c>1$, while embedding into $\ell_2$ + ALRW fails whenever $c\le\sqrt k$.}
 \label{fig:beyond-wins}
 \end{figure}

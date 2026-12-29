@@ -66,11 +66,28 @@ Taking the worst mixture gives our candidate for the optimal region,
    \end{aligned}
 \end{equation}
 We use the convention $\mathcal A_{\mathrm{DD}}=\R_{\ge0}^2$ if no mixture
-exists.  In the appendix the union is written over the filter sets
+exists (see Figure~\ref{fig:hidden-label} for a worked binary example).  In the appendix the union is written over the filter sets
 $\mathcal A(P_w)$ of Section~\ref{sec:filters}.  The duality in
 Section~\ref{sec:hc} shows that the two forms agree.
 
+\input{figures/pdp/hidden_label}
+
 Our main results say that this candidate is right: the algorithm doesn't need to know the labels, and the intersection over all mixtures is achievable on every instance, including those that are not generated this way.
+
+There is a useful simplification hidden in the definition.  For the
+data-dependent region, a pair of compact families reduces to the intersection
+over its close--far pairs:
+\[
+   \mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)
+   =\bigcap_{P\in\PcloseSet,\,P'\in\PfarSet}
+      \mathcal A_{\mathrm{DD}}(\{P\},\{P'\}).
+\]
+This reduction is special to the data-dependent setting, where the algorithm
+may adapt to the hidden coordinate decomposition.  A fixed data-independent
+filter still has to handle all far laws simultaneously.
+More generally, if every close--far pair is separated by at least one member
+of a finite collection of DNNS predicates, the data-dependent region contains
+the intersection of the regions of that collection (Corollary~\ref{cor:dd-separation}).
 
 Let us sanity-check~\eqref{eq:add} on our two running examples.
 \begin{itemize}
@@ -90,7 +107,7 @@ For $\theta\in(0,1)$, let $V^{\mathrm{ind}}_\theta(P)$ be the smallest value of 
    \underline V_{\mathrm{DD}}(\theta)
    =\sup_{W\in\mathcal W(\PcloseSet,\PfarSet)}\ \min_{w}V^{\mathrm{ind}}_\theta(P_w).
 \]
-Then $\mathcal A_{\mathrm{DD}}$ is exactly the set of $(\rho_q,\rho_u)$ with $\theta\rho_q+(1-\theta)\rho_u\ge\underline V_{\mathrm{DD}}(\theta)$ for all $\theta$ (Proposition~\ref{prop:dd-halfspace}).
+Then $\mathcal A_{\mathrm{DD}}$ is exactly the set of $(\rho_q,\rho_u)\in\R_{\ge0}^2$ with $\theta\rho_q+(1-\theta)\rho_u\ge\underline V_{\mathrm{DD}}(\theta)$ for all $\theta\in(0,1)$ (Proposition~\ref{prop:dd-halfspace}(i)); adding $1-\theta$ to both sides and substituting the relative-entropy form of $V_\theta^{\mathrm{ind}}(P_w)$ recovers the minimax formula~\eqref{eq:intro-main-opt} from Theorem~\ref{thm:intro-main} (Proposition~\ref{prop:dd-halfspace}(iii)).
 For fixed $\theta$ and a candidate value $V$, the laws $P$ with $V^{\mathrm{ind}}_\theta(P)\ge V$ are those with $(1/\theta,\,1/(1-\theta+V))\in\HC(P)$.
 Given a fine grid of such laws, checking whether some mixture of them is valid is a linear program in the weights $\pi_w$, as long as $\PcloseSet$ and $\PfarSet$ are described by linear constraints.
 This is how we computed the numbers for set similarity in Section~\ref{sec:applications}.
@@ -100,6 +117,7 @@ By Carath\'eodory's theorem, mixtures with $2\abs{\U}\abs{\Q}-1$ atoms suffice.
 
 We now describe a data structure that achieves $\mathcal A_{\mathrm{DD}}$.
 Like the algorithm of Andoni and Razenshteyn~\cite{andoni2015optimal}, it alternates between finding dense clusters and running data-independent filters on what is left.
+A recent algorithm for general norms~\cite{nikolov2026general} has the same skeleton: it picks a uniformly random data point, makes a ball node if the ball around that point holds half the points, and otherwise splits the spread-out points with a random cut, using that point as the origin.
 Two things are new: clusters are found in the space of \emph{distributions} over $\U$, and the filters are likelihood-ratio filters adapted to the centre of the cluster.
 
 \paragraph{Geometry.}
@@ -108,10 +126,13 @@ A \emph{centre} $w=(w_1,\dots,w_d)\in\Delta(\U)^d$ is a distribution for each co
 Write $R_2(u,w)=\frac1d\sum_i\norm{\delta_{u_i}-w_i}{2}^2$ for the squared distance.
 Every point is at squared distance $1-1/\abs\U$ from the uniform centre, so the root of the tree is a ball containing all of $M$.
 
+\input{figures/pdp/peeling_step}
+
 \paragraph{The tree.}
 Each node holds a set $S$ of data points in a ball of squared radius $R$ around a centre $w$.
 If $S$ is small, it is a leaf, and the query just checks every point.
-Otherwise, the node is one of two kinds (see Figure~\ref{fig:peeling-tree}).
+Otherwise, the node is one of two kinds.
+Figure~\ref{fig:peeling-step} runs one step of each kind on toy data, and Figure~\ref{fig:peeling-tree} shows the children they create.
 \begin{description}
    \item[Case 1: peel a dense ball.]
    Try to find a cluster: pick a uniformly random point $x^*\in S$, and move the centre a small step towards it, $\hat w=(1-\eta)w+\eta x^*$.
@@ -134,9 +155,20 @@ Each peel reduces the squared radius by $\eta^2/4$, so a point is peeled at most
 The same identity gives \emph{centroid rigidity}: if $S$ has no dense ball, then every large subset of $S$ has its centroid close to $w$.
 Intuitively, the far points can't be correlated with the query beyond what the centre already explains, since otherwise the far points that are correlated with this query would form a large subset whose centroid has moved away from $w$.
 This is the situation of the hidden-label instances: the centre $w_i$ of coordinate $i$ plays the role of its label.
-So a Case~2 node groups the coordinates into buckets according to $w_i$ (rounded to a finite net on $\Delta(\U)$), sets aside the few outlier points that don't fit the bucket marginals, and samples filter coordinates from one or two buckets.
-Using two buckets is what gives the convex hull in~\eqref{eq:add}.
-The filters are universal: they accept based on the empirical type of the sampled coordinates, using Sanov's theorem with a capped relative entropy, so they work for every close law at once.
+So a Case~2 node groups the coordinates into buckets according to $w_i$ (rounded to a finite net on $\Delta(\U)$), sets aside the few outlier points that don't fit the bucket marginals, and samples $\ell=\ell_1+\ell_2$ filter coordinates from one or two buckets $k_1,k_2$ (using two buckets is what gives the convex hull in~\eqref{eq:add}).
+
+\paragraph{Universal KL filters (generalized likelihood-ratio tests).}
+Why not use fixed Neyman--Pearson score functions $(\phi_\Q,\phi_\U)$ as in Section~\ref{sec:filters}?
+Because during preprocessing, a Case~2 node knows the local null distribution $\bar w_{k_r}$ (revealed by ball peeling) but does not know which close alternative $P_{k_r}$---nor which optimal likelihood tilt $(a_r,b_r)$---the hidden planted pair $(u_I,q)$ will follow.
+So it replaces the simple Neyman--Pearson test with a \emph{generalized likelihood-ratio test} (GLRT), taking the supremum over all bounded likelihood ratios against the bucket's data centre $\bar w_{k_r}$ and query marginal $Q^{(k_r)}$.
+By Donsker--Varadhan duality, that GLRT is precisely a relative-entropy test on the sampled empirical types $\widehat U_{S_r},\widehat Q_{S_r}$ ($r\in\set{1,2}$):
+\[
+   \sum_{r}\frac{\ell_r}{\ell}\,\D{\widehat U_{S_r}}{\bar w_{k_r}}^{(M)} \;\ge\; \hat d_u-\delta_0
+   \qquad\text{and}\qquad
+   \sum_{r}\frac{\ell_r}{\ell}\,\D{\widehat Q_{S_r}}{Q^{(k_r)}} \;\ge\; e\,\hat d_u-\delta_0,
+\]
+where the $M$-capped relative entropy $\D{T}{w}^{(M)}\coloneqq\sup_{h\in[M^{-1},M],\,\E_w[h]=1}\E_T[\log h]$ restricts the supremum to bounded likelihood ratios (computable in $O(\abs\U\log\abs\U)$ time, Lemma~\ref{lem:capped-kl}).
+Thus Case~1 peels $\ell_2^2$ balls on $\Delta(\U)^d$ to expose the local background null $w_i$, while Case~2 runs universal GLRT/KL filters that simultaneously subsume every bounded Neyman--Pearson test (with the cap $M$ controlling the far-point variance); Figure~\ref{fig:filter-types} in Appendix~\ref{sec:dd-peeling} draws such a filter in the space of types.
 
 \input{figures/pdp/peeling_tree}
 
@@ -148,7 +180,20 @@ For every $(\rho_q,\rho_u)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$, the
 
 The $o(1)$ terms can be made explicit.
 At every point in the interior of $\mathcal A_{\mathrm{DD}}$ they are $O\bigl((\log\log n/\log n)^{1/(2\abs\U+5)}\bigr)$, so for binary data alphabets and any query alphabet the overhead is $O\bigl((\log\log n/\log n)^{1/9}\bigr)$.
+Even on the boundary $\partial\mathcal A_{\mathrm{DD}}$, whenever $\PcloseSet$ and $\PfarSet$ are compact semi-algebraic sets (which includes every polytopal family such as additive costs, \textsc{GapSS}, Jaccard, wildcards, and Hamming), Proposition~\ref{prop:semialgebraic-moduli} and Theorem~\ref{thm:kl-peeling}(iii) yield $o(1)=O\bigl(((\log\log n)^4/\log n)^c\bigr)$ for a positive constant $c=c(\PcloseSet,\PfarSet,\rho_q,\rho_u)>0$.
 The constants grow exponentially with $\abs\U+\abs\Q$, which we discuss in Section~\ref{sec:discussion}.
+
+The same reduction applies to general measurable spaces through a finite
+quantizer.  If measurable maps $\phi_\U$ and $\phi_\Q$ push the close and far
+families to disjoint closed subsets of a finite simplex, the coordinatewise
+quantized instance is an exact finite-alphabet DNNS instance with the same
+planted index.  Thus the finite-alphabet tree can be run after quantization,
+with the quantizer evaluation cost included in the prefactor.  Whenever a
+refining sequence of separating quantizers has pushed-forward regions
+converging to the desired continuous-space rates, it can be scheduled to grow
+slowly with $n$ so that its constants contribute only $n^{o(1)}$.  The precise
+lifting lemma, including the robust version and the diagonal schedule, is in
+Appendix~\ref{sec:quantization-lifting}.
 
 \subsection{The lower bound}
 
@@ -157,22 +202,17 @@ Given a mixture $W\in\mathcal W$, split the coordinates into blocks of sizes $\p
 This is a product of different channels, and by tensorization a pair $(r,s)$ is hypercontractive for the product if it is hypercontractive for every block.
 The argument of Section~\ref{sec:hc} then shows that $(\rho_q,\rho_u)\in\overline{\operatorname{conv}}\bigcup_w\mathcal L(\set{P_w})$, and since the adversary can pick any $W$, the exponents must lie in $\mathcal A_{\mathrm{DD}}$.
 
-\begin{theorem}[Data-dependent lower bound; informal version of Theorems~\ref{thm:dd-lower} and~\ref{thm:recursive-tree-lower}]
-\label{thm:informal-dd-lower}\label{thm:informal-recursive-tree-lower}
-Every succinct list-of-points data structure for the $\epsd$-robust DNNS has
-exponent pair in
+\begin{theorem}[Data-dependent lower bound; informal version]
+\label{thm:informal-dd-lower}
+Every aggregate-succinct list-of-points data structure for the $\epsd$-robust DNNS has exponent pair in
 \[
   \mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet).
 \]
-The same holds for every recursive tree whose whole structure has an $n^{o(1)}$-bit description.
+The same conclusion holds for the resource-bounded Andoni--Razenshteyn public-family hashing model of Definition~\ref{def:ar-hashing} (Theorem~\ref{thm:ar-style-lower}).  The fixed-description condition can also be replaced by an $n^{o(1)}$ entropy or average conditional mutual-information budget for the complete list-of-points description, as in Theorems~\ref{thm:entropy-succinct-product-lower} and~\ref{thm:mutual-information-succinct-product-lower}.
 \end{theorem}
 
-The second sentence follows from the first: such a tree can be flattened into a list of cells, one for each node, without changing its space, query time or success probability (Lemma~\ref{lem:tree-flattening}).
+Here ``succinct'' refers to the aggregate list-of-points description or to membership in a public family with a short index.  Short codes for individual predicates are not sufficient, because the selected family of predicates can itself encode the database.
 
-There is one gap, which we want to be upfront about.
-The peeling tree stores a data-dependent centre at each of its many nodes, so its full description is long, and the lower bound does not cover it.
-So Theorems~\ref{thm:informal-peeling} and~\ref{thm:informal-dd-lower} together say that the peeling tree achieves $\mathcal A_{\mathrm{DD}}$, and that no data structure with a short description can do better.
-If the peeling tree could be given a short description, the two bounds would match exactly (Corollary~\ref{cor:recursive-tree-region}).
-Whether data structures whose description grows with the data, like ours, can beat $\mathcal A_{\mathrm{DD}}$ is open; Section~\ref{sec:discussion} says more.
+The KL-peeling construction achieves $\mathcal A_{\mathrm{DD}}$ as an upper bound.  A matching lower bound for that implementation requires compiling its selected routing objects into the AR public-family model with subpolynomial description and selection budgets.  For unrestricted growing descriptions, finite-universe tabulation can beat $\mathcal A_{\mathrm{DD}}$ when $|\Q|^d$ fits in the space budget (Proposition~\ref{prop:tabulation-obstruction}).  Section~\ref{sec:discussion} describes this single encoding question and the separate cell-probe problem.
 
 Finally, data dependence never hurts: the exponents of every data-independent score filter of Section~\ref{sec:filters} lie in $\mathcal A_{\mathrm{DD}}$ (Proposition~\ref{prop:dd-dominates-di}).

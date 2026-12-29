@@ -40,7 +40,7 @@ It isn't essential: if the database has points with different marginals (sets of
 Our main data-dependent algorithm doesn't need common marginals at all.
 
 \paragraph{Approximate search.}
-We ask for the \emph{unique} close point, but this costs nothing: if instead we only want some point that is not far, the same data structures work, since they can stop at the first point they find whose type is not in $\PfarSet$.
+We ask for the \emph{unique} close point, which is essentially without loss of generality: if instead we allow arbitrary gap points (whose types lie in neither $\PcloseSet$ nor $\PfarSet$) and only want some non-far point, the peeling tree still works by probing $O(\log n)$ random typical points at each filter node and halting at the first non-far point found (Corollary~\ref{cor:approx-search}).
 
 \paragraph{Exact and robust versions.}
 The constraint $\widehat P_{u_I,q}\in\PcloseSet$ is exact, which is natural for an algorithm but awkward for lower bounds.
@@ -76,6 +76,12 @@ The definition contains no filters, hash functions, thresholds or tilts.
 It only says what the data looks like.
 All the machinery in the rest of the paper (scores, tilted distributions, relative-entropy rates, hypercontractivity) is a property of the algorithms and the analysis, not of the problem.
 This separation is what lets us ask for the \emph{optimal} region, rather than the best region for some family of hash functions.
+There is one finite-universe caveat.  If $|\Q|^d$ fits in the allowed space,
+preprocessing can tabulate one valid answer for every query value and answer
+in $O(d)$ time.  The lower bounds below therefore impose a global description
+condition, or an equivalent anti-tabulation restriction, when they claim
+optimality.  Proposition~\ref{prop:tabulation-obstruction} makes this boundary
+explicit.
 
 \paragraph{Notation.}
 Table~\ref{tab:notation} collects the symbols used in the rest of the main text, and where each is introduced.

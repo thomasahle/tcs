@@ -1,0 +1,90 @@
+% What a score filter does (Section sec:filters), drawn to scale for the bivariate
+% Gaussian example with close correlation alpha = 0.80, far correlation beta = 0.45 or 0,
+% and thresholds (tau_u, tau_q) = (1.20, 1.10).  One unit is 1.55 cm.
+% Rate of the corner under correlation k: J_k = (tau_u^2 + tau_q^2 - 2 k tau_u tau_q)/(2(1-k^2)):
+%   J_0.80 = 0.7472 = I_c,   J_0.45 = 0.9166,   J_0 = 1.3250 = I_U + I_Q,
+%   I_U = tau_u^2/2 = 0.72,  I_Q = tau_q^2/2 = 0.605.
+% Exponents (rho_q, rho_u) = (I_c - I_Q, I_c - I_U)/(I_f - I_Q):
+%   beta = 0: (0.198, 0.038),   beta = 0.45: (0.456, 0.087).
+% All three curves are at the rate I_c, so they have radius sqrt(2 I_c) = 1.22247.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+   % the line styles of the trade-off plots, for use outside an axis
+   ours/.style={figblue, line width=1.2pt},
+   supermaj/.style={figred, dashed, line width=1.1pt},
+   dilsf/.style={black!70, densely dotted, line width=1.1pt},
+   note/.style={font=\scriptsize, text=black!65},
+   pass/.style={font=\scriptsize, text=figblue},
+   entry/.style={anchor=base west, inner sep=0pt},
+   num/.style={anchor=base, inner sep=0pt},
+]
+\begin{scope}[x=1.55cm, y=1.55cm]
+\pgfmathsetmacro{\R}{1.22247}
+% acceptance region of each test, and of both
+\fill[black!4] (1.20,-1.45) rectangle (2.0,1.95) (-1.45,1.10) rectangle (1.20,1.95);
+\fill[figblue!20] (1.20,1.10) rectangle (2.0,1.95);
+% curves of equal probability
+\fill[figblue!8] plot[domain=0:360, samples=91, smooth cycle]
+   ({\R*cos(\x)}, {\R*(0.80*cos(\x)+0.6*sin(\x))});
+\draw[black!20] (-1.45,0) -- (2.0,0) (0,-1.45) -- (0,1.95);
+\draw[black!45] (1.20,-1.45) -- (1.20,1.95) (-1.45,1.10) -- (2.0,1.10);
+\draw[dilsf] (0,0) circle[radius=\R];
+\draw[supermaj] plot[domain=0:360, samples=91, smooth cycle]
+   ({\R*cos(\x)}, {\R*(0.45*cos(\x)+0.89303*sin(\x))});
+\draw[ours] plot[domain=0:360, samples=91, smooth cycle]
+   ({\R*cos(\x)}, {\R*(0.80*cos(\x)+0.6*sin(\x))});
+\draw[black!60] (-1.45,-1.45) rectangle (2.0,1.95);
+\fill[figblue] (1.20,1.10) circle[radius=2.2pt];
+\node[pass, align=center] at (1.62,1.56) {both\\ pass};
+% axes
+\draw[black!60] (1.20,-1.45) -- ++(0,-0.06) (0,-1.45) -- ++(0,-0.06)
+                (-1.45,1.10) -- ++(-0.06,0) (-1.45,0) -- ++(-0.06,0);
+\node[note, anchor=north] at (0,-1.5) {$0$};
+\node[note, anchor=north] at (1.20,-1.5) {$\tau_u$};
+\node[note, anchor=east] at (-1.5,0) {$0$};
+\node[note, anchor=east] at (-1.5,1.10) {$\tau_q$};
+\node[note, anchor=north] at (0.275,-1.75) {average score of $u$ in the sample};
+\node[note, rotate=90, anchor=south] at (-1.75,0.25) {average score of $q$ in the sample};
+% the two tests
+\draw[decorate, decoration={brace, amplitude=3pt}, figblue] (1.22,2.01) -- (1.98,2.01);
+\node[pass, anchor=south] at (1.60,2.08) {$u$ stored};
+\draw[decorate, decoration={brace, amplitude=3pt}, figblue] (2.06,1.93) -- (2.06,1.12);
+\node[pass, rotate=-90, anchor=south] at (2.13,1.525) {$q$ visits};
+\end{scope}
+% key, with the rate at the corner and the resulting exponents
+\begin{scope}[xshift=4.75cm]
+\node[num, align=center, font=\scriptsize, text=black!65] at (3.95,2.25) {rate at\\ the corner};
+\node[num, align=center, font=\scriptsize, text=black!65] at (5.65,2.25) {exponents\\ $(\rho_q,\rho_u)$};
+\draw[black!40] (0,2.05) -- (6.45,2.05);
+\draw[ours]     (0,1.65) -- (0.6,1.65);
+\node[entry] at (0.75,1.57) {planted, $\alpha=.8$};
+\node[num] at (3.95,1.57) {$\Rate_{\mathrm c}=0.75$};
+\draw[dilsf]    (0,1.10) -- (0.6,1.10);
+\node[entry] at (0.75,1.02) {far, $\beta=0$};
+\node[num] at (3.95,1.02) {$\Rate_{\mathrm f}=1.33$};
+\node[num] at (5.65,1.02) {$(.20,\,.04)$};
+\draw[supermaj] (0,0.55) -- (0.6,0.55);
+\node[entry] at (0.75,0.47) {far, $\beta=.45$};
+\node[num] at (3.95,0.47) {$\Rate_{\mathrm f}=0.92$};
+\node[num] at (5.65,0.47) {$(.46,\,.09)$};
+\draw[black!40] (0,0.15) -- (6.45,0.15);
+\node[entry, anchor=north west, align=left, text width=6.45cm, font=\scriptsize] at (0,-0.05)
+   {A pair lands near a point of rate $I$ with probability about $e^{-\ell I}$.
+    Each curve joins the points of rate $\Rate_{\mathrm c}$, so only the
+    planted pair's curve reaches the corner.\\[4pt]
+    One test alone is cheaper to pass, with rate ${\Rate_U=0.72}$ for~$u$
+    and ${\Rate_Q=0.61}$ for~$q$.};
+\end{scope}
+\end{tikzpicture}
+\caption{What a score filter does, drawn to scale for the Gaussian example with
+$\alpha=0.8$ and thresholds $(\tau_u,\tau_q)=(1.2,1.1)$.  The filter stores $u$ if
+its average score on the sampled coordinates is at least $\tau_u$, and the query
+visits if its score is at least $\tau_q$, so the pair meets when it lands in the
+shaded corner.  The scores of the planted pair are strongly correlated, which
+makes the corner relatively cheap to reach.  An independent far pair ($\beta=0$)
+gets there much more rarely.  As $\beta$ grows, the far curve stretches towards
+the same corner, $\Rate_{\mathrm f}$ drops, and the exponents of
+Theorem~\ref{thm:informal-filters} get worse.}
+\label{fig:score-filter}
+\end{figure}

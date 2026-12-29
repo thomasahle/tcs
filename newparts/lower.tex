@@ -71,6 +71,15 @@ Suppose the independent law $P_\U\otimes P_\Q$ is in $\PfarSet$.
 Then every succinct list-of-points data structure for the $\epsd$-robust DNNS has exponents $(\rho_q,\rho_u)\in\mathcal L(\PcloseSet)$.
 \end{theorem}
 
+\paragraph{Data dependence on random instances.}
+In words: when far points are independent of the query, knowing the data set does not help a succinct structure, which can do no better than the data-independent filters of the next subsection.
+Andoni and Razenshteyn~\cite{andoni2016tight} proved a statement of this kind for Hamming space.
+This matters beyond near-neighbor search.
+Aamand et al.~\cite{aamand2024statistical} turn the random-instance bound for set similarity of~\cite{ahle2020subsets} into a statistical--computational trade-off for density estimation: with few samples from the query distribution, the query time must be nearly linear in the number of candidate distributions, which complements the sublinear data structures of~\cite{aamand2023data}.
+They prove this for data-independent list-of-points structures only, and note that data-dependent ones might in principle do better.
+Their hard instances are random instances of the kind above, so Theorem~\ref{thm:compact-lower} should extend their bound to succinct data-dependent structures.
+We have not checked the details: their queries are Poisson sample counts, an unbounded alphabet, and they ask for success only on average.
+
 \subsection{The bound is tight for independent far points}
 
 Now compare this to the filters of Section~\ref{sec:filters}.

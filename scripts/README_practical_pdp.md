@@ -1,7 +1,7 @@
-# Practical PDP Filter Design, 1-Point $\ell_2^2$-Ball Peeling, and Feature-Space Peeling
+# Practical PDP Filter Design, 1-Point $\ell_2^2$-Ball Peeling, and Continuous-Data Utilities
 
 This directory contains a practical finite-alphabet solver and data-dependent
-peeling indices implementing the compact-type PDP upper bounds from
+peeling indices implementing the DNNS upper bounds from
 `dnns.tex`:
 
 - `practical_pdp_solver.py` — data-independent single-filter optimizer
@@ -9,9 +9,9 @@ peeling indices implementing the compact-type PDP upper bounds from
   (`DataDependentPDPSolver`), plus Gauss–Legendre bivariate-Gaussian discretizers with exact marginal normalization (`gaussian_grid`, `gaussian_quantile_grid`) and Sinkhorn raking (`balance_joint`).
 - `kl_ball_peeling.py` — end-to-end upgraded data-dependent peeling indices matching Appendices F–G of `dnns.tex`:
   - `KLBallPeelingIndex` (`thm:kl-peeling`): 1-point Hilbert $\ell_2^2$-ball peeling (`lem:hilbert-peeling`) + exact $O(|\mathcal{U}|\log|\mathcal{U}|)$ $M$-capped relative entropy KKT solver (`lem:capped-kl`) + universal $M_{\mathrm{eff}}$-capped Sanov-$U$ / uncapped Sanov-$Q$ KL filters (Equation `eq:routing-rule`, requiring no log-tilt grids and handling inverted or asymmetric $|\mathcal{U}| \ne |\mathcal{Q}|$ channels), alongside tuned `local_close_fn` mode and legacy multi-sample KL-ball peeling (`peel_geometry="kl_msample"`).
-  - `FeatureSpacePeelingIndex` (`thm:feature-peeling`, `lem:explicit-second-order-tilts`, `cor:quantized-alrw-poly`): dimension-free 1D feature-space peeling on arbitrary bounded observables $f(u), g(q) \in [-B, B]^d$ (zero dependence on $|\mathcal{U}|$ or $|\mathcal{Q}|$, supporting continuous real-valued data and $B$-bin quantized Gaussians).
+  - `FeatureSpacePeelingIndex`: an experimental dimension-free 1D feature-space utility for bounded observables $f(u), g(q) \in [-B, B]^d$, supporting continuous real-valued data and $B$-bin quantized Gaussians. It is kept as a practical implementation and is not part of the DNNS theorem spine.
   - `DataIndependentLSFIndex`: matching data-independent branching-tree LSF baseline.
-- `tests/test_kl_peeling.py` — `pytest` unit and integration suite verifying `lem:capped-kl`, `lem:hilbert-peeling`, `lem:explicit-second-order-tilts`, `thm:kl-peeling`, `thm:feature-peeling`, and `cor:quantized-alrw-poly`.
+- `tests/test_kl_peeling.py` — `pytest` unit and integration suite verifying the capped-KL solver, Hilbert peeling, explicit tilts, the finite-alphabet KL-peeling index, and the experimental continuous-data utility.
 
 ---
 
@@ -54,9 +54,9 @@ When far laws are correlated ($J_{\mathrm{far}} < d_q + d_u$), `KLBallPeelingInd
    - In **universal mode** (`local_close_fn=None`, `universal_mode="sanov"`, default), buckets are formed by $M_{\mathrm{eff}}$-capped Sanov-$U$ relative entropy $D(\widehat{U}_{S_j} \| \bar{w}_k)^{(M_{\mathrm{eff}})} \ge \tau_u$ via `capped_kl_divergence` / `capped_kl_batch` (exact $O(|\mathcal{U}|\log|\mathcal{U}|)$ KKT breakpoint solver with subtree caching, and exact vectorized closed form for binary $|\mathcal{U}| = 2$). Queries compute $Q^{(k)} = \widehat{P}_{q|I_k}$ and route via uncapped Sanov-$Q$ divergence $D(\widehat{Q}_{S_j} \| Q^{(k)}) \ge \tau_q$ (Equation `eq:routing-rule`), needing zero update/query log-tilt grids and working natively on inverted ($Q = 1 - U$) and asymmetric ($|\mathcal{U}| \ne |\mathcal{Q}|$) channels.
    - In **tuned mode** (`local_close_fn` provided), `DataDependentPDPSolver` synthesizes optimal 1- or 2-bucket independent-far AND-filters with deterministic bucket-size capping.
 
-### 3. Dimension-free 1D feature-space peeling (`FeatureSpacePeelingIndex`)
+### 3. Experimental continuous-data utility (`FeatureSpacePeelingIndex`)
 
-For bounded-observable correlation problems ($f(u), g(q) \in [-B, B]^d$) over arbitrary—possibly infinite or continuous—alphabets, `FeatureSpacePeelingIndex` implements Theorem `thm:feature-peeling`:
+For bounded-observable correlation problems ($f(u), g(q) \in [-B, B]^d$) over arbitrary—possibly infinite or continuous—alphabets, `FeatureSpacePeelingIndex` implements a practical continuous-data heuristic:
 - Runs 1-point $\ell_2^2$-ball peeling (`find_dense_l2_ball_1d`) directly in $\mathcal{H}_{1,d} = \mathbb{R}^d$ on $\Phi(u)_i = f(u_i)/B \in [-1, 1]$ with root $w_0 = 0, R_0 = 1$.
 - Replaces the simplex net on $\Delta(\mathcal{U})$ with a 1D interval grid on $[-1, 1]$ and exact centroids $\bar{w}_k$, building affine update tilts $\hat{b}(x) = 1 \pm \hat{\alpha}_u(f(x) - B\bar{w}_k) \in [\frac12, \frac32]$ and standardized query tilts $\hat{a}(q_i) = 1 \pm \hat{\alpha}_q \tilde{g}_k(q_i) \in [\frac12, \frac32]$ modeled on `lem:explicit-second-order-tilts` (also exposed via `explicit_second_order_tilt`).
 
@@ -72,7 +72,7 @@ python3 scripts/validate_practical_pdp_solver.py
 python3 scripts/benchmark_practical_pdp_solver.py
 ```
 
-- `pytest scripts/tests/` runs the full unit and integration suite in `scripts/tests/test_kl_peeling.py` (exact KKT vs. SLSQP including $\nu = 0$ saturation and zero-support edge cases, Hilbert/Bregman parallel-axis identities, `lem:explicit-second-order-tilts`, 1-point $\ell_2^2$ + Universal Sanov on binary/inverted/asymmetric $4\times 3$ datasets, `cor:quantized-alrw-poly` bin bounds, and continuous `FeatureSpacePeelingIndex`).
+- `pytest scripts/tests/` runs the full unit and integration suite in `scripts/tests/test_kl_peeling.py` (exact KKT vs. SLSQP including $\nu = 0$ saturation and zero-support edge cases, Hilbert/Bregman parallel-axis identities, explicit tilts, 1-point $\ell_2^2$ + Universal Sanov on binary/inverted/asymmetric $4\times 3$ datasets, Gaussian bin-bound checks, and continuous `FeatureSpacePeelingIndex`).
 - `validate_practical_pdp_solver.py` runs checks `[1]`–`[8]` covering both the data-independent solver and all upgraded peeling components.
 - `benchmark_practical_pdp_solver.py` writes data-independent results to `scripts/data/practical_pdp_benchmark.csv` and prints the data-dependent peeling benchmark table (binary tuned, binary universal Sanov, DI-LSF baseline, asymmetric $4\times 3$ universal Sanov, and continuous 1D feature-space peeling).
 
@@ -81,6 +81,6 @@ python3 scripts/benchmark_practical_pdp_solver.py
 ## Scope & Limitations
 
 - The outer tilt optimization in `PracticalPDPSolver` is a nonconvex local search; `certified_objective` certifies the *returned* tilt's true PDP exponents via primal–dual bounds, without claiming global optimality over all tilts.
-- `KLBallPeelingIndex` and `FeatureSpacePeelingIndex` use practical finite-sample empirical quantile calibration on a small pilot probe rather than enumerating the full asymptotic parameter grids of `thm:kl-peeling` / `thm:feature-peeling`.
+- `KLBallPeelingIndex` uses practical finite-sample empirical quantile calibration on a small pilot probe rather than enumerating the full asymptotic parameter grids of `thm:kl-peeling`. `FeatureSpacePeelingIndex` is an experimental implementation and is not covered by a theorem in this manuscript.
 - As in any practical LSF forest without a global hard node cap, overlapping filter branches create space expansion (`tree_stats()["space_expansion"]`), and recall/candidate-check counts depend on the finite dimension $d$, number of trees, and `gamma_0`.
 - Candidate-check reduction is an algorithmic metric rather than a Python wall-clock speedup guarantee over vectorized brute force on small $n$.

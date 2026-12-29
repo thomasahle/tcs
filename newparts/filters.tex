@@ -45,7 +45,11 @@ By Sanov's theorem, a pair of type $P$ passes both tests with probability $e^{-\
    \Rate_P(\tau_q,\tau_u)
    =\inf\set{\D{R}{P}:\ \E_R[\phi_\Q]\ge\tau_q,\ \E_R[\phi_\U]\ge\tau_u}
 \]
-is the relative entropy of the cheapest way to make both averages large.
+is the relative entropy (Kullback--Leibler divergence),
+\[
+   \D{R}{P} \;\coloneqq\; \sum_{x} R(x)\log\frac{R(x)}{P(x)}
+\]
+(finite when $\operatorname{supp}(R)\subseteq\operatorname{supp}(P)$, with $0\log 0=0$), of the cheapest way to make both averages large.
 Since all queries have the same marginal type $P_\Q$, the query test alone passes with probability $e^{-\ell\Rate_Q(\tau_q)+o(\ell)}$, where $\Rate_Q$ is defined in the same way using only the $\phi_\Q$ constraint; similarly, every data point passes its test with probability $e^{-\ell\Rate_U(\tau_u)+o(\ell)}$.
 
 The close pair could have any type in $\PcloseSet$, and a far pair could have any type in $\PfarSet$, so we must plan for the worst case of each:
@@ -73,17 +77,23 @@ up to an arbitrarily small additive slack.
 While this theorem is a bit abstract, it generalizes and recovers many known results, as we will see below.
 The formal proof (in the appendix) uses a branching tree of constant-size coordinate blocks and elementary finite-sample bounds, and doesn't need $d$ to be large.
 
-\subsection{Which scores? Likelihood ratios}
+\subsection{Which scores? Neyman--Pearson likelihood-ratio tests}
 
 Which scores should we use?
-Each filter is a small hypothesis test, and the Neyman--Pearson lemma suggests using likelihood ratios.
-Pick two ``target'' marginals $T_\Q\ll P_\Q$ and $T_\U\ll P_\U$, and let
+Each filter is a decoupled hypothesis test: on the data side we test whether the $\ell$ sampled coordinates look like they came from a tilted hypothesis $T_\U\ll P_\U$ rather than the background null $P_\U$, and on the query side we run the analogous test for $T_\Q\ll P_\Q$ against $P_\Q$.
+By the Neyman--Pearson lemma, the optimal tests use log-likelihood ratios.
+Let
 \[
    a=\frac{dT_\Q}{dP_\Q},\qquad b=\frac{dT_\U}{dP_\U},\qquad
-   d_q=\D{T_\Q}{P_\Q},\qquad d_u=\D{T_\U}{P_\U}.
+   d_q=\D{T_\Q}{P_\Q},\qquad d_u=\D{T_\U}{P_\U},
 \]
-Use the scores $\phi_\Q=\log a$ and $\phi_\U=\log b$ with thresholds $\tau_q=d_q$ and $\tau_u=d_u$.
-In words: a point passes if its sampled coordinates look more like they came from the tilted distribution than from the background.
+and set the scores $\phi_\Q=\log a$ and $\phi_\U=\log b$ with the relative-entropy pivots $\tau_q=d_q$ and $\tau_u=d_u$:
+\[
+   \frac1\ell\sum_{k=1}^{\ell}\log\frac{dT_\Q}{dP_\Q}(q_{i_k})\ge \D{T_\Q}{P_\Q}
+   \qquad\text{and}\qquad
+   \frac1\ell\sum_{k=1}^{\ell}\log\frac{dT_\U}{dP_\U}(u_{i_k})\ge \D{T_\U}{P_\U}.
+\]
+In words: each side runs a Neyman--Pearson log-likelihood test against its KL pivot, accepting a point when its sampled coordinates look more like the tilted hypothesis than the background.
 Then $\Rate_Q=d_q$ and $\Rate_U=d_u$ by Sanov's theorem, and writing $J_{\mathrm c}(a,b)$, $J_{\mathrm f}(a,b)$ for the close and far rates, the exponents become
 \[
    \rho_q=\frac{J_{\mathrm c}(a,b)-d_q}{J_{\mathrm f}(a,b)-d_q},
@@ -138,8 +148,10 @@ It is worth staring at~\eqref{eq:gauss-di} for a moment.
 Fix the approximation ratio $c^2=\frac{1-\beta}{1-\alpha}$ (the ratio of squared distances on the sphere).
 As $\beta\to1$, the balanced exponent tends to $1/c^2$.
 But the optimal data-dependent exponent is $\frac1{2c^2-1}$~\cite{andoni2017optimal}, which is what~\eqref{eq:gauss-di} gives at $\beta=0$ and $\alpha=1-1/c^2$.
-So far points that are \emph{correlated} with the query hurt data-independent filters.
+So far points that are \emph{correlated} with the query hurt data-independent filters (Figure~\ref{fig:score-filter}).
 Section~\ref{sec:datadep} explains why they shouldn't, and what to do about it.
+
+\input{figures/pdp/score_filter}
 
 \paragraph{Example, Supermajorities:}
 For set similarity (\textsc{GapSS}), take Bernoulli targets $T_\Q=\operatorname{Bern}(t_q)$ and $T_\U=\operatorname{Bern}(t_u)$ with $t_q>w_q$ and $t_u>w_u$.
@@ -147,3 +159,4 @@ Then the filters keep sets in which an unusually large fraction of the sampled e
 The exponents of Theorem~\ref{thm:informal-filters} are exactly those of the Supermajorities algorithm of~\cite{ahle2020subsets} (Corollary~\ref{cor:supermajorities}).
 That paper also showed these exponents are optimal among data-independent algorithms when far sets are independent of the query.
 The next section explains this optimality in general.
+(When $\PfarSet$ contains \emph{correlated} laws, single-coordinate score filters are no longer optimal among data-independent algorithms: Appendix~\ref{sec:di-correlated} gives a uniform binary example where every single-coordinate filter is trivial yet a $2$-coordinate XOR filter achieves arbitrarily small exponent $\rho\to 0$, and characterizes the exact data-independent correlated-far frontier via a multi-letter hierarchy that collapses to $k=1$ when far points are independent.)

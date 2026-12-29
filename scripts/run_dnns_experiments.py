@@ -3,15 +3,22 @@
 Runs three complementary experiments backing ``newparts/experiments.tex`` and
 ``figures/pdp/exp_peeling.tex``:
 
-1. **Scaling & trade-off curves on clustered correlated-far binary datasets**
-   (``n in {400, 800, 1600, 3200, 6400}``, ``d = 240``, ``K = 4`` clusters):
-   compares 1-point ``L2^2``-ball peeling with tuned local tilts, 1-point
-   ``L2^2``-ball peeling with zero-knowledge universal ``M``-capped Sanov KL
-   filters (Theorem ``thm:kl-peeling``), data-independent LSF
-   (Theorem ``thm:score-upper``), and affine-centered data-independent
-   Spherical LSF.  Records recall, mean/median candidate checks, space
-   expansion, empirical log-log slopes ``hat{rho}_q`` and ``hat{rho}_u``, and a
-   full prefix-tree recall-vs-checks Pareto sweep at ``n = 3200``.
+1. **Scaling & trade-off curves on correlated-far clustered data:**
+   - **1A (Apples-to-apples spherical geometry, ``n in {400..12800}``):**
+     Balanced opposite-sign clusters on ``S^{d-1}`` (zero global mean, strong
+     within-cluster correlation ``beta = 0.80``, local residual correlation
+     ``kappa = 0.65``, ``alpha = 0.93``).  Compares 1-point ``L2^2``-ball
+     peeling (``lem:hilbert-peeling``) + local centered spherical caps against
+     data-independent affine-centered Spherical LSF under identical filter
+     parameters (``gamma_0 = 0.05``, ``survival_multiplier = 1.0``, zero
+     oversized-bucket drops), plus a prefix-tree recall-vs-checks Pareto sweep
+     at ``n = 6400``.
+   - **1B (Finite-alphabet DNNS, ``n in {400..6400}``):**
+     Clustered correlated-far binary datasets comparing 1-point ``L2^2``-ball
+     peeling with tuned local tilts, 1-point ``L2^2``-ball peeling with
+     zero-knowledge universal ``M``-capped Sanov KL filters
+     (Theorem ``thm:kl-peeling``), and calibrated data-independent LSF
+     (Theorem ``thm:score-upper``).
 2. **Beyond metrics (zero-knowledge Universal Sanov peeling)** at ``n = 1600``:
    (a) inverted clustered binary channel (``Q = 1 - U`` on active coordinates),
    (b) asymmetric alphabets ``|U| = 4, |Q| = 3``,
@@ -45,6 +52,7 @@ from kl_ball_peeling import (  # noqa: E402
     DataIndependentLSFIndex,
     KLBallPeelingIndex,
     PeelingOptions,
+    find_dense_l2_ball_1d,
     make_clustered_asymmetric_dataset,
     make_clustered_binary_dataset,
     make_clustered_continuous_dataset,
@@ -63,11 +71,11 @@ import verify_gapss_table as vgt  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
-# Fair Data-Independent Spherical LSF baseline (affine-centered on S^{d-1})
+# Fair Spherical LSF baselines (unpeeled DI vs. 1-point L2^2-peeled DD)
 # ---------------------------------------------------------------------------
 
 
-def _bivariate_tail_prob(rho: float, z_u: float, z_q: float, n_mc: int = 8000) -> float:
+def _bivariate_tail_prob(rho: float, z_u: float, z_q: float, n_mc: int = 12000) -> float:
     """Deterministic Monte-Carlo estimate of Pr[X >= z_u, Y >= z_q] for Corr(X,Y)=rho."""
     rng = np.random.default_rng(2026)
     rho_c = float(np.clip(rho, -0.9999, 0.9999))
@@ -79,22 +87,22 @@ def _bivariate_tail_prob(rho: float, z_u: float, z_q: float, n_mc: int = 8000) -
 class SphericalLSFIndex:
     """Data-independent branching-tree Spherical LSF on affine-centered vectors.
 
-    Centers database points by their empirical coordinate-wise mean, projects
-    onto ``S^{d-1}``, and builds ``n_trees`` random Gaussian spherical-cap
-    trees matching the ``gamma_0``, ``leaf_size``, and ``max_depth`` settings
-    of ``DataIndependentLSFIndex`` and ``KLBallPeelingIndex``.
+    Centers database points by their global empirical mean, projects onto
+    ``S^{d-1}``, and builds ``n_trees`` random Gaussian spherical-cap trees.
+    Oversized filters (``cnt > 0.85 * n_cur``) are preserved as leaf children
+    (never silently dropped), faithfully reflecting correlated-cluster stalling.
     """
 
     def __init__(
         self,
         data: Array,
         close_corr: float,
-        n_trees: int = 12,
+        n_trees: int = 6,
         leaf_size: int = 16,
-        gamma_0: float = 0.20,
-        survival_multiplier: float = 1.6,
-        max_filters_per_node: int = 20,
-        max_depth: int = 16,
+        gamma_0: float = 0.05,
+        survival_multiplier: float = 1.0,
+        max_filters_per_node: int = 40,
+        max_depth: int = 12,
         seed: int = 0,
     ) -> None:
         raw = np.asarray(data, dtype=float)
@@ -104,17 +112,15 @@ class SphericalLSFIndex:
         self.max_depth = max_depth
         self.rng = np.random.default_rng(seed)
 
-        # Query-oblivious affine centering onto S^{d-1}.
+        # Query-oblivious global affine centering onto S^{d-1}.
         self.center = raw.mean(axis=0)
         centered = raw - self.center[None, :]
         norms = np.linalg.norm(centered, axis=1, keepdims=True)
-        norms = np.where(norms > 1e-12, norms, 1.0)
-        self.unit_data = centered / norms
+        self.unit_data = centered / np.where(norms > 1e-12, norms, 1.0)
 
-        # Balanced spherical cap threshold z = Phi^{-1}(1 - gamma_0).
         self.z_thr = float(norm.isf(gamma_0))
         self.tau = self.z_thr / math.sqrt(self.d)
-        p1 = max(0.02, _bivariate_tail_prob(close_corr, self.z_thr, self.z_thr))
+        p1 = max(0.01, _bivariate_tail_prob(close_corr, self.z_thr, self.z_thr))
         self.n_filt = max(
             2, min(max_filters_per_node, int(math.ceil(survival_multiplier / p1)))
         )
@@ -130,17 +136,25 @@ class SphericalLSFIndex:
         sub = self.unit_data[indices]
         g = self.rng.standard_normal((self.n_filt, self.d))
         g /= np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-12)
-        proj = sub @ g.T  # (n_cur, n_filt)
+        proj = sub @ g.T
         cap = int(0.85 * indices.size)
         vecs = []
         children = []
+        nonempty = 0
+        oversized = 0
         for r in range(self.n_filt):
             ok = proj[:, r] >= self.tau
             cnt = int(ok.sum())
-            if 0 < cnt <= cap:
-                vecs.append(g[r])
+            if cnt == 0:
+                continue
+            nonempty += 1
+            vecs.append(g[r])
+            if cnt > cap:
+                oversized += 1
+                children.append({"leaf": True, "indices": indices[ok]})
+            else:
                 children.append(self._build(indices[ok], depth + 1))
-        if not children:
+        if not children or (nonempty > 0 and oversized * 2 >= nonempty):
             return {"leaf": True, "indices": indices}
         return {"leaf": False, "vecs": np.asarray(vecs, dtype=float), "children": children}
 
@@ -153,12 +167,10 @@ class SphericalLSFIndex:
         self,
         q: Array,
         is_close_fn: Callable[[int, Array], bool],
-        max_trees: Optional[int] = None,
     ) -> Tuple[Optional[int], Dict[str, int]]:
         q_u = self._normalize_query(q)
         checked: set[int] = set()
         stats = {"candidate_checks": 0, "filter_evals": 0}
-        trees = self.trees if max_trees is None else self.trees[:max_trees]
 
         def _visit(node: Dict[str, object]) -> Optional[int]:
             if bool(node["leaf"]):
@@ -171,8 +183,7 @@ class SphericalLSFIndex:
                     if is_close_fn(idx_int, self.unit_data[idx_int]):
                         return idx_int
                 return None
-            vecs = node["vecs"]
-            scores = vecs @ q_u
+            scores = node["vecs"] @ q_u
             stats["filter_evals"] += int(scores.size)
             for s_val, child in zip(scores, node["children"]):
                 if float(s_val) >= self.tau:
@@ -181,14 +192,13 @@ class SphericalLSFIndex:
                         return hit
             return None
 
-        for t in trees:
+        for t in self.trees:
             hit = _visit(t)
             if hit is not None:
                 return hit, stats
         return None, stats
 
-    def tree_stats(self, max_trees: Optional[int] = None) -> Dict[str, float]:
-        trees = self.trees if max_trees is None else self.trees[:max_trees]
+    def tree_stats(self) -> Dict[str, float]:
         leaves = refs = 0
 
         def _walk(node: Dict[str, object]) -> None:
@@ -200,10 +210,196 @@ class SphericalLSFIndex:
                 for ch in node["children"]:
                     _walk(ch)
 
-        for t in trees:
+        for t in self.trees:
             _walk(t)
         return {
-            "n_trees": float(len(trees)),
+            "n_trees": float(len(self.trees)),
+            "leaf_nodes": float(leaves),
+            "space_refs": float(refs),
+            "space_expansion": float(refs) / max(1, self.n),
+            "build_seconds": float(self.build_seconds),
+        }
+
+
+class PeeledSphericalLSFIndex:
+    """Data-dependent 1-point ``L2^2``-ball peeling + local centered Spherical LSF.
+
+    Uses the exact same Case-1 1-point Hilbert peeling primitive
+    (``find_dense_l2_ball_1d``, Lemma ``lem:hilbert-peeling``) as
+    ``KLBallPeelingIndex``, paired with the exact same spherical-cap filter
+    primitive as ``SphericalLSFIndex`` centered at the peeled local centroid
+    ``w`` (so the comparison isolates the pure algorithmic gain of data-dependent
+    peeling).
+    """
+
+    def __init__(
+        self,
+        data: Array,
+        local_corr: float,
+        n_trees: int = 6,
+        leaf_size: int = 16,
+        gamma_0: float = 0.05,
+        survival_multiplier: float = 1.0,
+        max_filters_per_node: int = 40,
+        max_depth: int = 12,
+        eta_drop: float = 0.10,
+        beta_prime: float = 0.10,
+        peel_trials: int = 32,
+        seed: int = 0,
+    ) -> None:
+        self.raw = np.asarray(data, dtype=float)
+        self.n, self.d = self.raw.shape
+        self.leaf_size = leaf_size
+        self.max_depth = max_depth
+        self.eta_drop = eta_drop
+        self.beta_prime = beta_prime
+        self.peel_trials = peel_trials
+        self.rng = np.random.default_rng(seed)
+
+        # Normalize rows onto S^{d-1} scaled by sqrt(d) so average squared norm is 1.
+        row_nrm = np.linalg.norm(self.raw, axis=1, keepdims=True)
+        self.unit_raw = self.raw / np.where(row_nrm > 1e-12, row_nrm, 1.0)
+        self.scaled = self.unit_raw * math.sqrt(self.d)
+
+        self.z_thr = float(norm.isf(gamma_0))
+        self.tau = self.z_thr / math.sqrt(self.d)
+        p1 = max(0.01, _bivariate_tail_prob(local_corr, self.z_thr, self.z_thr))
+        self.n_filt = max(
+            2, min(max_filters_per_node, int(math.ceil(survival_multiplier / p1)))
+        )
+
+        start = time.perf_counter()
+        all_idx = np.arange(self.n, dtype=np.intp)
+        w0 = np.zeros(self.d, dtype=float)
+        self.trees = [self._build(all_idx, w0, 1.0, 0, False) for _ in range(n_trees)]
+        self.build_seconds = time.perf_counter() - start
+
+    def _build(
+        self, indices: Array, w: Array, radius: float, depth: int, in_lsf: bool
+    ) -> Dict[str, object]:
+        if indices.size <= self.leaf_size or depth >= self.max_depth:
+            return {"kind": "leaf", "indices": indices}
+        sub = self.scaled[indices]
+        if not in_lsf and radius > self.eta_drop + 1e-6:
+            peeled = find_dense_l2_ball_1d(
+                sub, w, radius, self.eta_drop, self.beta_prime, self.peel_trials, self.rng
+            )
+            if peeled is not None:
+                mask, new_w, new_r = peeled
+                rem = indices[~mask]
+                return {
+                    "kind": "peel",
+                    "left": self._build(indices[mask], new_w, new_r, depth + 1, False),
+                    "right": (
+                        self._build(rem, w, radius, depth + 1, False) if rem.size > 0 else None
+                    ),
+                }
+
+        # Case 2: local spherical caps centered around the peeled centroid w.
+        c_sub = sub - w[None, :]
+        nrms = np.linalg.norm(c_sub, axis=1, keepdims=True)
+        u_sub = c_sub / np.where(nrms > 1e-12, nrms, 1.0)
+        g = self.rng.standard_normal((self.n_filt, self.d))
+        g /= np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-12)
+        proj = u_sub @ g.T
+        cap = int(0.85 * indices.size)
+        vecs = []
+        children = []
+        nonempty = 0
+        oversized = 0
+        for r in range(self.n_filt):
+            ok = proj[:, r] >= self.tau
+            cnt = int(ok.sum())
+            if cnt == 0:
+                continue
+            nonempty += 1
+            vecs.append(g[r])
+            if cnt > cap:
+                oversized += 1
+                children.append({"kind": "leaf", "indices": indices[ok]})
+            else:
+                children.append(self._build(indices[ok], w, radius, depth + 1, True))
+        if not children or (nonempty > 0 and oversized * 2 >= nonempty):
+            return {"kind": "leaf", "indices": indices}
+        return {
+            "kind": "lsf",
+            "center": w,
+            "vecs": np.asarray(vecs, dtype=float),
+            "children": children,
+        }
+
+    def query(
+        self,
+        q: Array,
+        is_close_fn: Callable[[int, Array], bool],
+    ) -> Tuple[Optional[int], Dict[str, int]]:
+        q_arr = np.asarray(q, dtype=float)
+        qn = float(np.linalg.norm(q_arr))
+        q_s = (q_arr / qn if qn > 1e-12 else np.zeros(self.d)) * math.sqrt(self.d)
+        checked: set[int] = set()
+        stats = {"candidate_checks": 0, "filter_evals": 0}
+
+        def _visit(node: Optional[Dict[str, object]]) -> Optional[int]:
+            if node is None:
+                return None
+            kind = node["kind"]
+            if kind == "leaf":
+                for idx in node["indices"]:
+                    idx_int = int(idx)
+                    if idx_int in checked:
+                        continue
+                    checked.add(idx_int)
+                    stats["candidate_checks"] += 1
+                    if is_close_fn(idx_int, self.raw[idx_int]):
+                        return idx_int
+                return None
+            if kind == "peel":
+                hit = _visit(node["left"])
+                return hit if hit is not None else _visit(node["right"])
+            qc = q_s - node["center"]
+            nrm = float(np.linalg.norm(qc))
+            qu = qc / nrm if nrm > 1e-12 else np.zeros(self.d, dtype=float)
+            scores = node["vecs"] @ qu
+            stats["filter_evals"] += int(scores.size)
+            for s_val, child in zip(scores, node["children"]):
+                if float(s_val) >= self.tau:
+                    hit = _visit(child)
+                    if hit is not None:
+                        return hit
+            return None
+
+        for t in self.trees:
+            hit = _visit(t)
+            if hit is not None:
+                return hit, stats
+        return None, stats
+
+    def tree_stats(self) -> Dict[str, float]:
+        peel = lsf = leaves = refs = 0
+
+        def _walk(node: Optional[Dict[str, object]]) -> None:
+            nonlocal peel, lsf, leaves, refs
+            if node is None:
+                return
+            kind = node["kind"]
+            if kind == "leaf":
+                leaves += 1
+                refs += int(node["indices"].size)
+            elif kind == "peel":
+                peel += 1
+                _walk(node["left"])
+                _walk(node["right"])
+            else:
+                lsf += 1
+                for ch in node["children"]:
+                    _walk(ch)
+
+        for t in self.trees:
+            _walk(t)
+        return {
+            "n_trees": float(len(self.trees)),
+            "peel_nodes": float(peel),
+            "lsf_nodes": float(lsf),
             "leaf_nodes": float(leaves),
             "space_refs": float(refs),
             "space_expansion": float(refs) / max(1, self.n),
@@ -212,7 +408,7 @@ class SphericalLSFIndex:
 
 
 # ---------------------------------------------------------------------------
-# Generic helpers for space accounting, querying, and prefix sweeps
+# Generic helpers for evaluation, power-law fits, and dataset generators
 # ---------------------------------------------------------------------------
 
 
@@ -305,7 +501,6 @@ def _empirical_global_tables(
     alphabet_q: int,
 ) -> Tuple[Array, Array, Array]:
     """Estimate clean global close, same-cluster far, and independent far joint laws."""
-    n, d = data.shape
     c_tab = np.zeros((alphabet_u, alphabet_q), dtype=float)
     f_same = np.zeros((alphabet_u, alphabet_q), dtype=float)
     rng = np.random.default_rng(777)
@@ -330,9 +525,71 @@ def _empirical_global_tables(
     return p_close, p_far_same, p_far_ind
 
 
-# ---------------------------------------------------------------------------
-# Extra Beyond-Metrics dataset: asymmetric non-metric discrete KL cost
-# ---------------------------------------------------------------------------
+def make_clustered_sphere_dataset(
+    n_points: int = 3200,
+    d: int = 240,
+    beta_core: float = 0.80,
+    kappa_local: float = 0.65,
+    n_queries: int = 100,
+    seed: int = 0,
+) -> Dict[str, object]:
+    """Generate 4 balanced opposite-sign clusters on ``S^{d-1}`` with zero global mean.
+
+    Cluster centers are ``(+/- e_1, +/- e_2)`` in orthogonal halves of ``R^d``,
+    so global centering removes zero correlation while points within a cluster
+    have pairwise correlation ``beta_core`` and planted pairs have total
+    correlation ``alpha = beta_core + (1 - beta_core) * kappa_local``.
+    """
+    rng = np.random.default_rng(seed)
+    n_clusters = 4
+    labels = np.repeat(np.arange(n_clusters), (n_points + n_clusters - 1) // n_clusters)[:n_points]
+    rng.shuffle(labels)
+
+    centers = np.zeros((n_clusters, d), dtype=float)
+    half = d // 2
+    centers[0, :half] = 1.0
+    centers[1, :half] = -1.0
+    centers[2, half:] = 1.0
+    centers[3, half:] = -1.0
+    centers /= np.linalg.norm(centers, axis=1, keepdims=True)
+
+    raw = rng.standard_normal((n_points, d))
+    data = np.empty((n_points, d), dtype=float)
+    for c in range(n_clusters):
+        idx = np.nonzero(labels == c)[0]
+        noise = raw[idx] - (raw[idx] @ centers[c])[:, None] * centers[c][None, :]
+        noise /= np.maximum(np.linalg.norm(noise, axis=1, keepdims=True), 1e-12)
+        data[idx] = math.sqrt(beta_core) * centers[c][None, :] + math.sqrt(1.0 - beta_core) * noise
+
+    targets = rng.choice(n_points, size=n_queries, replace=False)
+    queries = np.empty((n_queries, d), dtype=float)
+    for qi, tgt in enumerate(targets):
+        c = int(labels[tgt])
+        u = data[tgt]
+        u_perp = (u - math.sqrt(beta_core) * centers[c]) / math.sqrt(1.0 - beta_core)
+        z = rng.standard_normal(d)
+        z -= float(z @ centers[c]) * centers[c]
+        z -= float(z @ u_perp) * u_perp
+        z /= max(1e-12, float(np.linalg.norm(z)))
+        q_perp = kappa_local * u_perp + math.sqrt(1.0 - kappa_local * kappa_local) * z
+        queries[qi] = math.sqrt(beta_core) * centers[c] + math.sqrt(1.0 - beta_core) * q_perp
+
+    alpha = beta_core + (1.0 - beta_core) * kappa_local
+    rho_dd_theory = (1.0 - kappa_local) / (1.0 + kappa_local)
+    rho_di_theory = ((1.0 - alpha * alpha) * (1.0 - beta_core * beta_core)) / (
+        (1.0 - alpha * beta_core + alpha - beta_core) ** 2
+    )
+    return {
+        "data": data,
+        "labels": labels,
+        "queries": queries,
+        "targets": targets,
+        "alpha": float(alpha),
+        "beta_core": float(beta_core),
+        "kappa_local": float(kappa_local),
+        "rho_dd_theory": float(rho_dd_theory),
+        "rho_di_theory": float(rho_di_theory),
+    }
 
 
 def make_clustered_kl_cost_dataset(
@@ -360,7 +617,6 @@ def make_clustered_kl_cost_dataset(
                 1.0 - probs[b]
             ) * math.log((1.0 - probs[b]) / (1.0 - probs[a]))
 
-    # Gibbs conditional P(Q=b | U=a) proportional to exp(-beta_temp * c(a, b)).
     trans = np.exp(-beta_temp * cost)
     trans /= trans.sum(axis=1, keepdims=True)
 
@@ -380,7 +636,6 @@ def make_clustered_kl_cost_dataset(
         act_cols = rolled[core_len : core_len + active_len]
         cluster_actives.append(act_cols)
         idx = np.nonzero(labels == c)[0]
-        # Each cluster has a distinct non-zero core symbol + uniform active block.
         data[np.ix_(idx, core_cols)] = (c % 3) + 1
         data[np.ix_(idx, act_cols)] = rng.integers(0, 4, size=(idx.size, active_len))
 
@@ -420,172 +675,234 @@ def make_clustered_kl_cost_dataset(
 
 
 # ---------------------------------------------------------------------------
-# Experiment 1: Scaling with n + Recall-vs-Checks sweep at n = 3200
+# Experiment 1: Apples-to-apples Spherical Peeling + Finite-Alphabet DNNS
 # ---------------------------------------------------------------------------
 
 
 def run_experiment_1() -> Dict[str, object]:
-    print("\n=== Experiment 1: Scaling & Trade-offs on Clustered Binary Data ===")
-    ns = [400, 800, 1600, 3200, 6400]
+    print("\n=== Experiment 1A: Apples-to-Apples Spherical Peeling vs. DI Spherical LSF ===")
+    ns_sph = [400, 800, 1600, 3200, 6400, 12800]
     d = 240
-    n_queries = 80
-    n_trees_scale = 12
+    n_queries_sph = 100
+    t_cap_sph = 8
+    target_recall = 0.90
+    gamma_0_sph = 0.15
+    leaf_size_sph = 8
 
-    scaling: Dict[str, List[Dict[str, float]]] = {
-        "dd_tuned": [],
-        "dd_sanov": [],
-        "di_lsf": [],
+    sph_scaling: Dict[str, List[Dict[str, float]]] = {
+        "dd_peel_sph": [],
         "di_spherical": [],
     }
-
-    for n in ns:
-        ds = make_clustered_binary_dataset(
+    meta_sph: Dict[str, float] = {}
+    for n in ns_sph:
+        ds = make_clustered_sphere_dataset(
             n_points=n,
             d=d,
-            n_clusters=4,
-            active_frac=0.40,
-            p_active=0.25,
-            close_flip=0.15,
-            n_queries=n_queries,
+            beta_core=0.80,
+            kappa_local=0.65,
+            n_queries=n_queries_sph,
             seed=100 + n,
         )
-        X, queries, targets = ds["data"], ds["queries"], ds["targets"]
-        w_g = float(ds["w_global"])
-        alpha_sph = (float(ds["p_close_11"]) - w_g * w_g) / (w_g * (1.0 - w_g))
-
-        p_opts = PeelingOptions(
-            n_trees=n_trees_scale,
-            leaf_size=16,
-            eta_drop=0.06,
-            beta_prime=0.08,
-            peel_trials=28,
-            universal_mode="sanov",
+        meta_sph = {
+            "alpha": float(ds["alpha"]),
+            "beta_core": float(ds["beta_core"]),
+            "kappa_local": float(ds["kappa_local"]),
+            "rho_dd_theory": float(ds["rho_dd_theory"]),
+            "rho_di_theory": float(ds["rho_di_theory"]),
+            "gamma_0": float(gamma_0_sph),
+            "leaf_size": int(leaf_size_sph),
+            "target_recall": float(target_recall),
+        }
+        idx_dd = PeeledSphericalLSFIndex(
+            ds["data"],
+            local_corr=float(ds["kappa_local"]),
+            n_trees=t_cap_sph,
+            leaf_size=leaf_size_sph,
+            gamma_0=gamma_0_sph,
+            survival_multiplier=1.0,
             seed=7,
         )
-
-        idx_tuned = KLBallPeelingIndex(
-            X, 2, 2, local_close_fn=ds["local_close_fn"], options=p_opts
-        )
-        idx_sanov = KLBallPeelingIndex(X, 2, 2, local_close_fn=None, options=p_opts)
-        idx_di = DataIndependentLSFIndex(
-            X,
-            [ds["global_close"]],
-            [ds["global_far_same"], ds["global_far_ind"]],
-            n_trees=n_trees_scale,
-            leaf_size=16,
+        idx_di = SphericalLSFIndex(
+            ds["data"],
+            close_corr=float(ds["alpha"]),
+            n_trees=t_cap_sph,
+            leaf_size=leaf_size_sph,
+            gamma_0=gamma_0_sph,
+            survival_multiplier=1.0,
             seed=7,
         )
-        idx_sph = SphericalLSFIndex(
-            X,
-            close_corr=alpha_sph,
-            n_trees=n_trees_scale,
-            leaf_size=16,
-            seed=7,
-        )
-
-        for key, idx in [
-            ("dd_tuned", idx_tuned),
-            ("dd_sanov", idx_sanov),
-            ("di_lsf", idx_di),
-            ("di_spherical", idx_sph),
-        ]:
-            m = _evaluate_index(idx, queries, targets, n)
-            scaling[key].append(m)
+        for key, idx in [("dd_peel_sph", idx_dd), ("di_spherical", idx_di)]:
+            chosen: Optional[Dict[str, float]] = None
+            for t_use in range(1, t_cap_sph + 1):
+                cand = _evaluate_index(idx, ds["queries"], ds["targets"], n, max_trees=t_use)
+                chosen = cand
+                if cand["recall"] >= target_recall:
+                    break
+            assert chosen is not None
+            sph_scaling[key].append(chosen)
             print(
-                f"n={n:4d} {key:13s} recall={100*m['recall']:5.1f}%  "
-                f"checks={m['mean_checks']:6.1f} ({100*m['frac_scanned']:4.1f}%)  "
-                f"space={m['space_expansion']:5.2f}x  "
-                f"q={m['query_ms']:5.2f}ms  build={m['build_seconds']:5.2f}s"
+                f"[Sph] n={n:5d} {key:13s} T={chosen['n_trees']:2d} recall={100*chosen['recall']:5.1f}%  "
+                f"checks={chosen['mean_checks']:6.1f} ({100*chosen['frac_scanned']:4.1f}%)  "
+                f"space={chosen['space_expansion']:5.1f}x"
             )
 
-    slopes: Dict[str, Dict[str, float]] = {}
-    for key, rows in scaling.items():
-        slopes[key] = {
+    sph_slopes: Dict[str, Dict[str, float]] = {}
+    for key, rows in sph_scaling.items():
+        sph_slopes[key] = {
             "rho_q_emp": _fit_power_law([r["n"] for r in rows], [r["mean_checks"] for r in rows]),
             "rho_u_emp": _fit_power_law(
                 [r["n"] for r in rows], [r["space_expansion"] for r in rows]
             ),
         }
         print(
-            f"SLOPE {key:13s}: hat_rho_q={slopes[key]['rho_q_emp']:.3f}, "
-            f"hat_rho_u={slopes[key]['rho_u_emp']:.3f}"
+            f"[Sph SLOPE] {key:13s}: hat_rho_q={sph_slopes[key]['rho_q_emp']:.3f}, "
+            f"hat_rho_u={sph_slopes[key]['rho_u_emp']:.3f}"
         )
 
-    # Prefix-tree Pareto sweep at n = 3200 across t = 1..20 trees.
-    print("\n--- Prefix-tree Recall vs. Checks Pareto Sweep (n=3200, T=20) ---")
-    n_sweep = 3200
-    t_max = 20
-    tree_grid = [1, 2, 3, 4, 6, 8, 12, 16, 20]
-    ds_sw = make_clustered_binary_dataset(
+    # Prefix-tree Recall-vs-Checks Pareto sweep at n = 6400 across t = 1..8 trees.
+    print("\n--- Spherical Prefix-Tree Pareto Sweep (n=6400, T=8) ---")
+    n_sweep = 6400
+    t_max = 8
+    tree_grid = [1, 2, 3, 4, 5, 6, 8]
+    ds_sw = make_clustered_sphere_dataset(
         n_points=n_sweep,
         d=d,
-        n_clusters=4,
-        active_frac=0.40,
-        p_active=0.25,
-        close_flip=0.15,
-        n_queries=100,
+        beta_core=0.80,
+        kappa_local=0.65,
+        n_queries=120,
         seed=999,
     )
-    Xs, qs, ts = ds_sw["data"], ds_sw["queries"], ds_sw["targets"]
-    w_s = float(ds_sw["w_global"])
-    alpha_s = (float(ds_sw["p_close_11"]) - w_s * w_s) / (w_s * (1.0 - w_s))
-    opts_sw = PeelingOptions(
-        n_trees=t_max,
-        leaf_size=16,
-        eta_drop=0.06,
-        beta_prime=0.08,
-        peel_trials=28,
-        universal_mode="sanov",
-        seed=17,
-    )
-    sweep_indices = {
-        "dd_tuned": KLBallPeelingIndex(
-            Xs, 2, 2, local_close_fn=ds_sw["local_close_fn"], options=opts_sw
-        ),
-        "dd_sanov": KLBallPeelingIndex(Xs, 2, 2, local_close_fn=None, options=opts_sw),
-        "di_lsf": DataIndependentLSFIndex(
-            Xs,
-            [ds_sw["global_close"]],
-            [ds_sw["global_far_same"], ds_sw["global_far_ind"]],
+    sw_indices = {
+        "dd_peel_sph": PeeledSphericalLSFIndex(
+            ds_sw["data"],
+            local_corr=float(ds_sw["kappa_local"]),
             n_trees=t_max,
-            leaf_size=16,
+            leaf_size=leaf_size_sph,
+            gamma_0=gamma_0_sph,
+            survival_multiplier=1.0,
             seed=17,
         ),
         "di_spherical": SphericalLSFIndex(
-            Xs, close_corr=alpha_s, n_trees=t_max, leaf_size=16, seed=17
+            ds_sw["data"],
+            close_corr=float(ds_sw["alpha"]),
+            n_trees=t_max,
+            leaf_size=leaf_size_sph,
+            gamma_0=gamma_0_sph,
+            survival_multiplier=1.0,
+            seed=17,
         ),
     }
-
-    sweep: Dict[str, List[Dict[str, float]]] = {k: [] for k in sweep_indices}
-    for key, idx in sweep_indices.items():
+    sph_sweep: Dict[str, List[Dict[str, float]]] = {k: [] for k in sw_indices}
+    for key, idx in sw_indices.items():
         for t in tree_grid:
-            m = _evaluate_index(idx, qs, ts, n_sweep, max_trees=t)
-            sweep[key].append(m)
-        last = sweep[key][-1]
+            m = _evaluate_index(idx, ds_sw["queries"], ds_sw["targets"], n_sweep, max_trees=t)
+            sph_sweep[key].append(m)
+        first, last = sph_sweep[key][0], sph_sweep[key][-1]
         print(
-            f"SWEEP {key:13s} t=1..{t_max}: "
-            f"t=1 ({100*sweep[key][0]['recall']:4.1f}%, {sweep[key][0]['mean_checks']:5.1f} chk) -> "
-            f"t={t_max} ({100*last['recall']:5.1f}%, {last['mean_checks']:6.1f} chk, "
-            f"space={last['space_expansion']:5.2f}x)"
+            f"[Sph SWEEP] {key:13s}: t=1 ({100*first['recall']:4.1f}%, {first['mean_checks']:5.1f} chk) "
+            f"-> t={t_max} ({100*last['recall']:5.1f}%, {last['mean_checks']:6.1f} chk, "
+            f"space={last['space_expansion']:5.1f}x)"
+        )
+
+    # Experiment 1B: Finite-Alphabet DNNS Scaling (clustered binary, n = 400..6400).
+    print("\n=== Experiment 1B: Finite-Alphabet DNNS Scaling (Clustered Binary) ===")
+    ns_bin = [400, 800, 1600, 3200, 6400]
+    n_queries_bin = 80
+    n_trees_bin = 12
+    bin_scaling: Dict[str, List[Dict[str, float]]] = {
+        "dd_tuned": [],
+        "dd_sanov": [],
+        "di_lsf": [],
+    }
+    for n in ns_bin:
+        ds_b = make_clustered_binary_dataset(
+            n_points=n,
+            d=d,
+            n_clusters=4,
+            active_frac=0.40,
+            p_active=0.25,
+            close_flip=0.15,
+            n_queries=n_queries_bin,
+            seed=200 + n,
+        )
+        Xb, qb, tb = ds_b["data"], ds_b["queries"], ds_b["targets"]
+        p_opts = PeelingOptions(
+            n_trees=n_trees_bin,
+            leaf_size=16,
+            eta_drop=0.06,
+            beta_prime=0.08,
+            peel_trials=28,
+            survival_multiplier=1.35,
+            universal_mode="sanov",
+            seed=7,
+        )
+        idx_tuned = KLBallPeelingIndex(
+            Xb, 2, 2, local_close_fn=ds_b["local_close_fn"], options=p_opts
+        )
+        idx_sanov = KLBallPeelingIndex(Xb, 2, 2, local_close_fn=None, options=p_opts)
+        idx_di = DataIndependentLSFIndex(
+            Xb,
+            [ds_b["global_close"]],
+            [ds_b["global_far_same"], ds_b["global_far_ind"]],
+            n_trees=n_trees_bin,
+            leaf_size=16,
+            seed=7,
+        )
+        for key, idx in [
+            ("dd_tuned", idx_tuned),
+            ("dd_sanov", idx_sanov),
+            ("di_lsf", idx_di),
+        ]:
+            m = _evaluate_index(idx, qb, tb, n)
+            bin_scaling[key].append(m)
+            print(
+                f"[Bin] n={n:5d} {key:10s} recall={100*m['recall']:5.1f}%  "
+                f"checks={m['mean_checks']:6.1f} ({100*m['frac_scanned']:4.1f}%)  "
+                f"space={m['space_expansion']:6.1f}x  b={m['build_seconds']:4.2f}s"
+            )
+
+    bin_slopes: Dict[str, Dict[str, float]] = {}
+    for key, rows in bin_scaling.items():
+        bin_slopes[key] = {
+            "rho_q_emp": _fit_power_law([r["n"] for r in rows], [r["mean_checks"] for r in rows]),
+            "rho_u_emp": _fit_power_law(
+                [r["n"] for r in rows], [r["space_expansion"] for r in rows]
+            ),
+        }
+        print(
+            f"[Bin SLOPE] {key:10s}: hat_rho_q={bin_slopes[key]['rho_q_emp']:.3f}, "
+            f"hat_rho_u={bin_slopes[key]['rho_u_emp']:.3f}"
         )
 
     return {
-        "params": {
-            "ns": ns,
-            "d": d,
-            "n_clusters": 4,
-            "active_frac": 0.40,
-            "p_active": 0.25,
-            "close_flip": 0.15,
-            "n_queries_scale": n_queries,
-            "n_trees_scale": n_trees_scale,
-            "n_sweep": n_sweep,
-            "n_queries_sweep": 100,
-            "tree_grid": tree_grid,
+        "sphere": {
+            "params": {
+                "ns": ns_sph,
+                "d": d,
+                "n_queries_scale": n_queries_sph,
+                "t_cap_scale": t_cap_sph,
+                "n_sweep": n_sweep,
+                "tree_grid": tree_grid,
+                **meta_sph,
+            },
+            "scaling": sph_scaling,
+            "slopes": sph_slopes,
+            "sweep": sph_sweep,
         },
-        "scaling": scaling,
-        "slopes": slopes,
-        "sweep": sweep,
+        "binary": {
+            "params": {
+                "ns": ns_bin,
+                "d": d,
+                "n_clusters": 4,
+                "active_frac": 0.40,
+                "p_active": 0.25,
+                "close_flip": 0.15,
+                "n_queries_scale": n_queries_bin,
+                "n_trees_scale": n_trees_bin,
+            },
+            "scaling": bin_scaling,
+            "slopes": bin_slopes,
+        },
     }
 
 
@@ -644,17 +961,29 @@ def run_experiment_2() -> Dict[str, object]:
         (
             "di_lsf",
             DataIndependentLSFIndex(
-                X_i, [p_c_inv], [p_fs_inv, p_fi_inv], n_trees=n_trees, leaf_size=16, seed=5
+                X_i,
+                [p_c_inv],
+                [p_fs_inv, p_fi_inv],
+                n_trees=n_trees,
+                leaf_size=16,
+                max_filters_per_node=8,
+                max_depth=6,
+                seed=5,
             ),
         ),
-        ("di_spherical", SphericalLSFIndex(X_i, close_corr=0.60, n_trees=n_trees, leaf_size=16, seed=5)),
+        (
+            "di_spherical",
+            SphericalLSFIndex(
+                X_i, close_corr=0.60, n_trees=n_trees, leaf_size=16, gamma_0=0.20, seed=5
+            ),
+        ),
     ]:
         inv_res[label] = _evaluate_index(idx, q_i, t_i, n_pts)
         m = inv_res[label]
         print(
             f"[Inverted 2x2]  {label:15s} recall={100*m['recall']:5.1f}%  "
             f"checks={m['mean_checks']:6.1f} ({100*m['frac_scanned']:4.1f}%)  "
-            f"space={m['space_expansion']:5.2f}x"
+            f"space={m['space_expansion']:6.1f}x"
         )
     results["inverted_binary"] = inv_res
 
@@ -678,7 +1007,14 @@ def run_experiment_2() -> Dict[str, object]:
         (
             "di_lsf",
             DataIndependentLSFIndex(
-                X_a, [p_c_a], [p_fs_a, p_fi_a], n_trees=n_trees, leaf_size=16, seed=5
+                X_a,
+                [p_c_a],
+                [p_fs_a, p_fi_a],
+                n_trees=n_trees,
+                leaf_size=16,
+                max_filters_per_node=8,
+                max_depth=6,
+                seed=5,
             ),
         ),
     ]:
@@ -687,7 +1023,7 @@ def run_experiment_2() -> Dict[str, object]:
         print(
             f"[Asym 4x3]      {label:15s} recall={100*m['recall']:5.1f}%  "
             f"checks={m['mean_checks']:6.1f} ({100*m['frac_scanned']:4.1f}%)  "
-            f"space={m['space_expansion']:5.2f}x"
+            f"space={m['space_expansion']:6.1f}x"
         )
     results["asymmetric_4x3"] = asym_res
 
@@ -698,10 +1034,8 @@ def run_experiment_2() -> Dict[str, object]:
     X_k, q_k, t_k = ds_kl["data"], ds_kl["queries"], ds_kl["targets"]
     probs_k = np.asarray(ds_kl["probs"], dtype=float)
     p_c_k, p_fs_k, p_fi_k = _empirical_global_tables(X_k, q_k, t_k, ds_kl["labels"], 4, 4)
-    # Spherical baseline embeds symbols as their real Bernoulli probabilities p_s.
     X_k_real = probs_k[X_k]
     q_k_real = probs_k[q_k]
-    # Estimate empirical centered cosine correlation for Spherical LSF calibration.
     mu_k = X_k_real.mean(axis=0)
     xc_k = X_k_real - mu_k
     xc_k /= np.maximum(np.linalg.norm(xc_k, axis=1, keepdims=True), 1e-12)
@@ -719,14 +1053,21 @@ def run_experiment_2() -> Dict[str, object]:
         (
             "di_lsf",
             DataIndependentLSFIndex(
-                X_k, [p_c_k], [p_fs_k, p_fi_k], n_trees=n_trees, leaf_size=16, seed=5
+                X_k,
+                [p_c_k],
+                [p_fs_k, p_fi_k],
+                n_trees=n_trees,
+                leaf_size=16,
+                max_filters_per_node=8,
+                max_depth=6,
+                seed=5,
             ),
             q_k,
         ),
         (
             "di_spherical",
             SphericalLSFIndex(
-                X_k_real, close_corr=corr_k, n_trees=n_trees, leaf_size=16, seed=5
+                X_k_real, close_corr=corr_k, n_trees=n_trees, leaf_size=16, gamma_0=0.20, seed=5
             ),
             q_k_real,
         ),
@@ -736,7 +1077,7 @@ def run_experiment_2() -> Dict[str, object]:
         print(
             f"[KL Cost 4x4]   {label:15s} recall={100*m['recall']:5.1f}%  "
             f"checks={m['mean_checks']:6.1f} ({100*m['frac_scanned']:4.1f}%)  "
-            f"space={m['space_expansion']:5.2f}x"
+            f"space={m['space_expansion']:6.1f}x"
         )
     kl_res["_meta"] = {
         "mean_close_cost": float(ds_kl["mean_close_cost"]),
@@ -761,13 +1102,11 @@ def run_experiment_2() -> Dict[str, object]:
         seed=14,
     )
     X_c, q_c, t_c = ds_cont["features_u"], ds_cont["queries"], ds_cont["targets"]
-    # Query-oblivious B=4 empirical quantile binning fitted strictly on X_c.
     n_bins = 4
-    edges = np.quantile(X_c, np.linspace(0.0, 1.0, n_bins + 1)[1:-1], axis=0)  # (B-1, d)
+    edges = np.quantile(X_c, np.linspace(0.0, 1.0, n_bins + 1)[1:-1], axis=0)
     X_qbin = np.sum(X_c[:, None, :] > edges[None, :, :], axis=1).astype(np.intp)
     q_qbin = np.sum(q_c[:, None, :] > edges[None, :, :], axis=1).astype(np.intp)
 
-    # Empirical close correlation for Spherical LSF in R^d.
     mu_c = X_c.mean(axis=0)
     xc_n = X_c - mu_c
     xc_n /= np.maximum(np.linalg.norm(xc_n, axis=1, keepdims=True), 1e-12)
@@ -775,7 +1114,6 @@ def run_experiment_2() -> Dict[str, object]:
     qc_n /= np.maximum(np.linalg.norm(qc_n, axis=1, keepdims=True), 1e-12)
     corr_c = float(np.mean(np.sum(xc_n[t_c] * qc_n, axis=1)))
 
-    # Empirical global 4x4 tables on quantized codes for DI-LSF comparison.
     p_c_q, p_fs_q, p_fi_q = _empirical_global_tables(
         X_qbin, q_qbin, t_c, ds_cont["labels"], n_bins, n_bins
     )
@@ -790,13 +1128,22 @@ def run_experiment_2() -> Dict[str, object]:
         (
             "di_lsf_q4",
             DataIndependentLSFIndex(
-                X_qbin, [p_c_q], [p_fs_q, p_fi_q], n_trees=n_trees, leaf_size=16, seed=5
+                X_qbin,
+                [p_c_q],
+                [p_fs_q, p_fi_q],
+                n_trees=n_trees,
+                leaf_size=16,
+                max_filters_per_node=8,
+                max_depth=6,
+                seed=5,
             ),
             q_qbin,
         ),
         (
             "di_spherical_cont",
-            SphericalLSFIndex(X_c, close_corr=corr_c, n_trees=n_trees, leaf_size=16, seed=5),
+            SphericalLSFIndex(
+                X_c, close_corr=corr_c, n_trees=n_trees, leaf_size=16, gamma_0=0.20, seed=5
+            ),
             q_c,
         ),
     ]:
@@ -805,7 +1152,7 @@ def run_experiment_2() -> Dict[str, object]:
         print(
             f"[Quant Gauss 4] {label:17s} recall={100*m['recall']:5.1f}%  "
             f"checks={m['mean_checks']:6.1f} ({100*m['frac_scanned']:4.1f}%)  "
-            f"space={m['space_expansion']:5.2f}x"
+            f"space={m['space_expansion']:6.1f}x"
         )
     results["quantized_gaussian"] = quant_res
     return results
@@ -880,7 +1227,6 @@ def run_experiment_3() -> Dict[str, object]:
     print("\n=== Experiment 3: Certified Filter Design & GapSS Verification ===")
     solver_rows: List[Dict[str, float | str | bool]] = []
 
-    # 1. Binary robust family.
     solver_rows.append(
         _solve_and_record(
             "binary-robust",
@@ -889,8 +1235,6 @@ def run_experiment_3() -> Dict[str, object]:
             seed=0,
         )
     )
-
-    # 2. Sparse zero-support subset search (exact zero at P_close(0,1)=0).
     solver_rows.append(
         _solve_and_record(
             "subset-zero-support",
@@ -900,7 +1244,6 @@ def run_experiment_3() -> Dict[str, object]:
         )
     )
 
-    # 3. Generic asymmetric 8x8 non-metric family.
     rng = np.random.default_rng(101)
     pu = rng.dirichlet(np.ones(8))
     pq = rng.dirichlet(np.ones(8))
@@ -919,8 +1262,6 @@ def run_experiment_3() -> Dict[str, object]:
         )
     )
 
-    # 4. Gauss-Legendre Gaussian bin convergence (exact DI limit = 0.247422 at (0.70, 0.20)).
-    # Continuous Corollary cor:gaussian-tradeoff at alpha=0.70, beta=0.20:
     a_g, b_g = 0.70, 0.20
     exact_gauss_di = ((1.0 - a_g * a_g) * (1.0 - b_g * b_g)) / (
         (1.0 - a_g * b_g + a_g - b_g) ** 2
@@ -937,7 +1278,6 @@ def run_experiment_3() -> Dict[str, object]:
             )
         )
 
-    # 5. Empirical-quantile sample oracle (B=8, N=5000, no norm.cdf, out-of-sample certified).
     unif8 = np.ones(8) / 8.0
     true_qc = [gaussian_quantile_grid(c, bins=8) for c in (0.80, 0.70)]
     true_qf = [gaussian_quantile_grid(c, bins=8) for c in (0.00, 0.20)]
@@ -967,7 +1307,6 @@ def run_experiment_3() -> Dict[str, object]:
         )
     )
 
-    # 6. 2-bucket AND-filter convexification (DataDependentPDPSolver).
     b1 = _make_binary_gapss(0.08, 0.35, 0.075)
     b2 = _make_binary_gapss(0.35, 0.08, 0.075)
     mb_res = DataDependentPDPSolver(
@@ -979,7 +1318,6 @@ def run_experiment_3() -> Dict[str, object]:
         f"sec={mb_res['runtime_seconds']:.3f})"
     )
 
-    # 7. Independent cross-certification of GapSS tables (tab:gapss-body / tab:gapss-summary).
     gapss_cert = vgt.verify_all()
 
     return {

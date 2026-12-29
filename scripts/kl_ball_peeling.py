@@ -1,4 +1,4 @@
-"""Practical 1-Point L2-Ball-or-Filter Peeling & Dimension-Free Feature Peeling.
+"""Practical 1-Point L2-Ball-or-Filter Peeling and continuous-data utilities.
 
 Implements the upgraded data-dependent algorithms of Appendices F--G of
 ``dnns.tex``:
@@ -28,14 +28,11 @@ Implements the upgraded data-dependent algorithms of Appendices F--G of
     ``|U| != |Q|`` channels; or
   - **Tuned 1- or 2-bucket independent-far filters** (when ``local_close_fn``
     is supplied) via ``DataDependentPDPSolver``.
-* **Dimension-Free 1D Feature-Space Peeling (``thm:feature-peeling``,
-  ``lem:explicit-second-order-tilts``, ``cor:quantized-alrw-poly``):**
+* **Experimental continuous-data utility:**
   ``FeatureSpacePeelingIndex`` runs 1-point ``L2^2``-ball peeling directly in
-  ``H_{1,d} = R^d`` on bounded observables ``f(u_i) / B in [-1, 1]`` with a 1D
-  centroid net on ``[-1, 1]`` and explicit affine tilts—achieving the
-  data-dependent Gaussian/ALRW frontier with *zero* dependence on ``|U|`` or
-  ``|Q|`` (including continuous real-valued data and ``B``-bin quantized
-  Gaussians).
+  ``R^d`` on bounded observables, with a 1D centroid net and affine tilts.
+  This implementation is useful for experiments on continuous data, but it is
+  not part of the formal DNNS theorem spine.
 
 Also provides a matching ``DataIndependentLSFIndex`` baseline and clustered
 synthetic dataset generators (binary, inverted/asymmetric multi-alphabet, and
@@ -967,34 +964,6 @@ class KLBallPeelingIndex:
                         + (1.0 - float(sol["lambda_block"])) * float(t2["J_close"]),
                     }
                     configs.append(cfg_item)
-                    comp = _flip_tilt_on_law(laws[b1_local], lb1, la1, max_du)
-                    if comp is not None:
-                        clb, cla, cdu, cdq = comp
-                        configs.append({
-                            "mode": "tilt",
-                            "_local_b1": b1_local,
-                            "_local_b2": b1_local,
-                            "k1": bucket_map[b1_local],
-                            "k2": bucket_map[b1_local],
-                            "lambda_block": 1.0,
-                            "log_b1": clb,
-                            "log_b2": clb,
-                            "log_a1": cla,
-                            "log_a2": cla,
-                            "d_u1": cdu,
-                            "d_u2": cdu,
-                            "d_q1": cdq,
-                            "d_q2": cdq,
-                            "p_close_1": laws[b1_local],
-                            "p_close_2": laws[b1_local],
-                            "rho_u_hat": float(sol["rho_u"]),
-                            "rho_q_hat": float(sol["rho_q"]),
-                            "rho_u1": float(sol["rho_u"]),
-                            "rho_u2": float(sol["rho_u"]),
-                            "rho_q1": float(sol["rho_q"]),
-                            "rho_q2": float(sol["rho_q"]),
-                            "J_close": (1.0 + float(sol["rho_u"])) * cdu,
-                        })
                     self._config_cache[cache_key] = list(configs)
                     return configs
 
@@ -1587,8 +1556,7 @@ class KLBallPeelingIndex:
 
 
 # ---------------------------------------------------------------------------
-# Explicit second-order tilts (lem:explicit-second-order-tilts) &
-# Dimension-free 1D feature-space peeling (thm:feature-peeling)
+# Explicit second-order tilts and the experimental continuous-data utility
 # ---------------------------------------------------------------------------
 
 
@@ -1761,7 +1729,7 @@ def find_dense_l2_ball_1d(
 
 @dataclass
 class FeaturePeelingOptions:
-    """Hyperparameters for ``FeatureSpacePeelingIndex`` (``thm:feature-peeling``)."""
+    """Hyperparameters for the experimental ``FeatureSpacePeelingIndex``."""
 
     n_trees: int = 12
     leaf_size: int = 16
@@ -1816,12 +1784,11 @@ class _FeatureTreeNode:
 
 
 class FeatureSpacePeelingIndex:
-    """Dimension-free 1D feature-space peeling index (``thm:feature-peeling``).
+    """Experimental dimension-free 1D feature-space peeling index.
 
     Operates directly on bounded real-valued observables ``f(u) in [-B, B]^d``
-    and ``g(q) in [-B, B]^d`` with *zero* dependence on alphabet sizes ``|U|``
-    or ``|Q|`` (supporting arbitrary finite, large-alphabet quantized-Gaussian,
-    or continuous data).
+    and ``g(q) in [-B, B]^d`` with no dependence on alphabet sizes. This is an
+    experimental utility for finite, quantized-Gaussian, or continuous data.
 
     Parameters
     ----------
@@ -2121,7 +2088,7 @@ class FeatureSpacePeelingIndex:
         return None, stats
 
     def tree_stats(self) -> Dict[str, float]:
-        """Summarize structural statistics across the built feature-peeling forest."""
+        """Summarize structural statistics across the built continuous-data forest."""
         peel = lsf = leaf = space_refs = max_d = 0
         min_rad = 1.0
 
@@ -2178,10 +2145,10 @@ class DataIndependentLSFIndex:
         leaf_size: int = 16,
         gamma_0: float = 0.20,
         rel_threshold_slack: float = 0.15,
-        survival_multiplier: float = 1.6,
-        max_block_len: int = 24,
-        max_filters_per_node: int = 16,
-        max_depth: int = 16,
+        survival_multiplier: float = 1.15,
+        max_block_len: int = 20,
+        max_filters_per_node: int = 10,
+        max_depth: int = 8,
         seed: int = 0,
     ) -> None:
         self.data = np.asarray(data, dtype=np.intp)
@@ -2212,14 +2179,42 @@ class DataIndependentLSFIndex:
             self.tilt_result = solver.solve()
         t_u = np.asarray(self.tilt_result["T_U"], dtype=float)
         t_q = np.asarray(self.tilt_result["T_Q"], dtype=float)
-        self.log_b = np.log(t_u / solver.p_u)
-        self.log_a = np.log(t_q / solver.p_q)
-        self.d_u = float(self.tilt_result["d_u"])
-        self.d_q = float(self.tilt_result["d_q"])
-        j_c = float(self.tilt_result["J_close"])
-        delta = max(1e-6, float(self.tilt_result["delta"]))
-        self.ell = max(2, min(max_block_len, int(math.ceil(math.log(1.0 / gamma_0) / delta))))
-        p1_est = max(1e-2, math.exp(-self.ell * j_c))
+        lb = np.log(t_u / solver.p_u)
+        la = np.log(t_q / solver.p_q)
+        du = float(self.tilt_result["d_u"])
+        dq = float(self.tilt_result["d_q"])
+
+        # Rescale extreme tilts along their ray so a moderate block length ell
+        # achieves selectivity ~ gamma_0 without discrete lattice collapse.
+        max_du = math.log(1.0 / gamma_0) / 10.0
+        lb, la, du, dq = _rescale_tilt_if_extreme(global_close[0], lb, la, du, dq, max_du)
+        self.log_b = lb
+        self.log_a = la
+        self.d_u = du
+        self.d_q = dq
+        self.ell = max(
+            4, min(max_block_len, int(round(math.log(1.0 / gamma_0) / max(1e-6, du))))
+        )
+
+        # Calibrate thresholds on finite-ell draws from global_close[0] and
+        # estimate exact finite-ell close survival p1 via Monte Carlo.
+        flat = np.asarray(global_close[0], dtype=float).ravel()
+        flat = flat / float(flat.sum())
+        n_q = global_close[0].shape[1]
+        draws = self.rng.choice(flat.size, size=(2000, self.ell), p=flat)
+        su = lb[draws // n_q].mean(axis=1)
+        sq = la[draws % n_q].mean(axis=1)
+        self.thr_u = float(np.quantile(su, 1.0 - gamma_0))
+        self.thr_q = float(np.quantile(sq, 1.0 - gamma_0))
+        if float(np.mean(su >= self.thr_u)) > 0.35:
+            above = su[su > self.thr_u]
+            if above.size > 0:
+                self.thr_u = float(np.min(above))
+        if float(np.mean(sq >= self.thr_q)) > 0.35:
+            above = sq[sq > self.thr_q]
+            if above.size > 0:
+                self.thr_q = float(np.min(above))
+        p1_est = max(0.04, float(np.mean((su >= self.thr_u) & (sq >= self.thr_q))))
         self.n_filt = max(
             2, min(max_filters_per_node, int(math.ceil(survival_multiplier / p1_est)))
         )
@@ -2233,18 +2228,27 @@ class DataIndependentLSFIndex:
         if indices.size <= self.leaf_size or depth >= self.max_depth:
             return {"leaf": True, "indices": indices}
         sub = self.data[indices]
-        thr_u = (1.0 - self.rel_threshold_slack) * self.d_u
         coords = []
         children = []
         cap = int(0.85 * indices.size)
+        nonempty = 0
+        oversized = 0
         for _ in range(self.n_filt):
             s = self.rng.integers(0, self.d, size=self.ell)
-            ok = self.log_b[sub[:, s]].mean(axis=1) >= thr_u
+            ok = self.log_b[sub[:, s]].mean(axis=1) >= self.thr_u
             cnt = int(ok.sum())
-            if 0 < cnt <= cap:
-                coords.append(s)
+            if cnt == 0:
+                continue
+            nonempty += 1
+            coords.append(s)
+            if cnt > cap:
+                # Never silently drop oversized buckets (which destroys recall on
+                # correlated clusters); keep as a leaf child instead.
+                oversized += 1
+                children.append({"leaf": True, "indices": indices[ok]})
+            else:
                 children.append(self._build(indices[ok], depth + 1))
-        if not children:
+        if not children or (nonempty > 0 and oversized * 2 >= nonempty):
             return {"leaf": True, "indices": indices}
         return {"leaf": False, "coords": coords, "children": children}
 
@@ -2256,7 +2260,6 @@ class DataIndependentLSFIndex:
         q_arr = np.asarray(q, dtype=np.intp)
         checked: set[int] = set()
         stats = {"candidate_checks": 0, "filter_evals": 0}
-        thr_q = (1.0 - self.rel_threshold_slack) * self.d_q
 
         def _visit(node: Dict[str, object]) -> Optional[int]:
             if bool(node["leaf"]):
@@ -2271,7 +2274,7 @@ class DataIndependentLSFIndex:
                 return None
             for s, child in zip(node["coords"], node["children"]):
                 stats["filter_evals"] += 1
-                if float(self.log_a[q_arr[s]].mean()) >= thr_q:
+                if float(self.log_a[q_arr[s]].mean()) >= self.thr_q:
                     hit = _visit(child)
                     if hit is not None:
                         return hit
@@ -2464,7 +2467,7 @@ def make_clustered_continuous_dataset(
     n_queries: int = 30,
     seed: int = 0,
 ) -> Dict[str, object]:
-    """Generate a clustered continuous bounded dataset in ``[-B, B]^d`` for ``thm:feature-peeling``.
+    """Generate a clustered continuous bounded dataset in ``[-B, B]^d`` for the experimental continuous-data utility.
 
     Database points live in ``n_clusters`` shifted clusters (creating strong
     positive far correlation within each cluster) plus local i.i.d. bounded

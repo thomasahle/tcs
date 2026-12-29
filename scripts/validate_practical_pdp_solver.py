@@ -13,8 +13,8 @@ Verifies:
    1-point L2^2 peeling + tuned tilts & Universal Sanov vs. DataIndependentLSFIndex.
 8. Exact O(|U| log |U|) M-capped KL KKT solver (lem:capped-kl) + permutation-
    invariant Universal Sanov on inverted binary and asymmetric 4x3 channels.
-9. Explicit second-order tilts (lem:explicit-second-order-tilts) and dimension-
-   free 1D FeatureSpacePeelingIndex (thm:feature-peeling) on continuous data.
+9. Explicit second-order tilts and the experimental dimension-free 1D
+   FeatureSpacePeelingIndex on continuous data.
 """
 
 from __future__ import annotations
@@ -238,7 +238,7 @@ def _check_dd_peeling() -> None:
     assert asym_hits / len(ds_asym["queries"]) >= 0.90
     assert float(np.mean(asym_checks)) < 0.35 * len(ds_asym["data"])
 
-    # [8] Explicit second-order tilts (lem:explicit-second-order-tilts) + 1D FeatureSpacePeelingIndex (thm:feature-peeling).
+    # [8] Explicit second-order tilts + experimental 1D FeatureSpacePeelingIndex.
     p_bin = make_binary_correlation(0.60)
     f_std = np.array([-1.0, 1.0])
     # Exact ALRW frontier at rho_0=0.5 is balanced at rho_q = rho_u = 1/3; at rho=0.6 >= rho_0 it beats 1/3 (hits ~0.25).

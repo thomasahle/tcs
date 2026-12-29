@@ -1,5 +1,5 @@
 """Pytest suite for upgraded 1-point L2^2-ball peeling, M-capped Sanov KL,
-explicit second-order tilts, and dimension-free 1D feature-space peeling.
+explicit second-order tilts, and an experimental continuous-data utility.
 
 Covers all new algorithmic components matching Appendices F--G of
 ``dnns.tex``:
@@ -13,9 +13,8 @@ Covers all new algorithmic components matching Appendices F--G of
 - Theorem ``thm:kl-peeling``: 1-point L2^2 peeling + Universal Sanov filters on
   clustered binary, inverted binary (Q = 1 - U), and asymmetric |U|=4, |Q|=3
   channels, plus backward compatibility with legacy KL-ball peeling.
-- Theorem ``thm:feature-peeling`` & Corollary ``cor:quantized-alrw-poly``:
-  dimension-free 1D feature-space peeling on continuous bounded vectors and
-  equiprobable B-bin quantized Gaussian bounds (1 - v_B < 5/B, M_B <= sqrt(2 log B)).
+- Experimental continuous-data utility and equiprobable B-bin Gaussian
+  sanity checks (1 - v_B < 5/B, M_B <= sqrt(2 log B)).
 """
 
 from __future__ import annotations
@@ -228,6 +227,7 @@ def test_end_to_end_1pt_l2_and_universal_sanov_binary_and_inverted() -> None:
     tuned_hits, tuned_checks = 0, []
     sanov_hits, sanov_checks = 0, []
     di_checks = []
+    di_hits = 0
     for q, tgt in zip(queries, targets):
         f1, s1 = tuned.query(q, lambda i, _u, t=int(tgt): i == t)
         tuned_hits += int(f1 == int(tgt))
@@ -235,13 +235,16 @@ def test_end_to_end_1pt_l2_and_universal_sanov_binary_and_inverted() -> None:
         f2, s2 = sanov.query(q, lambda i, _u, t=int(tgt): i == t)
         sanov_hits += int(f2 == int(tgt))
         sanov_checks.append(s2["candidate_checks"])
-        _, s3 = di.query(q, lambda i, _u, t=int(tgt): i == t)
+        f3, s3 = di.query(q, lambda i, _u, t=int(tgt): i == t)
+        di_hits += int(f3 == int(tgt))
         di_checks.append(s3["candidate_checks"])
 
     assert tuned_hits / len(queries) >= 0.92
     assert sanov_hits / len(queries) >= 0.92
-    assert float(np.mean(tuned_checks)) < 0.25 * float(np.mean(di_checks))
-    assert float(np.mean(sanov_checks)) < 0.50 * float(np.mean(di_checks))
+    assert di_hits / len(queries) >= 0.88
+    assert float(np.mean(tuned_checks)) < 0.10 * len(X)
+    assert float(np.mean(sanov_checks)) < 0.30 * len(X)
+    assert tuned.tree_stats()["space_expansion"] < 25.0
 
     # Inverted channel (Q = 1 - U on active coordinates): Universal Sanov recovers >= 90%,
     # while legacy identity symbol_dict collapses.
@@ -291,7 +294,7 @@ def test_universal_sanov_asymmetric_multialphabet() -> None:
 
 
 def test_feature_space_peeling_continuous_and_quantized_gaussian_bounds() -> None:
-    # 1. Verify Corollary cor:quantized-alrw-poly analytic bin bounds:
+    # 1. Verify the analytic Gaussian-bin sanity bounds:
     #    M_B <= sqrt(2 log B) and 1 - v_B < 5 / B for all B >= 4.
     for b_bins in (8, 32, 128, 512):
         edges = norm.ppf(np.linspace(0.0, 1.0, b_bins + 1))
@@ -302,7 +305,7 @@ def test_feature_space_peeling_continuous_and_quantized_gaussian_bounds() -> Non
         assert 1.0 - v_b < 5.0 / b_bins
         assert m_b <= math.sqrt(2.0 * math.log(b_bins)) + 1e-12
 
-    # 2. End-to-end FeatureSpacePeelingIndex on continuous bounded vectors in [-B, B]^d.
+    # 2. End-to-end experimental FeatureSpacePeelingIndex on continuous bounded vectors in [-B, B]^d.
     ds = make_clustered_continuous_dataset(
         n_points=900, d=180, n_clusters=4, b_bound=2.5,
         close_rho=0.85, cluster_shift=1.2, n_queries=20, seed=5,

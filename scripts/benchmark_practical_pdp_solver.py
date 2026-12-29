@@ -277,7 +277,7 @@ def _run_dd_peeling_summary() -> None:
             f"build={index.build_seconds:.3f}s"
         )
 
-    # 4. Asymmetric |U|=4, |Q|=3 universal Sanov + continuous 1D FeatureSpacePeelingIndex.
+    # 4. Asymmetric |U|=4, |Q|=3 universal Sanov + experimental continuous utility.
     ds_asym = make_clustered_asymmetric_dataset(
         n_points=1200, d=240, alphabet_u=4, alphabet_q=3, noise_prob=0.10, n_queries=30, seed=5
     )

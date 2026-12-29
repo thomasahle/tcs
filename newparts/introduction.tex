@@ -4,13 +4,13 @@ In Nearest Neighbor Search (NNS) we preprocess $n$ points $M$ to quickly find a 
 This is solved for a handful of distances---Hamming and spherical Euclidean~\cite{andoni2017optimal}, and set similarity with independent background sets~\cite{ahle2020subsets}---each via custom techniques that do not cover, say, asymmetric learned costs.
 
 We unify these by viewing near-neighbor search as \emph{hypothesis testing} on coordinate histograms.
-For $u\in\U^d$ and $q\in\Q^d$, the empirical joint \emph{type} $\widehat P_{u,q}\in\Delta(\U\times\Q)$ counts coordinate pairs and determines every additive similarity:
+For $u\in\U^d$ and $q\in\Q^d$, the empirical joint \emph{type} $\widehat P_{u,q}\in\Delta(\U\times\Q)$ counts coordinate pairs:
 \[
-   \widehat P_{u,q}(a,b) = \frac{\abs{\set{i\in[d]: u_i=a,\ q_i=b}}}{d},
-   \qquad
-   \sum_{i=1}^d c(u_i,q_i) = d\cdot\E_{\widehat P_{u,q}}[c(U,Q)].
+   \widehat P_{u,q}(a,b) = \frac{\abs{\set{i\in[d]: u_i=a,\ q_i=b}}}{d}.
 \]
 In \emph{distributional near-neighbor search} (DNNS), we fix disjoint compact $\PcloseSet,\PfarSet\subseteq\Delta(\U\times\Q)$: on a worst-case input $(M,q)$, a unique planted point $u_I\in M$ satisfies the close (alternative) hypothesis $\widehat P_{u_I,q}\in\PcloseSet$ while all others satisfy the far (null) hypothesis $\widehat P_{u,q}\in\PfarSet$ (Figure~\ref{fig:intro-overview}).
+Choosing the two sets is the same as choosing a similarity that is a continuous function of the type, together with a gap: close pairs score at most $r_1$ and far pairs at least $r_2>r_1$.
+Sums over coordinates, such as Hamming distance or inner products, are the simplest such functions, but the function need not be linear or come from a metric (see the examples below).
 Locality-sensitive filtering becomes a \emph{decoupled} Neyman--Pearson likelihood-ratio test on random coordinate samples, needing no metric, symmetry, or common alphabet (${\U=\Q}$).
 
 \begin{theorem}[Target data-dependent trade-off; informal]\label{thm:intro-main}
@@ -25,85 +25,62 @@ Define $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ as the set of exponent pa
    \frac{\D{T}{P_w}-\theta\D{T_\Q}{P_{w,\Q}}}{\D{T_\U}{P_{w,\U}}},
 \end{equation}
 where $P_w^\otimes\coloneqq P_{w,\U}\otimes P_{w,\Q}$, $\D{\cdot}{\cdot}$ is relative entropy, and the supremum is over finite mixtures $\{(\pi_w,P_w)\}$ ($\pi_w>0$, $\sum_w\pi_w=1$).
-Every $(\rho_q,\rho_u)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ is achieved by a peeling tree in query time $d\cdot n^{\rho_q+o(1)}$ and space $d\cdot n^{1+\rho_u+o(1)}$ (Theorem~\ref{thm:informal-peeling}); conversely, no aggregate-succinct list-of-points or recursive-tree structure can beat $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ (Theorem~\ref{thm:informal-dd-lower}).
+Every $(\rho_q,\rho_u)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ is achieved by a peeling tree in query time $d\cdot n^{\rho_q+o(1)}$ and space $d\cdot n^{1+\rho_u+o(1)}$ (Theorem~\ref{thm:informal-peeling}); conversely, no aggregate-succinct list-of-points structure, and in particular no resource-bounded Andoni--Razenshteyn public-family hashing scheme, can beat $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ (Theorem~\ref{thm:informal-dd-lower}).
 \end{theorem}
 
 The three layers of~\eqref{eq:intro-main-opt} reflect a minimax game: the adversary splits the coordinates into hidden components $P_w$ whose average is close while their coordinate-wise independent product is far, and the algorithm picks the most informative component $w$ and the best tilted likelihood filter $T\ll P_w$.
-Evaluating~\eqref{eq:intro-main-opt} in full generality is an optimization problem, but it is optimal in our succinct models.  An unrestricted adaptive tree can exploit finite-universe tabulation when $|\Q|^d$ is small enough, so a meaningful extension requires a global description, preprocessing-time, or cell-probe restriction.  Under such restrictions, whether the KL peeling tree admits a matching lower bound remains open.  We solve the optimization in closed form in central cases---recovering the optimal ALRW trade-off on the sphere and Hamming space and the hypercontractive frontier for independent far points---and numerically in many practical cases, including set similarity and arbitrary additive costs.
-
-\paragraph{Example, Hamming space:}
-Take $\U=\Q=\{0,1\}$, $\PcloseSet=\set{P: P(U\ne Q)\le r}$ and $\PfarSet=\set{P: P(U\ne Q)\ge cr}$.
-This is the classical $c$-approximate near-neighbor problem in Hamming space, with the promise that the near neighbor is unique.
-
-\paragraph{Example, inner products on the sphere:}
-Take $\U=\Q=\R$, let $\PcloseSet$ be the laws with $\E[U^2]=\E[Q^2]=1$ and $\E[UQ]\ge\alpha$, and let $\PfarSet$ be those with $\E[UQ]\le\beta$.
-For unit vectors scaled by $\sqrt d$ this is the problem of finding $u$ with $\innerprod{u}{q}\ge\alpha$ when all other points have $\innerprod{u}{q}\le\beta$, which is the same as Euclidean search on the sphere.
-A good way to think about it is the random instance where each coordinate pair is drawn independently from
-\[
-   P_\alpha = \mathcal N\!\left(\svec{0\\0}, \svec{1&\alpha\\\alpha&1}\right),
-\]
-which is the classical hard distribution for this problem~\cite{andoni2017optimal}.
-(Our results are stated for finite alphabets.
-Section~\ref{sec:app-sphere} explains how the sphere is handled, either by quantizing or directly.)
+Evaluating~\eqref{eq:intro-main-opt} in full generality is an optimization problem, but it is optimal in our succinct models.  An unrestricted adaptive tree can exploit finite-universe tabulation when $|\Q|^d$ is small enough, so a meaningful extension requires an anti-tabulation restriction such as a global description bound, a sufficiently restrictive preprocessing-time bound, or a cell-probe model.  Under such restrictions, whether the KL peeling tree admits a matching lower bound remains open.  We solve the optimization in closed form in central cases---recovering the optimal trade-off of Andoni, Laarhoven, Razenshteyn and Waingarten (ALRW)~\cite{andoni2017optimal} on the sphere and Hamming space and the hypercontractive frontier for independent far points---and numerically in many practical cases, including set similarity and arbitrary additive costs.
 
 \paragraph{Example, set similarity:}
 Take $\U=\Q=\{0,1\}$ and fix the marginals to $\operatorname{Bern}(w_u)$ and $\operatorname{Bern}(w_q)$, so data sets have size $w_u d$ and queries have size $w_q d$.
 Let $\PcloseSet=\set{P:P(1,1)\ge w_1}$ and $\PfarSet=\set{P:P(1,1)\le w_2}$.
-This is the $(w_q,w_u,w_1,w_2)$-\textsc{GapSS} problem of~\cite{ahle2020subsets}.
-With $w_1=w_q$ the close set must contain the query, so this includes \emph{subset search}.
+This is the $(w_q,w_u,w_1,w_2)$-\textsc{GapSS} problem of~\cite{ahle2020subsets}; with $w_1=w_q$ the close set must contain the query, so it includes \emph{subset search}.
+Here data dependence beats both of the best earlier methods, Supermajorities and ALRW~\cite{andoni2017optimal}, by up to about a tenth of the exponent (Section~\ref{sec:app-sets}).
 
 \paragraph{Example, arbitrary additive costs:}
 Let $c:\U\times\Q\to\R$ be any function, and take $\PcloseSet=\set{P:\E_P[c(U,Q)]\le r_1}$ and $\PfarSet=\set{P:\E_P[c(U,Q)]\ge r_2}$ for some $r_1<r_2$.
-This covers $\ell_p^p$ distances between vectors with entries in a finite set, KL-divergence-like costs such as $c(a,b)=b\log(b/a)$, and cost tables learned from data.
+This covers $\ell_p^p$ distances between vectors with entries in a finite set, wildcard matching, asymmetric costs such as $c(a,b)=b\log(b/a)$, and cost tables learned from data.
+The cost need not be symmetric or satisfy the triangle inequality, and the exponents can be computed numerically (Section~\ref{sec:app-beyond}).
 
-\paragraph{Non-example, $\ell_\infty$:}
-A strict reader may ask whether $\max_i\abs{u_i-q_i}$ is not also ``coordinate-wise''.
-It depends on the type only through its support:
-\[
-   \norm{u-q}{\infty}=\max\setbuilder{\abs{a-b}}{\widehat P_{u,q}(a,b)>0}.
-\]
-Changing a single coordinate moves the type by only $1/d$ in total variation, but can turn a close pair into a far one.
-Since our close and far families are compact and disjoint, they are separated by a positive total-variation distance, so $\ell_\infty$ is not an instance of DNNS.
-The same goes for any distance that a few coordinates can decide.
-DNNS covers the similarities that are \emph{continuous} functions of the type; that is why our title says ``beyond metrics'' rather than ``all coordinate-wise similarities''.
+\paragraph{Example, the maximum of a few distances:}
+Let each data point be a tuple of $k=O(1)$ binary strings $x_1,\dots,x_k\in\{0,1\}^d$, and likewise the query $y_1,\dots,y_k$.
+Reading a tuple as one string over $\U=\Q=\{0,1\}^k$, the fraction of positions where $x_i$ and $y_j$ differ is a linear function of the type.
+So $\max_i d_H(x_i,y_i)$, or the discrete Fr\'echet distance between two curves with $k$ vertices, is a continuous function of the type, though not a sum over coordinates.
+We show that for every $c>1$ these are no harder than a single Hamming cube, with balanced exponent $\frac1{2c-1}$ (Section~\ref{sec:app-beyond}).
 
 \paragraph{Contributions.}
-In short: when far points are independent of the query, we determine the best exponents for succinct data structures exactly, and data-independent filters achieve them.
-In general, we give a region that a data-dependent algorithm achieves and that no succinct data structure can beat.
+In summary, our results unpack and prove Theorem~\ref{thm:intro-main} in four stages:
 \begin{enumerate}
    \item \emph{Data-independent filters (Section~\ref{sec:filters}).}
    If we sample random coordinates of a pair $(u,q)$, we get i.i.d.\ samples from its type, regardless of how adversarial the input is.
-   This lets us use classical hypothesis tests as filters: keep a point if its sampled coordinates look more like a ``tilted'' distribution than like the background.
-   The resulting exponents are ratios of relative-entropy rates (Theorem~\ref{thm:informal-filters}).
-   This recovers spherical LSF and Supermajorities as special cases.
+   This lets us use classical Neyman--Pearson hypothesis tests as filters: keep a point if its sampled coordinates look more like a ``tilted'' distribution than like the background.
+   The resulting exponents are ratios of relative-entropy rates (Theorem~\ref{thm:informal-filters}), recovering spherical LSF and Supermajorities as special cases.
 
    \item \emph{Lower bounds from hypercontractivity (Section~\ref{sec:hc}).}
    When far points may be independent of the query, no succinct list-of-points data structure can beat the region $\mathcal L(\PcloseSet)$ cut out by the hypercontractive inequalities of the close laws.
-   When the far law \emph{is} independent, the filters of Section~\ref{sec:filters} reach every point of $\mathcal L(\PcloseSet)$, so this is the exact answer in the succinct list-of-points model (Theorem~\ref{thm:informal-independent}).
+   When the far law \emph{is} independent, the filters of Section~\ref{sec:filters} reach every point of $\mathcal L(\PcloseSet)$ (so~\eqref{eq:intro-main-opt} collapses to a single-law optimization without mixtures), giving the exact answer in the succinct list-of-points model (Theorem~\ref{thm:informal-independent}).
 
    \item \emph{Data dependence (Section~\ref{sec:datadep}).}
    When far points can be correlated with the query, looking at the data helps.
-   We define the data-dependent target region
+   Rewriting~\eqref{eq:intro-main-opt} geometrically gives the data-dependent target region
    \[
       \mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)
       = \bigcap_{W}\ \overline{\operatorname{conv}}\bigcup_{w}\mathcal L(\set{P_w}),
    \]
-   where $W$ ranges over ways of writing a close law as a mixture $\sum_w\pi_wP_w$ such that the matching mixture of independent laws $\sum_w\pi_w P_{w,\U}\otimes P_{w,\Q}$ is far.
-   A recursive tree that alternates between peeling off dense balls and applying likelihood filters achieves this region with $n^{o(1)}$ overhead (Theorem~\ref{thm:informal-peeling}), and no succinct data structure, whether a list of cells or a recursive tree, can do better (Theorem~\ref{thm:informal-dd-lower}).
-   The peeling tree itself stores a data-dependent centre at every node, so it is not known to be succinct, and whether data structures like it can beat $\mathcal A_{\mathrm{DD}}$ remains open.
+   where $W=\{(\pi_w,P_w)\}$ ranges over mixtures with $\sum_w\pi_w P_w\in\PcloseSet$ and $\sum_w\pi_w(P_{w,\U}\otimes P_{w,\Q})\in\PfarSet$.
+   A recursive tree that alternates between peeling off dense balls and applying universal likelihood-ratio (KL) filters achieves every pair in $\mathcal A_{\mathrm{DD}}$ with $n^{o(1)}$ overhead (Theorem~\ref{thm:informal-peeling}).
+   The region itself has a pairwise reduction: it is the intersection of the singleton-pair regions over $P\in\PcloseSet$ and $P'\in\PfarSet$ (Proposition~\ref{prop:pairwise-dd}).
+   The fixed-description, entropy-succinct, mutual-information-succinct, and resource-bounded Andoni--Razenshteyn public-family hashing models obey the matching lower bound (Theorems~\ref{thm:informal-dd-lower}, \ref{thm:entropy-succinct-product-lower}, \ref{thm:mutual-information-succinct-product-lower}, and~\ref{thm:ar-style-lower}).
+   The remaining encoding question is whether the routing objects selected by KL peeling can be compiled into the AR public-family model with subpolynomial description and selection budgets.
 
-   \item \emph{Applications (Section~\ref{sec:applications}).}
-   We recover the optimal trade-off $c^2\sqrt{\rho_q}+(c^2-1)\sqrt{\rho_u}=\sqrt{2c^2-1}$ of Andoni, Laarhoven, Razenshteyn and Waingarten (ALRW)~\cite{andoni2017optimal} on the sphere and its analogue for Hamming space.
-   For set similarity search, we strictly improve on both Supermajorities~\cite{ahle2020subsets} and ALRW.
-   For instance, on the sparse benchmark of~\cite{ahle2020subsets} the balanced exponent improves from $0.1134$ to $0.0969$.
+   \item \emph{Solving the optimization in practice (Section~\ref{sec:applications}).}
+   We evaluate~\eqref{eq:intro-main-opt} in closed form to recover the optimal trade-off $c^2\sqrt{\rho_q}+(c^2-1)\sqrt{\rho_u}\ge\sqrt{2c^2-1}$ of ALRW~\cite{andoni2017optimal} on the sphere and its analogue for Hamming space.
+   For any linear-constraint family (including set similarity, Jaccard, wildcards, and arbitrary additive costs), Carath\'eodory's theorem bounds the mixture size and~\eqref{eq:intro-main-opt} can be solved numerically via linear programming and primal--dual optimization.
+   For set similarity search, we strictly improve on both Supermajorities~\cite{ahle2020subsets} and ALRW: for instance, on the sparse benchmark of~\cite{ahle2020subsets} the balanced exponent improves from $0.1103$ (ALRW) and $0.1134$ (Supermajorities) to at most $0.0985$, by a computer-assisted bound, and for Jaccard similarity by up to $9.6\%$ (Section~\ref{sec:app-sets}).
+   For approximate orthogonal vectors we find the optimal balanced exponent $\frac2c-1$ and explicit end points, answering questions of Andoni, Jiang and Zharkov~\cite{andoni2026approximate} for list-of-points structures (Section~\ref{sec:app-ov}).
+   And since the region is decided pair by pair, distances such as the maximum of a few Hamming distances or the discrete Fr\'echet distance between short curves get the exponent $\frac1{2c-1}$ of a single Hamming cube for every $c>1$ (Section~\ref{sec:app-beyond}).
    We also handle arbitrary additive costs and maximum inner product search.
 \end{enumerate}
-
-\paragraph{Random instances.}
-A useful special case to keep in mind is the \emph{planted} version of the problem: the data points are drawn independently from $P_\U^{\otimes d}$, a uniformly random one is chosen as $u_I$, and the query is drawn from $P^{\otimes d}(\cdot\mid u_I)$ for a fixed close law $P$.
-By concentration, the type of the planted pair is close to $P$, and the type of every other pair is close to the independent law $P_\U\otimes P_\Q$.
-This is not quite a valid instance, since types fluctuate by about $d^{-1/2}$, which is why we also define a version of DNNS that tolerates small errors in total variation (Definition~\ref{def:robust-pdp}).
-Random instances are where all our lower bounds come from.
 
 \paragraph{How to read this paper.}
 Sections~\ref{sec:problem}--\ref{sec:applications} explain the problem, the ideas and the main results, stated informally with pointers to the precise versions.
@@ -120,12 +97,18 @@ Smooth trade-offs between query time and space were developed by Kapralov~\cite{
 \paragraph{Data-dependent hashing.}
 Andoni and Razenshteyn~\cite{andoni2015optimal} broke the data-independent barrier on the sphere by recursively peeling off dense clusters.
 Andoni, Laarhoven, Razenshteyn, and Waingarten~\cite{andoni2017optimal} then achieved the optimal data-dependent trade-off, matching a lower bound in the list-of-points model of~\cite{andoni2016tight,andoni2017optimal}.
-Later work extended data-dependent hashing to all symmetric norms~\cite{andoni2018data,andoni2018holder}, while $\ell_\infty$ needs quite different, coordinate-wise techniques~\cite{indyk2001approximate}.
-DNNS is a complementary, distributional view that applies beyond norms and metrics whenever closeness is decided by the type.
+Later work extended data-dependent hashing to general norms: approximation $O(\log d)$ for every $d$-dimensional norm in the cell-probe model, with no bound on the time to build or query the data structure~\cite{andoni2018data}, and then $d^{o(1)}$ approximation with polynomial preprocessing~\cite{andoni2018holder}.
+A recent preprint makes the $O(\log d)$ bound efficient: for every $\gamma\in(0,1)$ it gives $O(\log d/\gamma^2)$-approximate search with space $n^{1+\gamma}$ and query time $n^{\gamma}$, up to $\mathrm{poly}(d)$ factors~\cite{nikolov2026general}.
+Symmetric norms admit $\mathrm{poly}(\log\log n)$-approximate search through embeddings into products of top-$k$ norms~\cite{andoni2017symmetric}, while $\ell_\infty$ needs quite different, coordinate-wise techniques~\cite{indyk2001approximate}.
+These results cover every norm, including $\ell_\infty$, which DNNS does not, but their approximation grows with $d$ or $n$.
+DNNS is a complementary view: it covers the similarities that are continuous functions of the type, metric or not, and finds the exact exponents at constant approximation.
 
-\paragraph{Set similarity and asymmetric search.}
+\paragraph{Set similarity, statistical search, and asymmetric search.}
+Dubiner~\cite{dubiner2010bucketing} studied the \emph{random-instance} nearest-neighbor problem for a general finite-alphabet joint law $P$ with independent far points, obtaining matching information-theoretic bucketing exponents (such as $n^{1/p}$ for balanced binary agreement $p$).
+DNNS extends this distributional perspective to worst-case inputs, the full asymmetric $(\rho_q,\rho_u)$ hypercontractive trade-off, composite families $(\PcloseSet,\PfarSet)$, and correlated far points where data dependence is needed.
 For set similarity, MinHash~\cite{broder1997resemblance}, SimHash~\cite{charikar2002similarity}, and Chosen Path~\cite{christiani2017set} were unified and improved by Supermajorities~\cite{ahle2020subsets}, which is optimal among data-independent methods when far sets are independent of the query.
-Maximum Inner Product Search (MIPS) has been studied through asymmetric LSH, reductions to the sphere, and fine-grained complexity~\cite{shrivastava2014asymmetric,neyshabur2015symmetric,ahle2016complexity}.
+Aamand et al.~\cite{aamand2023data,aamand2024statistical} apply such set-similarity bounds to density estimation (hypothesis selection) from samples; Section~\ref{sec:hc} discusses how our lower bound relates to theirs.
+Maximum Inner Product Search (MIPS) has been studied through asymmetric LSH, norm-ranging reductions to the sphere, and fine-grained complexity~\cite{shrivastava2014asymmetric,neyshabur2015symmetric,ahle2016complexity,yan2018norm}, while Abdullah and Venkatasubramanian~\cite{abdullah2015directed} proved lower bounds for asymmetric Bregman divergences.
 
 \paragraph{Hypercontractivity and large deviations.}
 Our bounds build on the Donsker--Varadhan formula for relative entropy~\cite{donsker1976asymptotic}, the method of types and Sanov's theorem~\cite{sanov1957probability,csiszar2011information}, Sion's minimax theorem~\cite{sion1958general}, and the equivalence between hypercontractive inequalities and relative-entropy inequalities~\cite{nelson1973free,ahlswede1976spreading,borell1982positivity,nair2014equivalent,anantharam2014hypercontractivity,friedgut2015information,polyanskiy2014lecture}.

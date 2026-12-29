@@ -6,7 +6,7 @@ Searches over marginal exponential tilts
     T_Q(q) proportional to P_Q(q) * exp(theta_Q(q)),
 
 to minimize a weighted combination ``weight_q * rho_q + weight_u * rho_u`` of
-the data-independent PDP exponents from Corollary 1 of the compact-type PDP
+the data-independent PDP exponents from Corollary 1 of the DNNS
 paper:
 
     rho_q = (J_close - d_q) / (J_far - d_q),

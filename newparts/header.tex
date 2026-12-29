@@ -18,6 +18,7 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
 
 % Thomas packages
 
@@ -101,6 +102,8 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,decorations.pathreplacing,calc}
+\tikzset{dilsf/.style={black!65, densely dotted, line width=1.2pt}}
+\tikzset{ours/.style={figblue, line width=1.5pt}, alrw/.style={figgreen, dashdotted, line width=1.2pt}, supermaj/.style={figred, dashed, line width=1.2pt}, balanced/.style={black!35, line width=0.6pt}}
 
 % Shared look of the figures in figures/pdp: one colour per method, everywhere.
 \colorlet{figblue}{blue!75!black}    % this paper, close, algorithms

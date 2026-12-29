@@ -1,15 +1,30 @@
-% DNNS in one picture (introduction, Figure fig:intro-overview).  Left: a small dataset
-% and a query.  Middle: the types of two of the pairs as column counts, stacked over a
-% shared axis.  Right: where the types land.  All strings have six ones, so they share
-% their marginals as Definition def:compact-pdp requires.
+% DNNS in one picture (Figure fig:intro-overview, on page 1 below the abstract; input from dnns.tex).  Left: a small dataset
+% and a query.  Data points use the alphabet U = {circle, triangle, hexagon} and queries
+% Q = {circle, triangle, hexagon, square}, to show that DNNS is not about bit strings and
+% that the alphabets can differ.  Middle: the types of two of the pairs, as tables counting
+% the pairs (u_i, q_i); rows are the symbol of u and columns the symbol of q, as in Figure
+% fig:hidden-label.  Right: where the types land.  Every u has each symbol four times and
+% q has each symbol three times, so all points share their marginals as Definition
+% def:compact-pdp requires.  Two misreadings to avoid: close is not "equal" (the planted
+% point equals q in fewer places than u_n does), and far is not "independent of q" (the
+% type of u_n has a clear pattern too, just a different one):
+%   u_2 (planted): counts [[0,3,1,0],[1,0,0,3],[2,0,2,0]], equal to q in 2 places.
+%   u_n (far):     counts [[2,0,2,0],[0,3,0,1],[1,0,1,2]], equal to q in 6 places.
+%   u_1 and u_3 (far) are equal to q in 5 and 2 places.
 % Needs TikZ libraries arrows.meta, shapes.geometric, decorations.pathreplacing.
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[font=\footnotesize,
    % cells are separated by white rules, so the colours carry the structure
    cell/.style={draw=white, line width=0.6pt, minimum width=4mm, minimum height=4mm,
                 inner sep=0pt, font=\scriptsize},
-   key/.style={cell, minimum width=3.6mm, minimum height=3mm, font=\tiny},
+   entry/.style={cell, minimum width=4.4mm, minimum height=3.5mm},
+   % the symbols, each with its own shade
+   sym/.style={draw=black!80, line width=0.5pt, inner sep=0pt},
+   s0/.style={sym, fill=white, circle, minimum size=1.9mm},
+   s1/.style={sym, fill=black!35, regular polygon, regular polygon sides=3, minimum size=2.5mm, yshift=-0.25mm},
+   s2/.style={sym, fill=black!75, regular polygon, regular polygon sides=6, minimum size=2.4mm},
+   s3/.style={sym, fill=white, regular polygon, regular polygon sides=4, minimum size=2.5mm},
    head/.style={font=\footnotesize\bfseries, text=black!75, anchor=base},
    note/.style={font=\scriptsize, text=black!65, anchor=base},
    ring/.style={thick, rounded corners=2pt},
@@ -18,56 +33,54 @@
                 fill=closec, inner sep=1.1pt},
    pfar/.style={circle, fill=farc, inner sep=0pt, minimum size=2.9pt},
 ]
-% cuq is the colour of a column with data symbol u and query symbol q
-\colorlet{c00}{blue!14}\colorlet{c11}{blue!36}
-\colorlet{c01}{red!38}\colorlet{c10}{red!17}
 \colorlet{cq}{black!8}
 \colorlet{closec}{blue!70!black}\colorlet{farc}{red!70!black}
 % ================= the input =================
 \node[head] at (3.2,3.0) {Dataset and query};
-\foreach \y/\lab/\mark/\pairs in {
-   2.20/1/pfar/{0/1,1/1,1/0,0/1,0/0,1/0,1/1,0/0,0/1,1/1,1/0,0/0},
-   1.70/2/pstar/{1/1,1/1,0/0,1/1,1/0,0/0,1/1,0/0,1/1,0/1,0/0,0/0},
-   1.20/3/pfar/{1/1,0/1,1/0,0/1,1/0,0/0,0/1,1/0,1/1,0/1,0/0,1/0},
-   0.32/n/pfar/{1/1,0/1,0/0,1/1,1/0,0/0,0/1,1/0,0/1,1/1,0/0,1/0}} {
+% each entry is symbol/count, where count is the entry of the type that the cell is counted
+% in; it sets the shade, here and in the tables
+\foreach \y/\lab/\mark/\col/\cells in {
+   2.20/1/pfar/red/{1/1,1/1,2/1,1/2,0/2,1/2,0/1,2/1,0/2,2/1,0/1,2/1},
+   1.70/2/pstar/blue/{1/3,2/2,1/1,0/3,2/2,0/3,0/1,1/3,2/2,2/2,1/3,0/3},
+   1.20/3/pfar/red/{0/1,0/1,1/2,2/2,1/2,2/2,2/1,1/1,0/1,1/1,2/1,0/1},
+   0.32/n/pfar/red/{2/2,0/2,2/1,1/3,0/2,1/3,2/1,1/1,0/2,0/2,2/2,1/3}} {
    \node[\mark] at (0.12,\y) {};
    \node at (0.48,\y) {$u_{\lab}$};
-   \foreach \u/\q [count=\i] in \pairs
-      \node[cell, fill=c\u\q] at (0.6+\i*0.4,\y) {$\u$};
+   \foreach \u/\n [count=\i] in \cells {
+      \pgfmathtruncatemacro{\shade}{3+13*\n}
+      \node[cell, fill=\col!\shade] at (0.6+\i*0.4,\y) {};
+      \node[s\u] at (0.6+\i*0.4,\y) {};
+   }
 }
 \node[text=black!65, scale=0.75] at (0.48,0.86) {$\vdots$};
 \node[text=black!65, scale=0.75] at (3.2,0.86) {$\vdots$};
 \node at (0.48,-0.35) {$q$};
-\foreach \q [count=\i] in {1,1,0,1,0,0,1,0,1,1,0,0}
-   \node[cell, fill=cq] at (0.6+\i*0.4,-0.35) {$\q$};
+\foreach \q [count=\i] in {3,2,0,1,0,1,2,3,0,2,3,1} {
+   \node[cell, fill=cq] at (0.6+\i*0.4,-0.35) {};
+   \node[s\q] at (0.6+\i*0.4,-0.35) {};
+}
 \draw[decorate, decoration={brace, mirror, amplitude=3.5pt}, black!55]
    (0.82,-0.62) -- (5.58,-0.62);
 \node[note] at (3.2,-1.27) {$d$ coordinates};
 % the two pairs that are followed through the picture
 \draw[ring, closec] (0.77,1.47) rectangle (5.63,1.93);
 \draw[ring, farc]   (0.77,0.09) rectangle (5.63,0.55);
-% ================= the types: count the columns =================
-\node[head] at (7.75,3.0) {Column counts};
-\foreach \B/\lab/\top/\counts in {1.25/2/2.58/{5,5,1,1}, -0.35/n/0.70/{3,3,3,3}} {
-   \node at (7.75,\top) {$d\cdot\widehat P_{u_{\lab},q}$};
-   \foreach \n [count=\k] in \counts {
-      \pgfmathsetmacro{\x}{6.65+0.44*\k}
-      \pgfmathsetmacro{\h}{\B+0.15*\n}
-      \edef\cc{\ifcase\k\or c00\or c11\or c01\or c10\fi}
-      \fill[\cc] (\x-0.17,\B) rectangle (\x+0.17,\h);
-      \node[font=\tiny, above, inner sep=1.5pt] at (\x,\h) {$\n$};
+% ================= the types: count the pairs =================
+% entry (a,b) sits at x = 7.25 + 0.44 b, y = \Y - 0.35 a
+\node[head] at (7.8,3.0) {Pair counts};
+\foreach \Y/\lab/\col/\counts in {
+   1.88/2/blue/{0/0/0,0/1/3,0/2/1,0/3/0,1/0/1,1/1/0,1/2/0,1/3/3,2/0/2,2/1/0,2/2/2,2/3/0},
+   -0.06/n/red/{0/0/2,0/1/0,0/2/2,0/3/0,1/0/0,1/1/3,1/2/0,1/3/1,2/0/1,2/1/0,2/2/1,2/3/2}} {
+   \node at (7.91,\Y+0.68) {$d\cdot\widehat P_{u_{\lab},q}$};
+   \foreach \a/\b/\n in \counts {
+      \pgfmathtruncatemacro{\shade}{3+13*\n}
+      \node[entry, fill=\col!\shade] at (7.25+0.44*\b,\Y-0.35*\a) {$\n$};
    }
-   \draw[black!60] (6.83,\B) -- (8.67,\B);
+   \foreach \k in {0,1,2}   \node[s\k, scale=0.85] at (6.86,\Y-0.35*\k) {};
+   \foreach \k in {0,1,2,3} \node[s\k, scale=0.85] at (7.25+0.44*\k,\Y+0.32) {};
+   \node[font=\tiny] at (6.84,\Y+0.32) {$u\backslash q$};
 }
-% shared axis: the four kinds of columns
-\foreach \u/\q [count=\k] in {0/0, 1/1, 0/1, 1/0} {
-   \node[key, fill=c\u\q] at (6.65+0.44*\k,-0.55) {$\u$};
-   \node[key, fill=cq]    at (6.65+0.44*\k,-0.85) {$\q$};
-}
-\node[font=\tiny] at (6.7,-0.55) {$u$};
-\node[font=\tiny] at (6.7,-0.85) {$q$};
-\node[note, text=closec] at (7.31,-1.27) {agree};
-\node[note, text=farc]   at (8.19,-1.27) {differ};
+\node[note] at (7.8,-1.27) {darker: more pairs};
 % ================= the promise, in the space of types =================
 \node[head] at (12.1,3.0) {The DNNS promise};
 \draw[black!45, fill=black!3, line join=round]
@@ -86,20 +99,17 @@
                 (11.45,-0.35),(11.95,-0.42),(12.65,0.22)}
    \node[pfar] at \p {};
 % ================= following the two pairs =================
-\draw[arr, closec] (5.63,1.7) to[out=0, in=180] (6.72,1.47);
-\draw[arr, farc]   (5.63,0.32) to[out=0, in=180] (6.72,-0.1);
-\draw[arr, closec] (8.78,1.47) -- (planted);
-\draw[arr, farc]   (8.78,-0.1) -- (far);
+\draw[arr, closec] (5.63,1.7) to[out=0, in=180] (6.66,1.53);
+\draw[arr, farc]   (5.63,0.32) to[out=0, in=180] (6.66,-0.41);
+\draw[arr, closec] (8.83,1.53) -- (planted);
+\draw[arr, farc]   (8.83,-0.41) -- (far);
 \end{tikzpicture}
-\caption{DNNS in one picture.  Each cell of a data point $u_j$ is coloured by the
-pair $(u_{j,i},q_i)$ it forms with the query: blue where they agree, red where
-they differ.  Counting the four kinds of columns gives the \emph{type}
-$\widehat P_{u_j,q}$, a distribution on $\U\times\Q$.  Classical similarities are
-read off the type; the Hamming distance, for instance, is the total height of the
-red bars.  DNNS fixes two disjoint sets of types and promises that the planted
-point (here $u_2$, marked $\bigstar$) has its type in $\PcloseSet$, while every
-other point (red dots) has its type in $\PfarSet$.  Apart from this promise the input is
-arbitrary, and the two sets can have any shape, not just the slabs
-$\set{P(U\ne Q)\le r}$ and $\set{P(U\ne Q)\ge cr}$ of Hamming space.}
+\captionsetup{font=small,skip=4pt}
+\caption{Distributional near-neighbor search (DNNS) in one picture, with $\abs\U=3$ and
+$\abs\Q=4$.  Counting the pairs of symbols $(u_{j,i},q_i)$ gives the \emph{type}
+$\widehat P_{u_j,q}$, a distribution on $\U\times\Q$.  Each symbol of $u_j$ is shaded by the count
+of its pair.  Given $q$, we must find the one point ($u_2$, $\bigstar$) with its type in
+$\PcloseSet$; all others (red dots) have theirs in $\PfarSet$.  These can be any two disjoint
+compact sets, so close need not mean equal: $u_2$ equals $q$ in two places, the far point $u_n$ in six.}
 \label{fig:intro-overview}
 \end{figure}

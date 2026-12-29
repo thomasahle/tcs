@@ -1,34 +1,35 @@
 \section{Introduction}\label{sec:introduction}
 
-In Nearest Neighbor Search (NNS) we are given a set $M$ of $n$ points and want to preprocess it, so that given a query point $q$ we can quickly find the point $u\in M$ closest to $q$.
-In high dimensions there is no efficient exact algorithm, so one usually settles for a \emph{gap} version: if some point is within distance $r$ of $q$, find a point within distance $cr$.
-Locality-sensitive hashing and filtering solve this with query time $n^{\rho_q}$ and space $n^{1+\rho_u}$, and the interesting question is which pairs of exponents $(\rho_q,\rho_u)$ are possible.
+In Nearest Neighbor Search (NNS) we preprocess $n$ points $M$ to quickly find a near neighbor of a query $q$; in high dimensions one studies the gap version with query time $n^{\rho_q}$ and space $n^{1+\rho_u}$, asking which pairs $(\rho_q,\rho_u)$ are possible.
+This is solved for a handful of distances---Hamming and spherical Euclidean~\cite{andoni2017optimal}, and set similarity with independent background sets~\cite{ahle2020subsets}---each via custom techniques that do not cover, say, asymmetric learned costs.
 
-For a handful of distances this question has been answered completely: Hamming and Euclidean distance on the sphere~\cite{andoni2017optimal}, and set similarity with independent background sets~\cite{ahle2020subsets}.
-But every answer came with its own techniques, and they don't tell you what to do if your notion of similarity is, say, an asymmetric cost learned from data.
-
-In this paper we give a single framework that covers all of these, based on the following observation.
-For $u=(u_1,\dots,u_d)\in\U^d$ and $q=(q_1,\dots,q_d)\in\Q^d$, consider the histogram of coordinate pairs,
+We unify these by viewing near-neighbor search as \emph{hypothesis testing} on coordinate histograms.
+For $u\in\U^d$ and $q\in\Q^d$, the empirical joint \emph{type} $\widehat P_{u,q}\in\Delta(\U\times\Q)$ counts coordinate pairs and determines every additive similarity:
 \[
    \widehat P_{u,q}(a,b) = \frac{\abs{\set{i\in[d]: u_i=a,\ q_i=b}}}{d},
-   \qquad (a,b)\in\U\times\Q.
+   \qquad
+   \sum_{i=1}^d c(u_i,q_i) = d\cdot\E_{\widehat P_{u,q}}[c(U,Q)].
 \]
-This is a probability distribution on $\U\times\Q$, called the (empirical joint) \emph{type} of the pair.
-A surprising number of similarity measures only depend on the type:
-\begin{itemize}
-   \item \emph{Hamming distance} is $d\cdot\widehat P_{u,q}(U\ne Q)$.
-   \item The \emph{inner product} of two $\pm1$ vectors is $d\cdot\E_{\widehat P_{u,q}}[UQ]$.
-   \item For sets, encoded as binary vectors, the \emph{intersection size} is $d\cdot\widehat P_{u,q}(1,1)$, and the set sizes are the marginals of the type.
-   \item More generally, any \emph{additive cost} $\sum_i c(u_i,q_i)$ equals $d\cdot\E_{\widehat P_{u,q}}[c(U,Q)]$, whatever the function $c:\U\times\Q\to\R$.
-\end{itemize}
-So rather than fixing a distance function, we describe a near-neighbor problem by two sets of distributions: a family $\PcloseSet$ of ``close'' types and a disjoint family $\PfarSet$ of ``far'' types.
-A dataset $M$ and query $q$ are a valid instance if exactly one point $u_I\in M$ has $\widehat P_{u_I,q}\in\PcloseSet$, and every other point has $\widehat P_{u,q}\in\PfarSet$.
-The goal is to find $u_I$.
-We call this \emph{distributional near-neighbor search} (DNNS); Figure~\ref{fig:intro-overview} shows a small example.
-The input is worst case; ``distributional'' refers to how closeness is specified, not to random data.
-Note also that nothing here needs a metric: the cost can be asymmetric, it doesn't need a triangle inequality, and data points and queries can even live in different alphabets $\U\ne\Q$.
+In \emph{distributional near-neighbor search} (DNNS), we fix disjoint compact $\PcloseSet,\PfarSet\subseteq\Delta(\U\times\Q)$: on a worst-case input $(M,q)$, a unique planted point $u_I\in M$ satisfies the close (alternative) hypothesis $\widehat P_{u_I,q}\in\PcloseSet$ while all others satisfy the far (null) hypothesis $\widehat P_{u,q}\in\PfarSet$ (Figure~\ref{fig:intro-overview}).
+Locality-sensitive filtering becomes a \emph{decoupled} Neyman--Pearson likelihood-ratio test on random coordinate samples, needing no metric, symmetry, or common alphabet (${\U=\Q}$).
 
-\input{figures/pdp/intro_overview}
+\begin{theorem}[Target data-dependent trade-off; informal]\label{thm:intro-main}
+Let $\PcloseSet,\PfarSet\subseteq\Delta(\U\times\Q)$ be disjoint compact sets.
+Define $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ as the set of exponent pairs $(\rho_q,\rho_u)\in\R_{\ge0}^2$ satisfying, for every $\theta\in(0,1)$,
+\begin{equation}\label{eq:intro-main-opt}
+   \theta\rho_q+(1-\theta)(1+\rho_u)
+   \;\ge\;
+   \sup_{\substack{\sum_w\pi_w P_w\in\PcloseSet\\ \sum_w\pi_w P_w^\otimes\in\PfarSet}}
+   \;\min_{w}\;
+   \inf_{\substack{T\ll P_w\\ T_\U\ne P_{w,\U}}}
+   \frac{\D{T}{P_w}-\theta\D{T_\Q}{P_{w,\Q}}}{\D{T_\U}{P_{w,\U}}},
+\end{equation}
+where $P_w^\otimes\coloneqq P_{w,\U}\otimes P_{w,\Q}$, $\D{\cdot}{\cdot}$ is relative entropy, and the supremum is over finite mixtures $\{(\pi_w,P_w)\}$ ($\pi_w>0$, $\sum_w\pi_w=1$).
+Every $(\rho_q,\rho_u)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ is achieved by a peeling tree in query time $d\cdot n^{\rho_q+o(1)}$ and space $d\cdot n^{1+\rho_u+o(1)}$ (Theorem~\ref{thm:informal-peeling}); conversely, no aggregate-succinct list-of-points or recursive-tree structure can beat $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ (Theorem~\ref{thm:informal-dd-lower}).
+\end{theorem}
+
+The three layers of~\eqref{eq:intro-main-opt} reflect a minimax game: the adversary splits the coordinates into hidden components $P_w$ whose average is close while their coordinate-wise independent product is far, and the algorithm picks the most informative component $w$ and the best tilted likelihood filter $T\ll P_w$.
+Evaluating~\eqref{eq:intro-main-opt} in full generality is an optimization problem, but it is optimal in our succinct models.  An unrestricted adaptive tree can exploit finite-universe tabulation when $|\Q|^d$ is small enough, so a meaningful extension requires a global description, preprocessing-time, or cell-probe restriction.  Under such restrictions, whether the KL peeling tree admits a matching lower bound remains open.  We solve the optimization in closed form in central cases---recovering the optimal ALRW trade-off on the sphere and Hamming space and the hypercontractive frontier for independent far points---and numerically in many practical cases, including set similarity and arbitrary additive costs.
 
 \paragraph{Example, Hamming space:}
 Take $\U=\Q=\{0,1\}$, $\PcloseSet=\set{P: P(U\ne Q)\le r}$ and $\PfarSet=\set{P: P(U\ne Q)\ge cr}$.

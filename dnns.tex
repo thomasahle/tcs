@@ -18,7 +18,11 @@ No \emph{succinct} data structure, whose rule for where to store and look for po
 The formula recovers the optimal trade-offs of Andoni et al.\ for the sphere and Hamming space, and strictly improves on the best previous algorithms for set similarity search.
 \end{abstract}
 
-% Compact two-column contents: sections only, so that it fits below the abstract
+% Figure 1 sits on page 1, below the abstract ([H] keeps it from floating away).
+{\setlength{\intextsep}{4pt plus 2pt}\input{figures/pdp/intro_overview}}
+
+\clearpage
+% Compact two-column contents at the top of page 2: sections only; the introduction follows
 \section*{Contents}
 {\hypersetup{linkcolor=black, citecolor=black}
 \setcounter{tocdepth}{1}
@@ -29,7 +33,7 @@ The formula recovers the optimal trade-offs of Andoni et al.\ for the sphere and
 \small\raggedright
 \@starttoc{toc}
 \end{multicols}
-\makeatother}
+\makeatother}\vspace{-6pt}
 
 \input{newparts/introduction}
 \input{newparts/problem}

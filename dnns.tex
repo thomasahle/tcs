@@ -7,16 +7,15 @@
 \maketitle
 \begin{abstract}
 Near-neighbor search is usually studied one metric at a time.
-We instead describe closeness through the histogram of coordinate pairs $(u_i,q_i)$ of a data point $u$ and a query $q$.
-In \emph{distributional near-neighbor search} (DNNS), the histogram of one planted pair lies in a family $\PcloseSet$, and the histogram of every other pair lies in a disjoint family $\PfarSet$; the input is otherwise worst case.
-Hamming distance, inner products, set similarity and arbitrary additive (even asymmetric and non-metric) costs all fit this mould.
+We instead view it as hypothesis testing on the histogram $\widehat P_{u,q}$ of coordinate pairs of a data point $u\in\U^d$ and a query $q\in\Q^d$, which is a distribution on $\U\times\Q$.
+In \emph{distributional near-neighbor search} (DNNS) we preprocess $n$ points to find the one whose histogram with $q$ is in a given set $\PcloseSet$, when all others are in a disjoint set $\PfarSet$.
+The input is otherwise arbitrary: ``distributional'' refers to how closeness is specified, not to random data.
+Hamming distance, inner products on the sphere, set similarity, and any additive cost, even an asymmetric one, all fit this mould.
 
-We characterize the time--space trade-offs that our models permit for DNNS.
-Without looking at the data, likelihood filters achieve exponents given by relative-entropy rates, and when far points are independent of the query this is exactly the hypercontractivity region of the close laws.
-Looking at the data leads to a larger region described by a simple mixture formula.
-A recursive tree that alternates between peeling off dense balls and applying likelihood filters achieves this data-dependent region, and a matching lower bound holds in the succinct list-of-points model.
-The lower bound for unrestricted recursively data-dependent trees is left as a separate model question.
-As applications we recover the optimal trade-offs of Andoni, Laarhoven, Razenshteyn and Waingarten for the sphere and Hamming space, and strictly improve on Supermajorities and ALRW for set similarity search.
+Our data structure mixes two steps: it splits off dense clusters of the data, and it filters the remaining points with Neyman--Pearson tests on randomly sampled coordinates.
+It achieves query time $n^{\rho_q+o(1)}$ and space $n^{1+\rho_u+o(1)}$ for every pair $(\rho_q,\rho_u)$ allowed by a minimax formula in relative entropies (Theorem~\ref{thm:intro-main}).
+No \emph{succinct} data structure, whose rule for where to store and look for points takes $n^{o(1)}$ bits to describe, can beat this formula; ours is not succinct, and whether that can help further is open.
+The formula recovers the optimal trade-offs of Andoni et al.\ for the sphere and Hamming space, and strictly improves on the best previous algorithms for set similarity search.
 \end{abstract}
 
 % Compact two-column contents: sections only, so that it fits below the abstract

@@ -16,7 +16,7 @@ training and data-dependent preprocessing separate from query leakage.
 
 \begin{figure}[h]
    \center
-   \includegraphics[width=.5\textwidth]{figures/hyplsfnn.pdf}
+   \includegraphics[width=.5\textwidth]{../figures/hyplsfnn.pdf}
    \caption{Example of a neural network that samples from a coordinated distribution $\mathcal P \times \mathcal Q$.
       We define two functions $f(x,r), g(y,r) \in [0,1]^d$ that take a data point (possibly of different types) together with a random seed $r\sim\mathcal N(0,I_d)$.
       The functions output discrete probability distributions (for instance after a softmax layer); to sample a key for $x$ we first draw $r$ and then sample from $f(x,r)$.

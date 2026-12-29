@@ -4,8 +4,8 @@ __pycache__/
 .pytest_cache/
 
 # Rules inherited from the root .gitignore of thomasahle/notes, where this
-# project lived until 2026-12-29 (build/hyplsf.pdf and build/decode.pdf are
-# tracked anyway; build/dnns.pdf is the shared local copy and stays untracked)
+# project lived until 2026-12-29 (old/build/hyplsf.pdf and old/build/decode.pdf are
+# tracked anyway; the shared copy of the paper is dnns.pdf in this folder, also tracked)
 build/
 *.aux
 *.toc

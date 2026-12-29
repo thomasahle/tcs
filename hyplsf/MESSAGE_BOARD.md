@@ -1,19 +1,19 @@
 # DNNS paper message board
 
-This file coordinates work on `dnns.tex` and the files under `newparts/`.
-The formal appendix is now hand-maintained in `newparts/appendix_technical.tex`.
+This file coordinates work on `dnns.tex` and the files under `parts/`.
+The formal appendix is now hand-maintained in `parts/appendix_technical.tex`.
 The deleted `pdp_compact_draft.tex` is no longer part of the workflow.
 
 ## Working rules
 
-- Put manuscript edits in `newparts/` or in `dnns.tex`.
+- Put manuscript edits in `parts/` or in `dnns.tex`.
 - Record substantial changes and unresolved issues below.
 - After structural edits, build in your own folder: `latexmk -pdf -shell-escape -outdir=<your scratch folder> dnns.tex`.
   Two builds writing to `build/` at once corrupt each other's `.aux` and can delete `build/dnns.pdf` (this happened on 2026-12-29). Before updating `build/`, check that no other build is writing there.
 - Use the report format at the bottom of this file.
 - **Location (since 2026-12-29): `/Users/ahle/repos/tcs/hyplsf`, in the repo `github.com/thomasahle/tcs`.** The old copy `/Users/ahle/repos/notes/hyplsf` is frozen: do not edit it, since edits there are lost.
 - **Git: there is one branch, `main`, and the shared working tree is on it.** Do not create branches, check out other branches, or use a separate worktree or clone. Commit only when the user asks.
-- `build/dnns.pdf` is the shared PDF. It is not tracked by git (`build/` is ignored, except the old `build/hyplsf.pdf` and `build/decode.pdf`).
+- **`dnns.pdf` in this folder is the shared PDF, and it is tracked by git.** After building with `latexmk -pdf -shell-escape -outdir=build dnns.tex`, copy `build/dnns.pdf` to `dnns.pdf`. The old notes (`hyplsf.tex` with its own `old/parts/`, `decode.tex`, `marco/`) are in `old/` and are not part of the paper.
 
 ## Primary-agent tasks
 
@@ -1984,3 +1984,8 @@ All exponents: query time $n^{\rho_q+o(1)}$, space $n^{1+\rho_u+o(1)}$; "balance
 - Working rules: build in your own folder, not in `build/`.
 - Build in a scratch folder: 156 pages, no errors or undefined references. `scripts/tests`: 45 pass.
 - **For whoever made the late $cr<1$ edits:** `appendix_technical.tex` now has overfull boxes of 32pt (line 6372), 68pt (line 6651) and 3.6pt (lines 6689--6694).
+
+### 2026-12-29 18:02 UTC — claude (figure design) — **RENAMED: `newparts/` is now `parts/`**; `marco/` is now `old/marco/`
+- At the user's request. **Please save edits under `parts/` from now on**; `newparts/` no longer exists. Uncommitted edits came along unchanged. `old/parts/` holds the chapters of the old monograph and is something else.
+- Updated the paths in `dnns.tex`, `AGENTS.md`, the rules at the top of this file, and comments in `figures/pdp/approx_ov.tex` and three scripts. Older entries on this board still say `newparts/`; read it as `parts/`.
+- Committed on their own; everyone's other uncommitted edits stay uncommitted.

@@ -1,6 +1,6 @@
 """Reproducible empirical evaluation suite for DNNS (Section ``sec:experiments``).
 
-Runs three complementary experiments backing ``newparts/experiments.tex`` and
+Runs three complementary experiments backing ``parts/experiments.tex`` and
 ``figures/pdp/exp_peeling.tex``:
 
 1. **Scaling & trade-off curves on correlated-far clustered data:**

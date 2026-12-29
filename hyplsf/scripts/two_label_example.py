@@ -8,7 +8,7 @@ that samples coordinates from two labels (and asks a point to pass on both) can
 reach exponent pairs that neither label reaches.
 
 Examples: the two labels of Figure `fig:hidden-label` (`figures/pdp/hidden_label.tex`,
-each label alone 0.312, both 0.298, which is what `newparts/datadep.tex` quotes),
+each label alone 0.312, both 0.298, which is what `parts/datadep.tex` quotes),
 and instances where half of the coordinates follow a 2x2 law A and the other half
 its transpose.  With V_P(theta) = min of theta*rho_q + (1-theta)*rho_u over L({P}),
 

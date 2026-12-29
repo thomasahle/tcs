@@ -1,0 +1,149 @@
+% The filter (Case 2) step of the peeling tree (Theorem thm:kl-peeling): the universal
+% filter in the space of types, for |U| = 3.
+%
+% All curves and dots are computed by scripts/filter_types_figure.py, which also checks
+% this file against its output.  The triangle has corners (0,0), (4.6,0),
+% (2.3,3.984) for the symbols a, b, c.  The bucket centre is w = (5,4,5)/14, the outer curve
+% is { T : D(T || w) = 0.15 } and the inner one is the level 0.0375.  The three dashed lines
+% are { T : E_T[log(T*/w)] = 0.15 } for three points T* of the outer curve, which they
+% touch there.  The dots are the types of 60 draws of l = 14 coordinates from w (seed 23);
+% a larger dot is a type that was drawn several times.  7 of the 60 have D >= 0.15; the
+% exact probability is 0.121, and e^{-l d} = 0.122.
+% The 24 bars are illustrative: small perturbations of three bucket centres.
+% Needs TikZ libraries arrows.meta, shapes.geometric, decorations.pathreplacing.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+   head/.style={font=\footnotesize\bfseries, text=black!75, anchor=base west},
+   note/.style={font=\scriptsize, text=black!65},
+   inb/.style={circle, inner sep=0pt, fill=black!42},
+   outb/.style={circle, inner sep=0pt, fill=figblue},
+   ctr/.style={circle, inner sep=0pt, minimum size=4.6pt, fill=black, draw=white,
+               line width=0.5pt},
+   smp/.style={isosceles triangle, shape border rotate=-90, fill=figblue, inner sep=0pt,
+               minimum width=1.6mm, minimum height=1.2mm, anchor=center},
+   test/.style={black!70, densely dashed},
+   side/.style={black!70, -{Stealth[length=3.5pt]}},
+   entry/.style={anchor=west, align=left, inner sep=0pt, font=\scriptsize},
+]
+\colorlet{sa}{black!14}\colorlet{sb}{black!38}\colorlet{sc}{black!64}
+% =====================================================================
+% The centre: one distribution per coordinate, sorted into buckets
+% =====================================================================
+\node[head] at (0,4.3) {The centre $w$: a distribution for every coordinate};
+% bar i of a bucket: symbol a up to \a, symbol b up to \ab, symbol c above (height 1.5 cm)
+\foreach \x/\bars in {
+   0.0/{0.363/0.657, 0.362/0.631, 0.377/0.650, 0.382/0.670, 0.334/0.636,
+        0.375/0.649, 0.375/0.634, 0.348/0.667, 0.363/0.668, 0.377/0.683},
+   2.3/{0.719/0.887, 0.703/0.889, 0.725/0.915, 0.707/0.898, 0.683/0.873,
+        0.704/0.908, 0.672/0.910, 0.714/0.896},
+   4.16/{0.090/0.802, 0.081/0.790, 0.114/0.818, 0.110/0.786, 0.107/0.784, 0.079/0.777}} {
+   \foreach \a/\ab [count=\i] in \bars {
+      \pgfmathsetmacro{\l}{\x+0.21*\i-0.11}
+      \fill[sa] (\l,2.2) rectangle (\l+0.18,2.2+1.5*\a);
+      \fill[sb] (\l,2.2+1.5*\a) rectangle (\l+0.18,2.2+1.5*\ab);
+      \fill[sc] (\l,2.2+1.5*\ab) rectangle (\l+0.18,3.7);
+   }
+}
+\draw[decorate, decoration={brace, mirror, amplitude=3pt}, black!55] (0.1,2.1) -- (2.17,2.1);
+\draw[decorate, decoration={brace, mirror, amplitude=3pt}, black!55] (2.4,2.1) -- (4.05,2.1);
+\draw[decorate, decoration={brace, mirror, amplitude=3pt}, black!55] (4.26,2.1) -- (5.49,2.1);
+\node[note, anchor=north] at (1.13,1.97) {bucket $I_1$, mean $\bar w_1$};
+\node[note, anchor=north] at (3.22,1.97) {$I_2$};
+\node[note, anchor=north] at (4.87,1.97) {$I_3$};
+% the sampled coordinates
+\foreach \i in {2,3,5,8,9} \node[smp] at (0.21*\i-0.02,3.85) {};
+% symbols
+\foreach \s/\c/\y in {a/sa/2.45, b/sb/2.95, c/sc/3.45} {
+   \fill[\c] (5.72,\y-0.1) rectangle (5.92,\y+0.1);
+   \node[note, anchor=west] at (5.95,\y) {$\s$};
+}
+% key
+\node[ctr] at (0.12,1.14) {};
+\node[entry] at (0.34,1.14) {the bucket centre $\bar w_1$};
+\node[inb, minimum size=2.6pt] at (0.12,0.76) {};
+\node[entry] at (0.34,0.76) {type of a point of $S$ on the sample (larger: several points)};
+\node[outb, minimum size=2.6pt] at (0.12,0.38) {};
+\node[entry] at (0.34,0.38) {stored: relative entropy from $\bar w_1$ at least $d_u$};
+\draw[test] (0,0) -- (0.24,0);
+\node[entry] at (0.34,0) {one likelihood-ratio test (arrows: accepting side)};
+% =====================================================================
+% The filter in the simplex of types
+% =====================================================================
+\node[head] at (11.4,4.3) {One filter, in $\Delta(\U)$};
+\begin{scope}[xshift=8.55cm, yshift=-0.1cm]
+% stored region: everything outside the relative-entropy ball
+\fill[figblue!11] (0,0) -- (4.6,0) -- (2.3,3.984) -- cycle;
+\filldraw[fill=white, draw=figblue, thick] plot[smooth cycle] coordinates {
+ (3.125,1.423) (3.110,1.508) (3.089,1.591) (3.064,1.671) (3.034,1.750) (3.001,1.826)
+ (2.964,1.901) (2.923,1.974) (2.878,2.045) (2.828,2.115) (2.774,2.183) (2.714,2.249)
+ (2.648,2.311) (2.576,2.368) (2.498,2.418) (2.413,2.458) (2.323,2.485) (2.230,2.498)
+ (2.136,2.494) (2.044,2.475) (1.956,2.442) (1.874,2.398) (1.799,2.347) (1.731,2.291)
+ (1.668,2.232) (1.611,2.172) (1.559,2.110) (1.511,2.048) (1.466,1.985) (1.424,1.921)
+ (1.385,1.856) (1.349,1.790) (1.314,1.722) (1.282,1.652) (1.252,1.579) (1.225,1.502)
+ (1.201,1.423) (1.181,1.339) (1.167,1.252) (1.160,1.161) (1.164,1.069) (1.179,0.977)
+ (1.208,0.887) (1.252,0.804) (1.309,0.729) (1.378,0.665) (1.455,0.612) (1.538,0.568)
+ (1.623,0.535) (1.710,0.509) (1.796,0.490) (1.882,0.477) (1.967,0.469) (2.052,0.465)
+ (2.136,0.466) (2.219,0.472) (2.302,0.481) (2.384,0.495) (2.467,0.513) (2.549,0.537)
+ (2.630,0.566) (2.710,0.602) (2.788,0.646) (2.861,0.697) (2.929,0.757) (2.990,0.825)
+ (3.040,0.900) (3.080,0.982) (3.109,1.068) (3.127,1.157) (3.135,1.247) (3.134,1.335)};
+\draw[black!18] plot[smooth cycle] coordinates {
+ (2.639,1.423) (2.629,1.510) (2.607,1.594) (2.572,1.675) (2.526,1.751) (2.469,1.820)
+ (2.400,1.880) (2.319,1.925) (2.229,1.952) (2.136,1.955) (2.045,1.935) (1.963,1.898)
+ (1.890,1.847) (1.828,1.789) (1.775,1.725) (1.731,1.657) (1.694,1.584) (1.665,1.506)
+ (1.645,1.423) (1.638,1.335) (1.647,1.245) (1.675,1.157) (1.724,1.078) (1.792,1.013)
+ (1.872,0.966) (1.958,0.936) (2.047,0.920) (2.136,0.919) (2.223,0.929) (2.307,0.952)
+ (2.387,0.987) (2.461,1.035) (2.526,1.095) (2.578,1.167) (2.615,1.248) (2.635,1.335)};
+\draw[black!55, line join=round] (0,0) -- (4.6,0) -- (2.3,3.984) -- cycle;
+% three likelihood-ratio tests: half-planes that touch the ball
+\begin{scope}
+\clip (0,0) -- (4.6,0) -- (2.3,3.984) -- cycle;
+\draw[test] (3.745,0.000) -- (2.199,3.808);
+\draw[test] (0.117,0.000) -- (2.541,3.566);
+\draw[test] (4.457,0.000) -- (0.428,0.742);
+\end{scope}
+\draw[side] (3.091,1.770) -- (3.373,1.873);
+\draw[side] (1.420,2.023) -- (1.190,2.216);
+\draw[side] (1.776,0.433) -- (1.673,0.151);
+% sample types: x/y/multiplicity
+\foreach \x/\y/\m in {1.971/1.138/5, 2.300/2.276/1, 2.136/0.854/3, 2.464/1.992/2,
+   1.807/1.423/4, 1.971/1.707/5, 2.793/1.992/1, 2.300/1.707/4, 2.300/1.138/4,
+   2.957/1.707/2, 2.464/0.854/1, 1.479/1.423/1, 1.971/0.569/1, 2.629/1.707/2,
+   1.643/1.707/4, 1.479/0.854/3, 1.807/0.854/3, 1.807/1.992/1, 2.793/1.423/2,
+   1.314/1.138/1, 2.464/1.423/2, 1.643/1.138/1} {
+   \pgfmathsetmacro{\sz}{2.3*sqrt(\m)}
+   \node[inb, minimum size=\sz pt] at (\x,\y) {};
+}
+\foreach \x/\y/\m in {0.986/1.707/1, 1.150/0.854/1, 2.464/0.285/1, 3.286/0.569/1,
+   2.464/2.561/2, 3.286/1.138/1} {
+   \pgfmathsetmacro{\sz}{2.6*sqrt(\m)}
+   \node[outb, minimum size=\sz pt] at (\x,\y) {};
+}
+\node[ctr] at (2.136,1.423) {};
+% corners
+\node[note, anchor=north east] at (0.05,-0.03) {all $a$};
+\node[note, anchor=north west] at (4.55,-0.03) {all $b$};
+\node[note, anchor=south] at (2.3,4.0) {all $c$};
+% the stored region
+\draw[figblue, thin] (3.62,2.66) -- (3.22,2.0);
+\node[font=\scriptsize, text=figblue, anchor=south west, align=left, inner sep=1pt]
+   at (3.45,2.66) {stored in the filter:\\[1pt] $\D{T}{\bar w_1}\ge d_u$};
+\end{scope}
+\end{tikzpicture}
+\caption{A filter of a Case~2 node in the space of types, for an alphabet of
+three symbols.  \emph{Left:} the centre $w$ of a node holds one distribution
+per coordinate (a stacked bar).  Coordinates with similar distributions form a
+bucket.  \emph{Right:} a filter samples $\ell$ coordinates from a bucket (blue
+marks) and looks at the type of each point on the sample, which is a point of
+the simplex $\Delta(\U)$.  It stores the points whose type lies outside the
+relative-entropy ball $\set{T:\D{T}{\bar w_1}<d_u}$.  Among points that look
+like draws from the centre, such as the 60 shown here with $\ell=14$, this is
+about an $e^{-\ell d_u}$ fraction.  Each dashed line is the boundary of one
+likelihood-ratio test of Section~\ref{sec:filters}, and the region outside the
+ball is the union of all such tests.  This is what makes the filter universal:
+it catches the planted point whichever way it deviates from the centre.  The
+query is tested in the same way, against its own type on the
+bucket~\eqref{eq:routing-rule}.  The theorem also caps the likelihood ratios
+(Lemma~\ref{lem:capped-kl}) and may mix two buckets; neither is shown.}
+\label{fig:filter-types}
+\end{figure}

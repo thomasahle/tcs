@@ -1,0 +1,134 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.3in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[UKenglish]{babel}
+
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+%\usepackage{nath}
+\usepackage{subcaption}
+\usepackage[T1]{fontenc}
+
+% One counter for everything, numbered by section, so that numbers are easy to find
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+% Thomas packages
+
+\usepackage{todonotes}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage[hypertexnames=false]{hyperref}
+\usepackage[nameinlink]{cleveref}
+\DeclareMathAlphabet{\mathpzc}{OT1}{pzc}{m}{it}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{float}
+\usepackage[newfloat]{minted}
+\usepackage{upquote}
+\usepackage{inconsolata}
+
+\usemintedstyle{friendly}
+\setminted{
+  fontsize=\small,
+  breaklines,
+  autogobble,
+  linenos,
+  frame=lines
+}
+
+\DeclareMathOperator{\poly}{poly}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\asvec}{vec}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\Var}{Var}
+% Allow page break in align
+\allowdisplaybreaks
+
+
+\usepackage[showonlyrefs]{mathtools}
+\DeclarePairedDelimiterX{\infdivx}[2]{(}{)}{#1 \,\delimsize\|\, #2}
+\DeclareMathOperator*{\Div}{D}
+\newcommand{\D}{\Div\infdivx}
+\DeclareMathOperator*{\smallDiv}{d}
+\newcommand{\di}{\smallDiv\infdivx}
+\DeclareMathOperator*{\h}{h}
+
+% Jakob packages
+\newcommand{\eps}{\varepsilon}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\Q}{\mathcal{Q}}
+
+% Shortcuts
+\newcommand{\Pclose}{P_\text{close}}
+\newcommand{\Pfar}{P_\text{far}}
+
+
+\newcommand{\ep}[2][]{\E\limits_{#1}\!\left[ #2 \right]}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\set}[1]{\left\{ #1 \right\}}
+\newcommand{\setbuilder}[2]{\left\{ #1 \; \middle\vert \; #2 \right\}}
+\newcommand{\norm}[2]{\left\| #1 \right\|_{#2}}
+\newcommand{\innerprod}[2]{\left\langle #1, \; #2 \right\rangle}
+
+\newcommand{\Prp}[1]{\Pr\!\left[#1 \right]}
+\newcommand{\Prpcond}[2]{\Pr\!\left[#1 \; \middle| \; #2 \right]}
+\DeclareMathOperator*{\E}{E}
+\newcommand{\Epcond}[2]{\E\!\left[#1 \; \middle| \; #2 \right]}
+
+\newcommand{\br}[1]{\left( #1 \right)}
+
+
+\newcommand{\smat}[1]{\left[\begin{smallmatrix}#1\end{smallmatrix}\right]}
+\newcommand{\svec}[1]{[\begin{smallmatrix}#1\end{smallmatrix}]}
+
+% --- Additions for the DNNS paper (dnns.tex) ---
+\setlength{\emergencystretch}{2em}
+\usepackage{array}
+\usepackage{booktabs}
+% Coloured link text instead of frames
+\colorlet{linkblue}{blue!50!black}
+\hypersetup{colorlinks=true, linkcolor=linkblue, citecolor=linkblue, urlcolor=linkblue}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,decorations.pathreplacing,calc}
+\tikzset{dilsf/.style={black!65, densely dotted, line width=1.2pt}}
+\tikzset{ours/.style={figblue, line width=1.5pt}, alrw/.style={figgreen, dashdotted, line width=1.2pt}, supermaj/.style={figred, dashed, line width=1.2pt}, balanced/.style={black!35, line width=0.6pt}}
+
+% Shared look of the figures in figures/pdp: one colour per method, everywhere.
+\colorlet{figblue}{blue!75!black}    % this paper, close, algorithms
+\colorlet{figred}{red!70!black}      % Supermajorities, far, lower bounds
+\colorlet{figgreen}{green!50!black}  % ALRW, applications
+\pgfplotsset{
+   tradeoff/.style={
+      axis lines*=left, axis line style={black!60}, tick style={black!60},
+      tick align=outside, major tick length=3pt,
+      grid=major, grid style={black!8}, axis on top=false,
+      xlabel={query exponent $\rho_q$}, ylabel={space exponent $\rho_u$},
+      label style={font=\footnotesize}, tick label style={font=\scriptsize},
+      legend style={font=\footnotesize, draw=none, fill=none, cells={anchor=west},
+                    row sep=1pt},
+      clip mode=individual,
+   },
+   ours/.style={figblue, line width=1.5pt},
+   alrw/.style={figgreen, dashdotted, line width=1.2pt},
+   supermaj/.style={figred, dashed, line width=1.2pt},
+   dilsf/.style={black!65, densely dotted, line width=1.2pt},
+   balanced/.style={black!35, line width=0.6pt},
+}
+
+\newcommand{\PcloseSet}{\mathcal P_{\mathrm{close}}}
+\newcommand{\PfarSet}{\mathcal P_{\mathrm{far}}}
+\newcommand{\HC}{\operatorname{HC}}
+\newcommand{\Rate}{\mathsf I}
+\newcommand{\epsd}{\varepsilon_d}

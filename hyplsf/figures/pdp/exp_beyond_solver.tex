@@ -1,0 +1,146 @@
+% Two-panel empirical summary of Experiments 2 and 3:
+%   (a) Beyond-metrics Recall vs. Space Expansion (log x-axis) across 4 tasks
+%   (b) Gauss-Legendre quantization convergence & empirical-quantile sample oracle
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+  % ---- Panel (a): Beyond-metrics Recall vs. Space Expansion ----
+  \begin{semilogxaxis}[
+    name=leftax,
+    width=0.46\textwidth,
+    height=0.39\textwidth,
+    axis lines*=left,
+    axis line style={black!60},
+    tick style={black!60},
+    tick align=outside,
+    major tick length=3pt,
+    grid=major,
+    grid style={black!8},
+    xlabel={space expansion (log scale)},
+    ylabel={recall (\%)},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    xmin=25, xmax=7500,
+    ymin=-4, ymax=108,
+    xtick={30,100,300,1000,3000},
+    xticklabels={$30\times$,$100\times$,$300\times$,$10^3\times$,$3{\cdot}10^3\times$},
+    ytick={0,25,50,75,100},
+    title={\footnotesize (a) Beyond-metrics trade-off ($n{=}1600$)},
+    title style={yshift=-2pt},
+    legend style={at={(0.98,0.10)}, anchor=south east, font=\scriptsize,
+                  draw=none, fill=white, fill opacity=0.88, text opacity=1,
+                  cells={anchor=west}, row sep=1pt},
+  ]
+    % Universal KL peeling across (a) inv, (b) 4x3, (c) KL, (d) quant4
+    \addplot[only marks, mark=*, mark size=2.4pt, figblue] coordinates {
+      (90.2, 97.5)
+      (47.3, 93.8)
+      (47.4, 90.0)
+      (72.8, 62.5)
+    };
+    \addlegendentry{Universal KL peeling}
+
+    % DI-LSF (global oracle) across (a) inv, (b) 4x3, (c) KL, (d) quant4
+    \addplot[only marks, mark=square*, mark size=2.2pt, black!65] coordinates {
+      (186.0,  85.0)
+      (1146.4, 73.8)
+      (1826.4, 71.2)
+      (4401.5, 61.3)
+    };
+    \addlegendentry{DI-LSF (oracle)}
+
+    % DI Spherical LSF where applicable: (a) inv, (c) real p_s, (d) continuous
+    \addplot[only marks, mark=triangle*, mark size=2.6pt, figgreen] coordinates {
+      (472.7,  65.0)
+      (41.3,  100.0)
+      (38.8,  100.0)
+    };
+    \addlegendentry{DI Spherical (where defined)}
+
+    % Identity-tilt collapse on inverted binary
+    \addplot[only marks, mark=x, line width=1.1pt, mark size=2.8pt, figred] coordinates {
+      (87.2, 1.2)
+    };
+    \addlegendentry{Identity-tilt (inverted)}
+
+    % Clean scenario annotations
+    \node[font=\tiny, text=figblue, anchor=west, inner sep=2pt] at (axis cs:96,98.5) {(a)};
+    \node[font=\tiny, text=figblue, anchor=east, inner sep=2pt] at (axis cs:44,94.0) {(b)};
+    \node[font=\tiny, text=figblue, anchor=east, inner sep=2pt] at (axis cs:44,86.5) {(c)};
+    \node[font=\tiny, text=figblue, anchor=south, inner sep=2pt] at (axis cs:72.8,65.5) {(d)};
+
+    \node[font=\tiny, text=black!65, anchor=west, inner sep=2pt] at (axis cs:205,86.5) {(a)};
+    \node[font=\tiny, text=black!65, anchor=south, inner sep=2pt] at (axis cs:1146,77.0) {(b)};
+    \node[font=\tiny, text=black!65, anchor=south, inner sep=2pt] at (axis cs:1826,74.5) {(c)};
+    \node[font=\tiny, text=black!65, anchor=south, inner sep=2pt] at (axis cs:4401,64.5) {(d)};
+
+    \node[font=\tiny, text=figgreen, anchor=south, inner sep=2pt] at (axis cs:472.7,68.0) {(a)};
+    \node[font=\tiny, text=figgreen, anchor=west, inner sep=2pt] at (axis cs:46,102.0) {(c,d)};
+  \end{semilogxaxis}
+
+  % ---- Panel (b): Gauss-Legendre quantization convergence & empirical oracle ----
+  \begin{axis}[
+    at={(leftax.outer east)},
+    anchor=outer west,
+    xshift=10pt,
+    width=0.45\textwidth,
+    height=0.39\textwidth,
+    axis lines*=left,
+    axis line style={black!60},
+    tick style={black!60},
+    tick align=outside,
+    major tick length=3pt,
+    grid=major,
+    grid style={black!8},
+    xlabel={number of quantization bins $B$},
+    ylabel={balanced exponent ($\theta{=}1/2$)},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    xmin=3, xmax=26,
+    ymin=0.238, ymax=0.322,
+    xtick={5,8,10,16,24},
+    ytick={0.24,0.26,0.28,0.30,0.32},
+    title={\footnotesize (b) Quantization convergence ($\alpha{=}0.70$, $\beta{=}0.20$)},
+    title style={yshift=-2pt},
+    legend style={at={(0.97,0.96)}, anchor=north east, font=\scriptsize,
+                  draw=none, fill=white, fill opacity=0.88, text opacity=1,
+                  cells={anchor=west}, row sep=1pt},
+  ]
+    % Exact continuous Gaussian DI limit (Cor. cor:gaussian-tradeoff)
+    \addplot[black!60, densely dotted, line width=1.1pt, domain=3:26, samples=2] {0.247422};
+    \addlegendentry{exact limit ($0.2474$)}
+
+    % Certified primal-dual Gauss-Legendre curve
+    \addplot[ours, mark=*, mark size=2.1pt] coordinates {
+      (5,  0.3132)
+      (10, 0.2668)
+      (16, 0.2552)
+      (24, 0.2509)
+    };
+    \addlegendentry{Gauss--Legendre (cert.)}
+
+    % Empirical 5k-sample quantile oracle (B=8, out-of-sample true obj = 0.2661)
+    \addplot[only marks, mark=diamond*, mark size=2.8pt, figred] coordinates {
+      (8, 0.2661)
+    };
+    \addlegendentry{sample oracle ($N{=}5\text{k}$)}
+
+    \node[font=\tiny, text=figblue, anchor=south, inner sep=2.5pt] at (axis cs:24,0.253) {$0.2509$};
+    \node[font=\tiny, text=figred, anchor=north east, inner sep=2pt] at (axis cs:8.2,0.264) {$0.2661$};
+  \end{axis}
+\end{tikzpicture}
+\caption{Visual summaries of Experiments~2 and~3.
+\emph{Left:} recall vs.\ space expansion across the four beyond-metrics
+scenarios of Table~\ref{tab:exp-beyond} ((a)~inverted binary, (b)~asymmetric
+$4\times 3$, (c)~non-metric KL cost, (d)~$4$-bin quantized Gaussians);
+channel-oblivious universal KL peeling stays in the $47\times$--$90\times$
+space region with $90\%$--$98\%$ recall on~(a)--(c), while identity-tilt
+collapses ($1.2\%$) and global-oracle DI-LSF expands to $186\times$--$4401\times$.
+\emph{Right:} certified balanced exponents from the primal--dual solver on
+$B$-bin Gauss--Legendre discretizations of $(\alpha,\beta)=(0.70,0.20)$
+converging monotonically toward the exact continuous limit $0.2474$
+(Corollary~\ref{cor:gaussian-tradeoff}), alongside the $N=5000$
+empirical-quantile sample oracle at $B=8$ (out-of-sample true objective
+$0.2661$).}
+\label{fig:exp-beyond-solver}
+\end{figure}

@@ -1,0 +1,99 @@
+\input{../header}
+
+\begin{document}
+
+\title{
+   Equivalence between Locality Sensitive Hashing and Hypothesis Testing
+}
+\author{Thomas Dybdahl Ahle, Jakob Bæk Tejs Knudsen}
+\maketitle
+
+\section{The Planted Distribution Problem}
+
+Given a distribution $Q$ over $\R$ we'd like to sample a number of paths $P\sim Q^k$ such that $\sum_i P_i \ge t_q k$.
+This would take a long time, since the event is unlikely.
+Instead we do this:
+Sample $k$ columns of $\Delta$ values from $Q$, called $X_{i,j}$.
+Now define distributions $Q_i'$ over $[\Delta]$ by
+\[Q'_i(j) = \frac{e^{X_{i,j}t_q}}{\sum_{j=1}^\Delta e^{X_{i,j}t_q}}\]
+and sample $P\sim Q_1 \otimes Q_2 \dots \otimes Q_k$.
+
+Intuitively this has the effect that that
+\[
+   E_{j\sim Q'_i}[X_{i,j}]
+   = \sum_j \frac{X_{i,j}e^{X_{i,j}t_q}}{\sum_j e^{X_{i,j}t_q}}
+   = \frac{m_i'(t_q)}{m_i(t_q)}
+\]
+where $m_i(t_q) = \frac{1}{\Delta}\sum_j e^{X_{i,j}t_q}$,
+$E[m_i(t_q)] = \exp(t^2/2)$, and
+$E[m_i'(t_q)] = t\exp(t^2/2)$, so $\frac{m_i'(t_q)}{m_i(t_q)}\approx t_q$.
+We are thus approximately sampling from the original distribution conditioned on the sum of the path being $t_q k$.
+
+Now, assume two points with some distance, giving rise to a joint distribution $(X,Y)$.
+The probability that two distributions share a given path is
+\[
+   \left(
+      E_{X,Y} \sum_{j=1}^\Delta \frac
+      {e^{X_{i,j} t_q + Y_{i,j} t_u}}
+      {\sum_j e^{X_{i,j} t_q} \sum_j e^{Y_{i,j} t_u}}
+   \right)^k
+   =
+   (\Delta p)^k
+\]
+where
+\[
+p = E_{X,Y}\left[\frac
+   {e^{X_{i,j} t_q + Y_{i,j} t_u}}
+   {\sum_j e^{X_{i,j} t_q} \sum_j e^{Y_{i,j} t_u}}
+\right].
+\]
+
+This follows because each column is independent.
+We also don't need to use 2D Chernoff, since we don't care about the sum of the final path.
+We just assume it's probably good.
+
+Sure, but we still need some coordinated sampling.
+Probably some kind of minhash, e.g. probability Minhash.
+In that case we have to compute
+\begin{align}
+   p &
+   = E_{X,Y}\left[\frac {1}
+{\sum_j \exp(\max\{(X_{i,j}-X_{i,0}) t_q,\ (Y_{i,j}-Y_{i,0}) t_u\})}
+\right]
+   \\&\le
+   E_{X,Y}\left[\frac1{\Delta}\exp(-\frac1\Delta \sum_j \max\{(X_{i,j}-X_{i,0}) t_q,\ (Y_{i,j}-Y_{i,0}) t_u\})
+\right]
+\end{align}
+By Jensen: $\frac1\Delta\sum_i e^{x_i} \ge e^{\frac1\Delta \sum_i x_i}$.
+Is this a good approximation?
+For a lower bound we could use
+\[
+\right]
+   \ge
+   E_{X,Y}\left[\frac1{\Delta}\exp(-\max_j \max\{(X_{i,j}-X_{i,0}) t_q,\ (Y_{i,j}-Y_{i,0}) t_u\})
+\right],
+\]
+where we simply replicated the largest element of the sum $\Delta$ times.
+This looks like something that should be approximately tight.
+
+
+Now recall $Y_{j} = \alpha X_{j} + \sqrt{1-\alpha^2} Z_j$.
+We should also have $X_j-X_0 \sim N(0,2)$, where $j\neq 0$.
+
+
+Er der ikke noget galt med min metode lige nu? I at begge "spillere" bruger lige meget tid.
+Der er ikke noget space/time tradeoff jeg kan se...
+Så måske virker metoden kun for $t_q=t_u$?
+Det er i hvert fald værd at prøve at analysere i det specifikke tilfælde.
+
+Måske burde jeg title i forhold til $D(T\mid P)$ lige som i det gamle case.
+Det giver vel noget mening.
+
+Det giver ikke mening. 2d tilt giver kun mening i forhold til analyse, ikke den faktisk variabel, eller hvad?
+
+
+
+
+For a lower bound that a shared path exists, we can use a second moment method.
+
+\end{document}

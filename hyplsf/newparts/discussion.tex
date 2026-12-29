@@ -1,0 +1,59 @@
+\section{Discussion and open problems}\label{sec:discussion}
+
+Formulating near-neighbor search through compact families of empirical joint types separates the promise of the problem from the design of algorithmic filters: scores, likelihood tilts, thresholds and relative-entropy rates belong entirely to the algorithms and their analysis.
+In the independent-far case this yields a complete characterization via hypercontractivity; in the general correlated-far case it yields a universal data-dependent region $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ achieved by recursive 1-point $\ell_2^2$-ball-or-filter peeling.  The matching lower bound is proved for fixed-description, mutual-information-succinct, and resource-bounded Andoni--Razenshteyn public-family structures.  Encoding the full peeling construction in that public-family model remains open.
+
+\subsection{The hypercontractive matrix-norm barrier}
+
+Before listing the remaining open problems, it is worth highlighting a single computational problem that sits underneath both alphabet scaling and frontier computation.
+For any finite joint law $P\in\Delta(\U\times\Q)$ with positive marginals $P_\U,P_\Q$, write $D_\U=\operatorname{diag}(P_\U)$ and $D_\Q=\operatorname{diag}(P_\Q)$ and set the nonnegative matrix $A := D_\Q^{1/r'-1} P^\top D_\U^{-1/s} \ge 0$.
+Under the change of variables $x = D_\U^{1/s} f$, the hypercontractive membership test $(r,s)\in\HC(P)$ is identically the induced matrix-norm inequality
+\[
+   \norm{T_P}{L_s(P_\U)\to L_{r'}(P_\Q)} \le 1
+   \quad\Longleftrightarrow\quad
+   \norm{A}{s\to r'} := \max_{x\ne 0}\frac{\norm{Ax}{r'}}{\norm{x}{s}} \le 1
+   \qquad (1 < s < r' < \infty).
+\]
+For nonnegative matrices $A\ge 0$, computing $\norm{A}{s\to r'}$ exhibits a sharp phase transition: the non-hypercontractive regime $s\ge r'\ge 1$ is tractable in polynomial time~\cite{bhaskara2011approximating}, whereas the hypercontractive regime $1<s<r'<\infty$ (such as the $2\to 4$ norm) is closely tied to the Small-Set Expansion Hypothesis (SSEH) and hypercontractive matrix-norm hardness~\cite{raghavendra2010graph,barak2012hypercontractivity,bhattiprolu2019approximability}.
+
+This single barrier affects the two main open problems of the DNNS framework at once.
+First, by our entropic/minimax duality, even evaluating the single-law independent-far frontier $\mathcal L(\set{P})$---or computing the optimal single-coordinate likelihood tilt $(T_\U,T_\Q)$---is directly equivalent to testing $\norm{T_P}{s\to r'}\le 1$ across $1<s<r'<\infty$; computing $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ adds an outer adversary mixture over hypercontractive atoms $P_w$ on top of that inner oracle.
+Second, the same barrier constrains \emph{algorithmic} scaling in $\abs{\U}$ and $\abs{\Q}$: any list-of-points or LSF algorithm that accepts an $N\times N$ law $P$ (or a full-rank cost table whose local marginals are chosen by the dataset) and runs in $\poly(N)\cdot n^{1+\rho_u+o(1)}$ preprocessing and $\poly(N)\cdot n^{\rho_q+o(1)}$ query time implicitly decides the gap version of $\mathcal L(\set{P})$ in $\poly(N)$ time, by running on a random planted instance of size $n=\poly(N)$ and comparing against our unconditional list-of-points lower bound.
+(Whether the known SSEH reductions---typically stated for signed spectral projectors---can be transferred directly to smooth nonnegative stochastic kernels $T_P$ without single-vertex leakage is itself an intriguing complexity question.)
+
+Separate from this computational barrier is a structural one for \emph{universal} algorithms.
+For arbitrary compact families $\PcloseSet$ (such as hidden bipartitions on $[N]\times[N]$) or worst-case heterogeneous coordinate marginals $w_1,\dots,w_d\in\Delta(\U)$, both covering $\Delta(\U)$ in total variation and running channel-oblivious universal KL query tests (whose null statistic $\ell\D{\widehat Q_\ell}{Q}\approx\frac12\chi^2_{\abs{\Q}-1}$ has mean $\approx\abs{\Q}/2$) incur exponential factors in $\abs{\U}+\abs{\Q}$ unless one exploits additional structure---such as low-rank additive costs or the second-order Hilbert bound of Theorem~\ref{thm:alrw-continuous}.
+A closely related scaling issue appears in sublinear set similarity ($w_q,w_u,w_1\to 0$, as in~\cite{ahle2020subsets}), where re-encoding a sparse set of density $w$ into blocks trades tiny additive TV separation $\Theta(w)$ for an effective alphabet size $N=\Theta(1/w)$.
+
+\subsection{Open problems}
+
+With this picture in mind, five natural open problems remain.
+
+\begin{enumerate}[label=(\arabic*)]
+   \item \emph{Alphabet scaling, sparse regimes, and general spaces.}
+   For general compact families, the hidden prefactors in Theorem~\ref{thm:kl-peeling} grow exponentially in $\abs{\U}+\abs{\Q}$ through the simplex net $K\le(14/\sigma_{\mathrm{net}})^{\abs{\U}-1}$ on $\Delta(\U)$ and type counting over $\U$ and $\Q$.
+   On the sphere $S^{m-1}$, direct Hilbert peeling (Theorem~\ref{thm:alrw-continuous}) avoids discretization altogether, and on arbitrary measurable spaces our quantization-lifting lemma (Appendix~\ref{sec:quantization-lifting}, Lemma~\ref{lem:quantization-lifting} and Corollary~\ref{cor:quantization-diagonalization}) extends finite-alphabet peeling whenever a refining sequence of separating finite quantizers exists.
+   Clarifying the exact boundary between tractable and intractable alphabet scaling remains open: can one achieve $\poly(\abs{\U},\abs{\Q})$ prefactors (or sublinear-sparsity bounds avoiding $1/w_1$ blowup, perhaps via pure Bregman/KL-ball peeling combined with log-scale bucketing) for structured full-rank additive costs while retaining the full non-Gaussian region $\mathcal A_{\mathrm{DD}}$, or prove an unconditional or SSEH-based hardness barrier for full-rank DNNS?
+   On infinite spaces where no finite separating quantizer with manageable cost exists, extending universal KL filtering via the variational representation $\D{\mu}{R}=\sup_{f\in\mathcal F}\{\int f\,d\mu-\log\int e^f\,dR\}$ over a bounded-entropy function class $\mathcal F$ also remains open.
+
+   \item \emph{Complexity of computing $\mathcal A_{\mathrm{DD}}$ and effective tilt moduli.}
+   In Appendix~\ref{sec:effective-approx} (Theorem~\ref{thm:effective-approx}) we give an effective finite-grid algorithm that approximates bounded-tilt rates and certifies hypercontractivity $\HC(P)$ for fixed finite alphabets, with grid sizes exponential in $\abs{\U}+\abs{\Q}$.
+   Moreover, Lemma~\ref{lem:compact-tilts} establishes the universal dual multiplier bound $\Lambda=1$ for all compact families, Proposition~\ref{prop:semialgebraic-moduli} upgrades every compact semi-algebraic (in particular, polytopal) family to polynomial tilt moduli and $O\bigl(((\log\log n)^4/\log n)^c\bigr)$ overhead across the entire frontier $\partial\mathcal A_{\mathrm{DD}}$, and on correlation-floor families Lemma~\ref{lem:explicit-second-order-tilts} and Corollary~\ref{cor:constructive-rates} make every constant and exponent fully explicit (e.g.\ $c=1/43$ for Hamming and $c=1/37$ for exact-subset \textsc{GapSS}).
+   Determining the exact computational complexity of testing $(r,s)\in\HC(P)$ and approximating $\mathcal A_{\mathrm{DD}}$ as a function of $\abs{\U}$ and $\abs{\Q}$---either via polynomial-time algorithms for natural families or via formal hardness reductions from SSEH / hypercontractive matrix norms---and replacing the existential \L ojasiewicz exponents in Proposition~\ref{prop:semialgebraic-moduli} with explicitly computable boundary constants remain open.
+
+   \item \emph{Encoding KL peeling in the AR public-family model.}
+   The lower bound is now stated directly for the Andoni--Razenshteyn public-family hashing model.  The remaining question is whether the routing objects selected by KL peeling can be compiled into a public family $\mathcal H_n$ with
+   $\log|\mathcal H_n|=n^{o(1)}$, $\log m_n=n^{o(1)}$, and the AR aggregate selection budget, while preserving close-pair survival and both resource exponents up to $n^{o(1)}$ factors.
+   Short local descriptions do not suffice when the selected collection itself can encode the database.  Finite-universe direct addressing gives an explicit obstruction whenever $|\Q|^d$ fits in the space budget.  A cell-probe lower bound would require a separate argument beyond the present list-of-points and public-family models.
+
+   \item \emph{Beyond list-of-points: function inversion and cell-probe lower bounds.}
+   All of our lower bounds hold in list-of-points models, where filter buckets explicitly store references to database points.
+   In the general RAM / cell-probe model, however, McCauley~\cite{mccauley2024improved} showed that black-box Fiat--Naor function inversion can compress ALRW in the near-linear space regime and strictly beat the list-of-points trade-off for Euclidean and Manhattan search.
+   Hajiaghayi and Monemizadeh~\cite{hajiaghayi2026farthest} do the same for dynamic diameter with a sharper accounting; Section~\ref{sec:app-ov} works out what either accounting would give for furthest neighbours and approximate orthogonal vectors.
+   Two complementary problems immediately arise for DNNS: on the upper-bound side, applying function inversion to DNNS likelihood filters and peeling trees to surpass $\mathcal A_{\mathrm{DD}}$ in the low-space regime for general distributional similarities; and on the lower-bound side, proving unconditional \emph{cell-probe} lower bounds directly for compact type families $(\PcloseSet,\PfarSet)$ (extending metric-expansion methods such as~\cite{panigrahy2010lower} beyond metrics and beyond list-of-points).
+
+   \item \emph{Few-coordinate distances and single-letter collapse criteria.}
+   In Appendix~\ref{sec:di-correlated} we settle the data-independent correlated-far frontier via the exact multi-letter characterization $\mathcal A_{\mathrm{DI}}^{(\infty)}(\PcloseSet,\PfarSet)$ (Theorem~\ref{thm:di-multiletter}) and show that $k=2$ filters can already strictly outperform all single-coordinate score filters (Proposition~\ref{prop:di-k2-separation}), while independent far laws collapse the hierarchy to $k=1$; characterizing exactly which correlated families $\PfarSet$ collapse to a bounded $k$ (or admit a single-letter formula) remains an interesting structural question.
+   More broadly, combining empirical-type peeling with coordinate-wise heavy-hitter peeling for distances that a few coordinates can decide---such as $\ell_\infty$~\cite{indyk2001approximate} or spiky $\ell_p$ ($p>2$)---remains an inviting direction.
+   The recent general-norm algorithm of~\cite{nikolov2026general} suggests one route: its tree nodes need only that near pairs are rarely separated, together with balance, and no far family at all.
+\end{enumerate}

@@ -1,0 +1,65 @@
+% Certified strict separation on GapSS, Theorem thm:gapss-strict-separation(iii):
+% (w_q,w_u,w_1,w_2) = (1/4, 1/2, 1/4, 3/16), c_* = 1/5, theta = 3/5, V_0 = 2/5.
+%   DD inner bound L_Gauss(sqrt(c_*)):  sqrt(rq) + sqrt(1/5) sqrt(ru) >= sqrt(4/5).
+%   ALRW region L_Gauss(a_A), a_A = 1/(2 sqrt 3 - 1):  sqrt(rq) + a_A sqrt(ru) >= sqrt(1-a_A^2).
+%   Every score filter (and ALRW): (3/5) rq + (2/5) ru >= 2/5.
+%   Optimal DD point in direction theta: (80/169, 36/169), value 24/65.
+%   The two boundaries cross at sqrt(rq) = (4 sqrt 5 -+ sqrt 2)/13 = 0.579235, 0.796806.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[tradeoff,
+   width=0.72\textwidth, height=0.54\textwidth,
+   xmin=0, xmax=0.9, ymin=0, ymax=1.15,
+   legend style={at={(1.0,1.0)}, anchor=north east},
+]
+% region excluded for conv(ALRW u all score filters): (3/5)x + (2/5)y < 2/5
+\addplot[draw=none, fill=figred!8, forget plot] coordinates {(0,0) (0,1) (0.6667,0)} -- cycle;
+% the part of it that the data-dependent region reaches
+\addplot[draw=none, fill=figblue!30, forget plot, domain=0.579235:0.796806, samples=80, variable=\t]
+   ({\t^2}, {((0.894427 - \t)/0.447214)^2}) -- cycle;
+% DD inner bound boundary
+\addplot[ours, domain=0.35:0.894427, samples=150, variable=\t]
+   ({\t^2}, {((0.894427 - \t)/0.447214)^2});
+\addlegendentry{DNNS: $\mathcal L_{\mathrm{Gauss}}(\sqrt{c_*})\subseteq\mathcal A_{\mathrm{DD}}$}
+% ALRW boundary
+\addplot[alrw, domain=0.35:0.913950, samples=150, variable=\t]
+   ({\t^2}, {((0.913950 - \t)/0.405827)^2});
+\addlegendentry{ALRW: $\mathcal L_{\mathrm{Gauss}}(\alpha_{\mathrm{ALRW}})$}
+\addplot[figred, line width=1.1pt, domain=0:0.6667, samples=2] {1 - 1.5*x};
+\addlegendentry{$\tfrac35\rho_q+\tfrac25\rho_u=\tfrac25$}
+% supporting line of the DD region in direction theta = 3/5
+\addplot[figblue, dashed, semithick, domain=0:0.6154, samples=2]
+   {0.923077 - 1.5*x};
+\addlegendentry{$\tfrac35\rho_q+\tfrac25\rho_u=\tfrac{24}{65}$}
+% optimal DD point
+\addplot[only marks, mark=*, mark size=2pt, figblue, forget plot]
+   coordinates {(0.473373,0.213018)};
+\begin{scope}[font=\scriptsize]
+\node[anchor=north east, text=figblue, inner sep=1pt] at (axis cs:0.455,0.195)
+   {$(\rho_q^*,\rho_u^*)=(\frac{80}{169},\frac{36}{169})$};
+\draw[figblue, thin] (axis cs:0.485,0.235) -- (axis cs:0.61,0.42);
+\node[anchor=south west, text=figblue, align=left, inner sep=1pt] at (axis cs:0.59,0.42)
+   {gained by DNNS};
+% vertical gap between the DD supporting line and the 2/5 line at rho_q = 0.12
+\draw[{Stealth[length=3pt]}-{Stealth[length=3pt]}, black!80]
+   (axis cs:0.09,0.788077) -- (axis cs:0.09,0.865);
+\node[anchor=north, align=center, inner sep=2pt] at (axis cs:0.085,0.69)
+   {gap $\frac{2}{65}$ in\\ $\frac35\rho_q+\frac25\rho_u$};
+\node[text=figred, align=center] at (axis cs:0.165,0.38)
+   {out of reach for ALRW\\ and all score filters};
+\end{scope}
+\end{axis}
+\end{tikzpicture}
+\caption{The certified separation of
+Theorem~\ref{thm:gapss-strict-separation}(iii) for the \textsc{GapSS} instance
+$(w_q,w_u,w_1,w_2)=(\frac14,\frac12,\frac14,\frac{3}{16})$.  Every pair in the
+closed convex hull of the ALRW region and all single-coordinate score-threshold
+filters satisfies $\frac35\rho_q+\frac25\rho_u\ge\frac25$ (red line; the
+shaded triangle is excluded).  The data-dependent region contains
+$\mathcal L_{\mathrm{Gauss}}(\sqrt{c_*})$ with $c_*=\frac15$ (blue), so the
+shaded blue lens is gained.  Its
+supporting line in the same direction (dashed) passes through
+$(\frac{80}{169},\frac{36}{169})$ at level $\frac{24}{65}<\frac{26}{65}$.}
+\label{fig:gapss-separation}
+\end{figure}

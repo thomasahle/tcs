@@ -1,0 +1,30 @@
+\RequirePackage{etex}
+\input{parts/header}
+\begin{document}
+
+\title{
+   %Equivalence between Locality Sensitive Hashing and Hypothesis Testing
+   The Planted Distribution Problem
+}
+\author{Thomas Dybdahl Ahle, Jakob Bæk Tejs Knudsen}
+\maketitle
+\begin{abstract}
+We study the planted distribution problem (PDP), a general framework for nearest-neighbour search with correlated close pairs.
+On the algorithmic side we optimise Neyman--Pearson filters over tilted distributions $T\ll P$ and express the query and update exponents through moment-constrained KL rates.
+On the lower-bound side we state the relevant hypercontractive inequality and discuss when it can match the upper bound. We also record tensorization of the hypercontractive region for product joints.
+Practically we provide optimisation heuristics (including Boyd-style updates) and a joint embedding probabilistic architecture that learns the required tilts.
+\end{abstract}
+
+\tableofcontents
+
+\input{parts/introduction}
+\input{parts/pdp}
+\input{parts/jepa}
+\input{parts/boyd}
+
+\bibliographystyle{plain}
+\bibliography{hyplsf}
+
+\input{parts/appendix}
+
+\end{document}

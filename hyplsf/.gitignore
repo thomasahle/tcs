@@ -1,0 +1,4 @@
+# Build caches for this paper directory
+_minted-*/
+__pycache__/
+.pytest_cache/

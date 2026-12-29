@@ -1,0 +1,86 @@
+% Roadmap of the formal results of dnns.tex (stated in its appendix).
+% Input at the start of the appendix in dnns.tex; requires TikZ libraries arrows.meta, positioning.
+\suppressfloats[t]% start on a fresh page, not on top of the bibliography
+\begin{figure}[t]
+\centering
+\hypersetup{linkcolor=black!65}% keep the references in the boxes grey
+\begin{tikzpicture}[
+   font=\footnotesize,
+   box/.style={draw, rounded corners=2pt, align=flush center, text width=4.2cm,
+               inner sep=3.5pt, minimum height=14mm},
+   wide/.style={text width=8.2cm, minimum height=11mm},
+   ub/.style={box, draw=figblue, fill=figblue!6},
+   lb/.style={box, draw=figred, fill=figred!6},
+   ch/.style={box, draw=black!60, fill=black!4},
+   app/.style={box, draw=figgreen, fill=figgreen!6},
+   arr/.style={-{Stealth[length=4.5pt]}, black!60, rounded corners=2pt},
+   ref/.style={font=\scriptsize, text=black!65},
+]
+\newcommand{\rmref}[1]{{\scriptsize\color{black!65}#1}}
+% Row 0: problem
+\node[ch, wide] (def) at (4.8,0)
+   {\textbf{DNNS}: close/far empirical types
+    $\PcloseSet,\PfarSet\subseteq\Delta(\U\times\Q)$\\ \rmref{Def.~\ref{def:compact-pdp}}};
+% Row 1: basic tools
+\node[ub] (score) at (0,-1.95)
+   {\textbf{Score-threshold filters},\\ robust close/far rates\\ \rmref{Thm.~\ref{thm:score-upper}}};
+\node[ch] (dual) at (4.8,-1.95)
+   {\textbf{Entropic HC duality}\\
+    $\overline{\mathrm{conv}}\,\mathcal A(P)=\mathcal L(\{P\})$\\
+    \rmref{Lem.~\ref{lem:hc-entropic-duality}}};
+\node[lb] (hclb) at (9.6,-1.95)
+   {\textbf{HC tensorization}, succinct\\ list-of-points lower bound\\
+    \rmref{Lem.~\ref{lem:hc-tensorization}, Thm.~\ref{thm:succinct-product-lower}}};
+% Row 2: independent far
+\node[ch, wide] (indep) at (4.8,-3.95)
+   {\textbf{Independent far law}: exact data-independent region\\
+    $\overline{\mathrm{conv}}\,\mathcal A_{\mathrm{DI}}=\mathcal L(\PcloseSet)$ \
+    \rmref{Thm.~\ref{thm:compact-sharp}, Cor.~\ref{cor:adi-frontier}}};
+% Row 3: data-dependent DNNS
+\node[ub] (peel) at (0,-6.15)
+   {\textbf{Ball-or-filter peeling tree}\\ achieves $\mathcal A_{\mathrm{DD}}$\\
+    \rmref{Thm.~\ref{thm:kl-peeling}}};
+\node[ch] (add) at (4.8,-6.15)
+   {\textbf{Universal region $\mathcal A_{\mathrm{DD}}$}\\
+    half-spaces \rmref{Prop.~\ref{prop:dd-halfspace}}\\
+    TV continuity \rmref{Thm.~\ref{thm:tv-robustness}}\\
+    covers score filters \rmref{Prop.~\ref{prop:dd-dominates-di}}};
+\node[lb] (ddlb) at (9.6,-6.15)
+   {\textbf{Lower bound},\\ succinct data structures\\
+    \rmref{Thm.~\ref{thm:dd-lower}}};
+% Row 4: applications
+\node[app] (alrw) at (0,-8.35)
+   {\textbf{Sphere}\\ exact ALRW frontier\\
+    \rmref{Thms.~\ref{thm:alrw-unconditional} and~\ref{thm:alrw-continuous}}};
+\node[app] (gapss) at (4.8,-8.35)
+   {\textbf{GapSS}\\ dominance, strict separation\\
+    \rmref{Prop.~\ref{prop:gapss-dominance}, Thm.~\ref{thm:gapss-strict-separation}}};
+\node[app] (misc) at (9.6,-8.35)
+   {\textbf{Other costs}\\ Hamming/$\ell_1$, additive, MIPS\\
+    \rmref{Cors.~\ref{cor:hamming-dd}--\ref{cor:mips}}};
+% Arrows
+\draw[arr] (def.west) -| (score.north);
+\draw[arr] (def.east) -| (hclb.north);
+\draw[arr] (score.south) |- (indep.west);
+\draw[arr] (dual) -- (indep);
+\draw[arr] (hclb.south) |- (indep.east);
+\draw[arr] (indep) -- (add);
+\draw[arr] (add) -- (peel);
+\draw[arr] (add) -- (ddlb);
+\draw[arr] (hclb.east) -- ++(0.3,0) |- (ddlb.east);
+\draw[arr] (peel) -- (alrw);
+\draw[arr] (add) -- (gapss);
+\draw[arr] (ddlb) -- (misc);
+% Legend
+\foreach \x/\col/\txt in {0.1/figblue/upper bound, 2.75/figred/lower bound,
+                        5.35/gray/characterization, 8.45/figgreen/application} {
+   \draw[draw=\col, fill=\col!10, rounded corners=1pt] (\x,-9.62) rectangle ++(0.32,0.2);
+   \node[anchor=west, font=\scriptsize] at (\x+0.36,-9.52) {\txt};
+}
+\end{tikzpicture}
+\caption{Roadmap of the main results.  Blue boxes are algorithms (upper
+bounds), red boxes are lower bounds in list-of-points models, grey boxes are
+structural characterizations of the exponent regions, and green boxes are
+applications.  Arrows indicate the main logical dependencies.}
+\label{fig:roadmap}
+\end{figure}

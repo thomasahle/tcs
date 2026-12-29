@@ -1,0 +1,146 @@
+\section{Joint Embedding Probabilistic Architecture}
+
+This section describes a learned parameterization of the query-oblivious PDP.
+The background list is preprocessed before the query is revealed, as required
+by the main definition in \Cref{sec:query-oblivious-pdp}.  The conditional
+sampling model in which the background is drawn from $P_\text{far}$ given the
+query is a separate query-aware variant.  It should not be used for a static
+index unless its leakage is explicitly allowed or bounded.
+
+For a worst-case learned-search formulation, use the measure-promise model in
+\Cref{def:measure-promise-pdp}.  The learned maps may be trained on an
+independent collection of positive and negative pairs.  At deployment,
+$\mathsf{Pre}_n$ receives only the database and outputs the index parameters,
+while $\mathsf{Query}_n$ receives the query and those parameters.  This keeps
+training and data-dependent preprocessing separate from query leakage.
+
+\begin{figure}[h]
+   \center
+   \includegraphics[width=.5\textwidth]{figures/hyplsfnn.pdf}
+   \caption{Example of a neural network that samples from a coordinated distribution $\mathcal P \times \mathcal Q$.
+      We define two functions $f(x,r), g(y,r) \in [0,1]^d$ that take a data point (possibly of different types) together with a random seed $r\sim\mathcal N(0,I_d)$.
+      The functions output discrete probability distributions (for instance after a softmax layer); to sample a key for $x$ we first draw $r$ and then sample from $f(x,r)$.
+      To approximate the joint probability matrix we average outer products $\frac{1}{k} \sum_{i=1}^k f(x,r_i) g(y,r_i)^{\top}$ over independent seeds $r_i$.
+   }
+   \label{fig:nn}
+\end{figure}
+
+% Ideas for experiments:
+% https://chatgpt.com/share/68db8fb9-9b14-8001-ac0c-841ec43d4533
+
+\paragraph{Setup.}  
+We assume access to a dataset of positive pairs $(q,p)\sim P_{\mathrm{close}}$, and approximate negatives $(q,p^-)\sim P_{\mathrm{far}}$ by independently shuffling queries and items within each batch. Given a fixed number of discrete keys $K$, we define global marginals induced by the model:
+\[
+P_Q=\E_{q,R}[f(q,R)],\quad P_U=\E_{p,R}[g(p,R)],
+\]
+which we estimate using exponential moving averages (EMA). Our goal is to learn global filter distributions:
+\[
+T_Q, T_U\in\Delta^{K-1}.
+\]
+These filters define the keywise density ratios:
+\[
+a=\frac{T_Q}{P_Q},\quad b=\frac{T_U}{P_U},
+\]
+and KL thresholds controlling acceptance probabilities via Neyman–Pearson tests:
+\[
+d_q=\D{T_Q}{P_Q},\quad d_u=\D{T_U}{P_U}.
+\]
+
+\paragraph{Dual-scalarized training (with negatives).}  
+We introduce a trade-off knob $\alpha\in[0,1]$ (controlling query vs.\ update complexity) by setting:
+\[
+\lambda=\alpha,\quad \mu=1-\alpha.
+\]
+Using Fenchel–Donsker–Varadhan duality, we derive a contrastive objective that directly optimizes the underlying KL-based trade-off:
+\[
+\mathcal L_{\alpha,\tau}(\theta,T_Q,T_U)=\tau\,\Phi_{\mathrm{far}}(\lambda,\mu)-\Phi_{\mathrm{close}}(\lambda,\mu)+\Omega(d_q,d_u),
+\]
+with log-moment terms (evaluated without explicitly forming any $K\times K$ matrices):
+\[
+\Phi_{\bullet}(\lambda,\mu)=\log\E_{(q,p)\sim P_{\bullet},R}\big[\langle f(q,R),a^\lambda\rangle\langle g(p,R),b^\mu\rangle\big],\quad\bullet\in\{\mathrm{close},\mathrm{far}\},
+\]
+and optional penalty $\Omega(d_q,d_u)$ enforcing acceptance rate budgets:
+\[
+\Omega(d_q,d_u)=\eta_q[d_q^\star-d_q]_+^2+\eta_u[d_u^\star-d_u]_+^2.
+\]
+
+\paragraph{Stochastic optimization (pseudocode).}  
+Below is simplified training pseudocode implementing the above algorithm using PyTorch-style tensor operations:
+
+\begin{listing}[h]
+\caption{JEPA-LSF training (dual scalarization with in-batch negatives)}
+\label{lst:dual-jepe}
+\begin{minted}{python}
+def jepa_lsf_step(q_batch, p_batch, f_theta, g_theta, sample_seeds,
+                  T_Q_logits, T_U_logits, P_Q, P_U,
+                  alpha, num_seeds, d_q_target, d_u_target,
+                  eta_q, eta_u, tau, beta):
+    import torch.nn.functional as Fnn
+    B = q_batch.size(0)
+    seeds = sample_seeds(num_seeds)          # (S, ...)
+
+    # Evaluate heads (shared seeds for queries and items)
+    Fq = f_theta(q_batch, seeds)             # (B, S, K)
+    Gp = g_theta(p_batch, seeds)             # (B, S, K)
+
+    # Update EMA marginals (detach gradients)
+    P_Q = beta * P_Q + (1 - beta) * Fq.mean(dim=(0,1)).detach()
+    P_U = beta * P_U + (1 - beta) * Gp.mean(dim=(0,1)).detach()
+
+    # Compute global filters T_Q, T_U from logits
+    T_Q = torch.softmax(T_Q_logits, dim=-1)  # (K,)
+    T_U = torch.softmax(T_U_logits, dim=-1)  # (K,)
+
+    # Compute keywise powered ratios (T/P)^lambda, (T/P)^mu
+    lam, mu = alpha, 1.0 - alpha
+    a = (T_Q / P_Q).pow(lam)                 # (K,)
+    b = (T_U / P_U).pow(mu)                  # (K,)
+
+    # Dot products per example, per seed (B,S,K)@(K,) → (B,S)
+    A = (Fq @ a)                             # (B,S)
+    Bv = (Gp @ b)                            # (B,S)
+
+    # Close pairs: same (q,p)
+    phi_close = (A * Bv).mean().log()
+
+    # Far pairs: all pairs (q_b, p_{b'}) with b' != b in batch
+    sumA = A.sum(dim=0)                      # (S,)
+    sumB = Bv.sum(dim=0)                     # (S,)
+    sum_diag = (A * Bv).sum(dim=0)           # (S,)
+    phi_far = ((sumA * sumB - sum_diag)/(B*(B-1))).mean().log()
+
+    # Threshold KL exponents
+    d_q = (T_Q * (T_Q.log() - P_Q.log())).sum()
+    d_u = (T_U * (T_U.log() - P_U.log())).sum()
+
+    # Penalty for acceptance budgets
+    Omega = eta_q * Fnn.relu(d_q_target - d_q)**2 \
+          + eta_u * Fnn.relu(d_u_target - d_u)**2
+
+    # Final contrastive KL-aligned loss
+    loss = tau * phi_far - phi_close + Omega
+
+    # Return loss and updated marginals
+    return loss, P_Q, P_U
+\end{minted}
+\end{listing}
+
+\paragraph{Final filters and inference.}
+After training, recompute accurate marginals:
+\[
+P_Q^{\mathrm{final}}=\E_{q,R}[f(q,R)],\quad P_U^{\mathrm{final}}=\E_{p,R}[g(p,R)],
+\]
+and set the final filters and thresholds as:
+\[
+T_Q^{\mathrm{final}}=T_Q,\quad T_U^{\mathrm{final}}=T_U,\quad
+d_q^{\mathrm{final}}=\D{T_Q^{\mathrm{final}}}{P_Q^{\mathrm{final}}},\quad
+d_u^{\mathrm{final}}=\D{T_U^{\mathrm{final}}}{P_U^{\mathrm{final}}}.
+\]
+
+To serve queries, run NP filtering (sampling keys and checking thresholds) using these global filters and thresholds. Then intersect candidate lists and re-rank using the joint embedding score:
+\[
+S(q,p)=\frac{1}{S}\sum_{s=1}^S\langle f_\theta(q,r_s),g_\theta(p,r_s)\rangle.
+\]
+
+\paragraph{Remarks on complexity.}
+All computations are $O(B S K)$ per step. No explicit $K\times K$ matrix or expensive negatives sampling is required, and the $\alpha$ knob cleanly controls the query/update complexity trade-off.

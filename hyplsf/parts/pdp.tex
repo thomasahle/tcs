@@ -1,0 +1,680 @@
+\section{The Planted Distribution Problem}\label{sec:query-oblivious-pdp}
+
+We now give the formal definition of the Planted Distribution Problem.
+
+In this note we give a general constructive upper bound for the following
+``distributional'' version of the NNS problem:
+
+All logarithms are natural unless stated otherwise.
+
+
+\begin{definition}[Query-oblivious Planted Distribution Problem]
+   Let $\U$ and $\Q$ be sets, and let $P_\text{close}$ be a probability distribution on $\U \times \Q$ with marginals $P_\U$ and $P_\Q$.
+   For some integers $n$ and $d$:
+   \begin{enumerate}
+      \item A query point $q$ is sampled from $P_\Q^{\otimes d}$.
+      \item Independently of $q$, a background list $B=(u_1,\ldots,u_{n-1})$ is sampled from $(P_\U^{\otimes d})^{\otimes(n-1)}$.
+      \item Conditional on $q$, a single point $u^\ast$ is sampled such that $(u^\ast,q)\sim P_\text{close}^{\otimes d}$.
+      \item An index $I$ is sampled uniformly from $[n]$, and $u^\ast$ is inserted at position $I$ in $B$ to form $M$.
+   \end{enumerate}
+   The goal is to preprocess $M$ without access to $q$ and, given $q$, return $u^\ast$ with a specified success probability.
+\end{definition}
+
+The independence in step 2 is the exact no-leakage condition for the
+background.  Equivalently, if $B$ denotes the unplanted points, then
+$I(Q;B)=0$.  The full list $M$ is of course correlated with $Q$ through the
+planted point.
+
+\begin{definition}[Query-aware far-background variant]
+   Let $P_\text{close}$ and $P_\text{far}$ be probability distributions on
+   $\U\times\Q$ with the same marginals $P_\U,P_\Q$.  The query-aware variant
+   uses the same construction as above, except that conditional on $q$ each
+   background point has joint law $P_\text{far}^{\otimes d}$ with $q$.
+\end{definition}
+
+The far-aware upper bound below applies to this query-aware variant.  It is a
+different model from query-oblivious preprocessing whenever
+$P_\text{far}\ne P_\U\otimes P_\Q$, because the background itself carries
+information about $q$.  The query-oblivious problem is recovered by taking
+$P_\text{far}=P_\U\otimes P_\Q$.
+
+For a general measurable space, a worst-case version can be stated in terms
+of empirical-measure constraints.  For $x=(x_1,\ldots,x_d)$ write
+$\widehat P_x=d^{-1}\sum_i\delta_{x_i}$ and, for a pair $(u,q)$, write
+$\widehat P_{u,q}=d^{-1}\sum_i\delta_{(u_i,q_i)}$.
+
+\begin{definition}[Measure-promise PDP]
+   \label{def:measure-promise-pdp}
+   For each $d$, let $\mathfrak M_\U^{(d)}$ and $\mathfrak M_\Q^{(d)}$ be
+   admissible marginal sets, and let $\mathfrak C^{(d)}$ and
+   $\mathfrak F^{(d)}$ be admissible close and far sets of laws on
+   $\U\times\Q$.  A list $M$ and a query $q$ form a valid instance if
+   \[
+      \widehat P_q\in\mathfrak M_\Q^{(d)},\qquad
+      \widehat P_u\in\mathfrak M_\U^{(d)}\quad(u\in M),
+   \]
+   and there is a unique index $I$ such that
+   \[
+      \widehat P_{u_I,q}\in\mathfrak C^{(d)},\qquad
+      \widehat P_{u_j,q}\in\mathfrak F^{(d)}\quad(j\ne I).
+   \]
+   The list is preprocessed before $q$ is revealed, and the goal is to return
+   $u_I$ with the required probability over the internal randomness of the
+   index, uniformly for every valid instance.
+\end{definition}
+
+The formulation suggested in the JEPA discussion is the special case in which
+all four admissible sets are singletons.  Exact empirical equalities require
+those laws to be realizable with denominator $d$.  Shrinking total-variation,
+weak, or Wasserstein neighborhoods give a more flexible formulation and also
+cover continuous spaces.  This promise problem is stronger than the i.i.d.
+model.  The current large-deviation proof does not automatically establish it,
+because a uniform filter lemma over the admissible empirical laws is needed.
+
+For random-instance variants, exact background independence can be relaxed to
+a quantitative leakage condition.  A convenient exponent-level condition is
+symmetric max-information
+\[
+ I_\infty^{\mathrm{sym}}(Q;B)
+ =\max\left\{
+ D_\infty(\mathsf P_{QB}\,\|\,\mathsf P_Q\otimes\mathsf P_B),
+ D_\infty(\mathsf P_Q\otimes\mathsf P_B\,\|\,\mathsf P_{QB})
+ \right\}
+ =o(\log n).
+\]
+Then probabilities of events involving the background change by at most a
+factor $n^{o(1)}$, so polynomial exponents are unchanged.  Ordinary mutual
+information alone does not give this worst-case multiplicative control.
+
+A query-oblivious data-dependent index can be formalized by randomized maps
+\[
+   \mathsf{Pre}_n:(\U^d)^n\times\Omega\to\mathcal I_n,
+   \qquad
+   \mathsf{Query}_n:\mathcal I_n\times\Q^d\times\Omega'\to[n].
+\]
+The preprocessing map may choose a partition, local tilts, and local filters
+from the realized list, but it cannot use $q$.  The description length of the
+index and the cost of evaluating a selected filter must be included in the
+space and query bounds.  This succinctness condition rules out a Voronoi
+solution.  It is the natural analogue of the data-dependent hashing model of
+Andoni, Laarhoven, Razenshteyn, and Waingarten~\cite{andoni2017optimal}.
+
+For a fixed global filter pair, the natural uniform type exponents would be
+\[
+   J_\text{close}^{\mathrm{unif}}(a,b)
+      =\limsup_{d\to\infty}\sup_{R\in\mathfrak C^{(d)}}J(R;a,b),
+   \qquad
+   J_\text{far}^{\mathrm{unif}}(a,b)
+      =\liminf_{d\to\infty}\inf_{R\in\mathfrak F^{(d)}}J(R;a,b).
+\]
+A type-uniform upper bound, once the required filter lemma is proved, would use
+$J_\text{close}^{\mathrm{unif}}$ in the numerator and
+$J_\text{far}^{\mathrm{unif}}$ in the denominator, with the separation condition
+$J_\text{close}^{\mathrm{unif}}<J_\text{far}^{\mathrm{unif}}$.  For data-dependent filters these
+rates become cell-dependent and must be combined with the number of cells
+visited by a query.  Establishing the corresponding pseudorandom decomposition
+lemma is the main missing step for an ALRW-style theorem here.
+
+It is tempting to replace the fixed far law by every joint law $P$ satisfying
+\[
+   \D{P}{P_\text{close}} > \D{P_\text{far}}{P_\text{close}}.
+\]
+This KL ordering is not sufficient for the PDP guarantee.  The filters are
+controlled by probabilities of their acceptance regions, while the displayed
+inequality only compares average log-likelihoods.
+
+Here is a same-marginal counterexample.  Let $\U=\Q=\{0,1\}$ and let all
+three laws below have uniform marginals.  Define
+\[
+P_\text{close}(0,0)=P_\text{close}(1,1)=3/8,
+\qquad
+P_\text{close}(0,1)=P_\text{close}(1,0)=1/8,
+\]
+and let $P_\text{far}$ be uniform on the four pairs, while
+$P^\dagger(0,0)=P^\dagger(1,1)=1/2$ and
+$P^\dagger(0,1)=P^\dagger(1,0)=0$.  Then
+\[
+   \D{P_\text{far}}{P_\text{close}}=\tfrac12\log(4/3),
+   \qquad
+   \D{P^\dagger}{P_\text{close}}=\log(4/3).
+\]
+Choose the same non-degenerate marginal tilt $T_\U=T_\Q=\operatorname{Bernoulli}(p)$
+with $p>1/2$.  In one coordinate, its Neyman--Pearson filter accepts the
+value $1$, since
+$\log(2(1-p))<\D{T_\U}{P_\U}<\log(2p)$.
+Consequently the joint filter accepts with probabilities $3/8$, $1/4$, and
+$1/2$ under $P_\text{close}$, $P_\text{far}$, and $P^\dagger$, respectively.
+Thus $P^\dagger$ satisfies the proposed KL inequality but is more likely to
+collide with the filter than the designated close law.
+More generally, for a one-coordinate filter acceptance region $A$, conditioning
+$P_\text{close}$ on $A$ makes that region have probability one at KL cost
+$-\log P_\text{close}(A)$, so a lower bound on KL divergence cannot by itself
+control collision probabilities.
+
+A valid composite version can instead specify a family $\mathcal F$ of far
+laws with the same marginals and require uniform filter separation.  For fixed
+marginal tilts, set
+\[
+   J_\mathcal F(a,b) \coloneqq \inf_{P\in\mathcal F} J(P;a,b).
+\]
+Under uniform large-deviation assumptions, the upper-bound theorem extends by
+replacing $J(P_\text{far};a,b)$ with $J_\mathcal F(a,b)$, provided
+$J_\mathcal F(a,b)>J(P_\text{close};a,b)$ and the denominator remains positive.
+Equivalently,
+\[
+   \rho_q^\mathcal F
+   =\frac{J(P_\text{close};a,b)-d_q}{J_\mathcal F(a,b)-d_q},
+   \qquad
+   \rho_u^\mathcal F
+   =\frac{J(P_\text{close};a,b)-d_u}{J_\mathcal F(a,b)-d_q}.
+\]
+Therefore a KL exterior condition is usable only if an additional argument
+shows that it implies this uniform rate separation for the chosen filters.
+
+Indeed it is known from so-called ``data-dependent locality-sensitive hashing (LSH)'' that the general case can be solved more efficiently than our upper bound suggests.
+However, data-dependent LSH works by reducing to an easier ``independent case'' instance, so the methods can likely be combined.
+
+% \begin{algorithm}[H]
+%    \caption{
+%       Planted Distribution Problem
+%    }\label{alg:PDP}
+%    \begin{algorithmic}
+%       \State $M \gets \emptyset$
+%       \For{$i=1$ to $n-1$}
+%          \State $u \gets $ sample from $P_\U^d$
+%          \State $M \gets M \cup \{u\}$
+%       \EndFor
+%       \State $(u, q) \gets $ sample from $P^d$
+%       \State $M \gets M \cup \{p\}$
+%       \State \Return $(M, q)$
+%    \end{algorithmic}
+% \end{algorithm}
+
+
+
+\subsection{Hypothesis Testing}
+
+The upper bound we give is based on the following hypothesis testing problem.
+
+Given distinct distributions $T\ll P$ on a measurable space $(\mathcal X,\mathcal F)$---that is, $T$ is absolutely continuous with respect to $P$, so $P(X)>0$ whenever $T(X)>0$ for $X\in\mathcal F$ (we implicitly work with a shared reference measure so the Radon--Nikodym derivatives exist).
+Then we have the density Radon--Nikodym derivative $\frac{dT}{dP}$ and the KL-divergence
+$\D{T}{P} \coloneqq \E_T\big[\log\tfrac{dT}{dP}\big]$,
+where $dT$ and $dP$ are the respective densities of $T$ and $P$ when they exist.
+
+\begin{definition}[Neyman-Pearson Test]
+
+   We define the Neyman-Pearson (or Log-Likelihood) test, $f : \mathcal X \to \{0,1\}$, to be the function
+   \[f(x) \mapsto \left[\log\frac{dT(x)}{dP(x)} \ge \D{T}{P}\right].\]
+   That is, 1 if the log-likelihood is bigger than the KL-divergence, 0 otherwise.
+\end{definition}
+The threshold $\D{T}{P}$ aligns the test with the large-deviation exponents we use later; classical Neyman--Pearson formulations choose the threshold according to a target type-I error level, but in our setting we control the error probability through this KL pivot.
+
+Note from the tensor property of KL-divergence that
+$\D{T^n}{P^n} = n\D{T}{P}$, so if $f : \mathcal X^n \to \{0,1\}$ is a test between $T^n$ and $P^n$, we have $f(x) \mapsto \left[\log\frac{dT^n}{dP^n}(x)\ge n\D{T}{P}\right]$.
+
+\begin{example}\label{ex:normal}
+Let $P$ be the distribution $N(0,1)$ and $T=N(\mu,1)$, where $\mu \neq 0$.
+Then we have $dP(x) = e^{-x^2/2}/\sqrt{2\pi}$, $dT(x) = e^{-(x-\mu)^2/2}/\sqrt{2\pi}$,
+and $\D{T}{P} = \mu^2/2$.
+The Neyman--Pearson test is thus
+% $f(x) \mapsto \left[-(x-\mu)^2/2+x^2/2 \ge \mu^2/2\right]$ which is equivalent
+% with $f(x)\mapsto [x\ge \mu]$ if $\mu>0$
+% and $f(x)\mapsto [x\le \mu]$ if $\mu<0$.
+\[
+   f(x) \mapsto
+   \left[\frac{-(x-\mu)^2}{2}+\frac{x^2}{2} \ge \frac{\mu^2}{2}\right]
+   = \begin{cases}
+      [x \ge \mu] & \text{if } \mu > 0 \\
+      [x \le \mu] & \text{if } \mu < 0
+   \end{cases}
+   .
+\]
+\end{example}
+
+If generalized to $d$ dimensions, \Cref{ex:normal} corresponds to the test used by spherical cap LSF, matching the known optimal exponents under spherical Gaussian models.
+
+\subsection{Theorems}
+
+Given $P_\text{close}$ and $P_\text{far}$ with the same marginals $P_\U,P_\Q$, the algorithm uses Neyman--Pearson filters derived from a choice of marginal tilts $T_\Q^* \ll P_\Q$ and $T_\U^* \ll P_\U$. Write
+\[
+   d_q \coloneqq \D{T_\Q^*}{P_\Q},\qquad d_u \coloneqq \D{T_\U^*}{P_\U},
+\]
+
+For either $P\in\{P_\text{close},P_\text{far}\}$, set
+\[
+   a=\frac{dT_\Q^*}{dP_\Q},\qquad
+   b=\frac{dT_\U^*}{dP_\U},
+\]
+and define the large-deviation rate of simultaneous filter acceptance by
+\[
+   J(P;a,b)
+   \coloneqq \inf_{Q\ll P}
+   \Big\{\D{Q}{P} :
+      \E_Q[\log a(X)]\ge d_q,\quad
+      \E_Q[\log b(Y)]\ge d_u
+   \Big\}.
+\]
+Equivalently, if
+\[
+   \psi_P(\lambda_q,\lambda_u)
+   =\log\E_P[a(X)^{\lambda_q}b(Y)^{\lambda_u}],
+\]
+then, under the regularity assumptions in the appendix,
+\[
+   J(P;a,b)=
+   \sup_{\lambda_q,\lambda_u\ge 0}
+   \{\lambda_qd_q+\lambda_ud_u-\psi_P(\lambda_q,\lambda_u)\}.
+\]
+The moment constraints are essential because the filters test the fixed likelihood ratios $a$ and $b$ rather than the KL divergence of an arbitrary candidate marginal.
+
+\begin{theorem}[Query-aware Far-background Upper Bound]\label{thm:far-aware-UB}
+   Suppose the point dimension is $d=\ell$, where $\ell\to\infty$ and $\ell=o(\log n)$, and suppose the four filter probabilities satisfy the hypotheses of the LSF lemma with $p_1>p_2$. If the log-mgfs used below are finite on a neighbourhood of the optimizing Chernoff multipliers, then the query-aware far-background variant can be solved in space $n^{1+\rho_u+o(1)}$ and time $n^{\rho_q+o(1)}$ with
+   \[
+      \rho_q = \frac{J(P_\text{close};a,b)-d_q}{J(P_\text{far};a,b)-d_q}
+      \qquad\text{and}\qquad
+      \rho_u = \frac{J(P_\text{close};a,b)-d_u}{J(P_\text{far};a,b)-d_q}.
+   \]
+   Here $T_\Q^*\ll P_\Q$ and $T_\U^*\ll P_\U$ are any fixed marginal tilts for which the displayed rates are finite and the denominator is positive.
+\end{theorem}
+
+Note that if $d_q = J(P_\text{close};a,b)$ or $d_u = J(P_\text{close};a,b)$, then $\rho_q = 0$ or $\rho_u = 0$, respectively.
+This marks the two extreme points of the trade-off curve: near constant query time $n^{o(1)}$, or near-linear space $n^{1+o(1)}$.
+
+While this theorem is a bit abstract, it generalizes and recovers many known results.
+The independent-far case is the setting in which the standard hypercontractive lower bound can potentially match this construction.
+The following example illustrates how to use \Cref{thm:far-aware-UB}:
+
+\begin{example}[Gaussian case]
+   Let $\Pclose=N(0,(\begin{smallmatrix}1 & \alpha\\\alpha & 1\end{smallmatrix}))$
+   and $\Pfar = N(0,(\begin{smallmatrix}1 & \beta\\\beta & 1\end{smallmatrix}))$,
+   where $0\le \beta < \alpha < 1$,
+   Choose marginal tilts with $\D{T_\Q}{P_\Q}=d_q$ and
+   $\D{T_\U}{P_\U}=d_u$, for some values $d_q,d_u>0$.
+   Let $\gamma=d_q/d_u$ and assume $\alpha^2 \le \gamma \le 1/\alpha^2$.
+   Write $t=(t_q,t_u)$ with $t_q=\sqrt{2d_q}$ and $t_u=\sqrt{2d_u}$, and choose the positive
+   marginal tilts $T_\Q=N(t_q,1)$ and $T_\U=N(t_u,1)$.  Their likelihood
+   ratios satisfy $\log a(x)=t_qx-t_q^2/2$ and
+   $\log b(y)=t_uy-t_u^2/2$, so the two moment constraints in the definition
+   of $J$ are $\E_Q[X]\ge t_q$ and $\E_Q[Y]\ge t_u$.
+   We get
+   \begin{align}
+      J(P_\text{close};a,b)
+      &= \inf_{Q\ll\Pclose:\,\E_Q[X]\ge t_q,\ \E_Q[Y]\ge t_u}
+         \D{Q}{\Pclose}
+      = \frac12 t^\top\Sigma_\alpha^{-1}t
+      \\&=
+      \frac{d_q+d_u-2 \alpha \sqrt{d_q d_u}}{1-\alpha^2}
+      ,
+   \end{align}
+   and similarly for $J(\Pfar;a,b)$ with $\alpha$ replaced by $\beta$.
+   %
+   The minimizing law is the Gaussian with mean $(t_q,t_u)$ and covariance
+   $\Sigma_\alpha$.  This is the I-projection for the two linear mean
+   constraints, and $d_q=t_q^2/2$ and $d_u=t_u^2/2$.
+   %
+   From \Cref{thm:far-aware-UB}, setting $\gamma=d_q/d_u$, we get
+   \[
+      \rho_q
+      =
+      \frac{(1-\alpha\sqrt{\gamma})^2}{1-\alpha^2}
+      \bigg/
+      \frac{(1-\beta\sqrt{\gamma})^2}{1-\beta^2}
+      \qquad\text{and}\qquad
+      \rho_u
+      =
+      \frac{(\sqrt{\gamma}-\alpha)^2}{1-\alpha^2} \bigg/
+      \frac{(1-\beta\sqrt{\gamma})^2}{1-\beta^2}.
+   \]
+   Alternatively, the set of admissible $\rho$ values can be written as the solutions to:
+   \[
+      (1-\alpha\beta) \sqrt{\rho_q} + (\alpha - \beta) \sqrt{\rho_u} = \sqrt{(1-\alpha^2)(1-\beta^2)}.
+   \]
+\end{example}
+
+
+% Some other special cases to note are:
+% In the $P_\text{far}=P_\U\otimes P_\Q$ case, these simplify to
+% \begin{align}
+%    \rho_q = 0 \qquad \rho_u = \frac{d_q}{d_u}-1 \qquad \text{if } d_q = J(P_\text{close}) \\
+%    \rho_q = 1 - \frac{d_q}{d_u} \qquad \rho_u = 0 \qquad \text{if } d_u = J(P_\text{close}) \\
+% \end{align}
+
+
+
+
+\vspace{1em}
+
+
+If $P_\text{far}=P_\U\otimes P_\Q$, then the moment-constrained rate factorizes and
+\[
+   J(P_\text{far};a,b)=d_q+d_u.
+\]
+This gives us the following special case of \Cref{thm:far-aware-UB}:
+\begin{corollary}[Independent far as a special case]\label{cor:independent}
+   Suppose $P_\text{far}=P_\U\otimes P_\Q$, then
+   the Planted Distribution Problem can be solved in space $n^{1+\rho_u+o(1)}$ and time $n^{\rho_q+o(1)}$ with
+   \[
+      \rho_q = \frac{J(P_\text{close};a,b)-d_q}{d_u},
+      \qquad
+      \rho_u = \frac{J(P_\text{close};a,b)-d_u}{d_u}.
+   \]
+\end{corollary}
+
+The same optimizing joint law appears in both numerators because the denominator is the same, but there is no general simplification of $J(P_\text{close};a,b)$ in terms of mutual information alone.
+
+The lower-bound statement requires a precise list-of-points model and a supporting-hypercontractivity argument. We state the standard hypercontractive inequality in the appendix and do not claim the stronger weighted tightness statement without those additional hypotheses.
+
+\subsection{Analysis}
+
+For fixed marginal tilts $a$ and $b$, the optimization defining $J(P;a,b)$ is a convex relative-entropy minimization with linear moment constraints. Under a Slater condition, its Lagrange dual is
+\[
+   J(P;a,b)=\sup_{\lambda_q,\lambda_u\ge 0}
+   \left\{\lambda_qd_q+\lambda_ud_u-\psi_P(\lambda_q,\lambda_u)\right\}.
+\]
+If the supremum is attained at $(\lambda_q,\lambda_u)$ and the corresponding normalizer is finite, the minimizing joint law is
+\[
+   \frac{dQ^*}{dP}(x,y)=
+   \frac{a(x)^{\lambda_q}b(y)^{\lambda_u}}
+   {\E_P[a(X)^{\lambda_q}b(Y)^{\lambda_u}]}.
+\]
+The multipliers are chosen so that the active moment constraints hold. This is the valid exponential-tilt statement used by the Chernoff calculation. It should not be confused with the different, generally nonconvex problem that imposes lower bounds on marginal KL divergences.
+
+The function $(d_q,d_u)\mapsto J(P;a,b)$ is convex and nondecreasing. For product joints, the log-moment generating functions add, and the corresponding constrained rates combine by infimal convolution. They do not in general reduce to a minimum of the individual rates at fixed budgets.
+
+
+
+
+\subsection{Examples}
+
+
+
+\begin{table}
+   \centering
+   \renewcommand{\arraystretch}{1.25}
+   \setlength{\tabcolsep}{6pt}
+   \begin{tabular}{p{0.24\textwidth} p{0.38\textwidth} p{0.38\textwidth}}
+      \hline
+      \textbf{Family}
+                          & \textbf{Test Distributions}
+                          & \textbf{Closed-form $J(P)$}\\
+      \hline
+      \textbf{Gaussian}
+
+      \[
+         P = \mathcal N\left(0,\begin{psmallmatrix}1&\rho\\ \rho&1\end{psmallmatrix}\right)
+      \]
+
+      $\rho \in (-1,1)$
+      &
+      $\begin{aligned}
+            T_{\Q} &= \mathcal N(t_q,1), \\
+            T_{\U} &= \mathcal N(t_u,1)
+      \end{aligned}$
+
+      where
+
+      $\begin{aligned}
+            t_q &= \sqrt{2d_q},\\
+            t_u &= \sqrt{2d_u}
+      \end{aligned}$
+      &
+      \[
+         J(P)=\frac{d_u+d_q-2\rho\sqrt{d_u d_q}}{1-\rho^2}
+      \]
+      \\
+      \hline
+      \textbf{Poisson}
+
+      $\begin{aligned}
+         U &= X + Z, \\
+         Q &= Y + Z
+      \end{aligned}$
+
+      where
+
+      $\begin{aligned}
+         X&\sim\mathrm{Pois}(\lambda_u),\\
+         Y&\sim\mathrm{Pois}(\lambda_q),\\
+         Z&\sim\mathrm{Pois}(\lambda_0)
+      \end{aligned}$
+
+      $\lambda_u,\lambda_q,\lambda_0 \in (0, \infty)$
+      &
+      $\begin{aligned}
+         T_\U&=\mathrm{Pois}(t_u),\\
+         T_\Q&=\mathrm{Pois}(t_q)
+      \end{aligned}$
+
+      where
+
+      $\begin{aligned}
+         t_*&=\mu_*\,\frac{d_*/\mu_*-1}{W_0\!\big((d_*/\mu_*-1)/e\big)},\\
+         \mu_*&=\lambda_*+\lambda_0
+      \end{aligned}$
+
+      for $*\in\{u,q\}$,
+
+      $W_0(\cdot)$ is the principal branch of the Lambert $W$ function.
+      &
+      \[
+         J(P)=\sum_{*\in\{u,q,0\}}\!\Big(\lambda_*'\log\frac{\lambda_*'}{\lambda_*}-\lambda_*'+\lambda_*\Big)
+      \]
+
+      where
+
+      $\begin{aligned}
+         s &= \lambda_u\lambda_q / \lambda_0+t_u+t_q \\
+         \lambda_0'&=\frac{2 t_u t_q}{s+\sqrt{s^2-4 t_u t_q}} \\
+         \lambda_q'&=t_q-\lambda_0' \\
+         \lambda_u'&=t_u-\lambda_0'
+      \end{aligned}$
+      \\
+      \hline
+      \textbf{Bernoulli ($2\times 2$)}
+
+      \[
+         P=\begin{bmatrix}
+           p_{00}&p_{01}\\
+           p_{10}&p_{11}
+         \end{bmatrix}
+      \]
+
+      with $p_{ij} > 0$ for $i,j\in\{0,1\}$,
+
+      $\sum_{i,j} p_{ij} = 1$
+      &
+      $\begin{aligned}
+         T_\U &= \mathrm{B}(t_u),\\
+         T_\Q &= \mathrm{B}(t_q)
+      \end{aligned}$
+
+      where
+
+      $\begin{aligned}
+         d_u&=\D{\mathrm{B}(t_u)}{\mathrm{B}(p_{10} + p_{11})},\\
+         d_q&=\D{\mathrm{B}(t_q)}{\mathrm{B}(p_{01} + p_{11})}
+      \end{aligned}$
+
+      and
+
+      $\D{\mathrm{B}(a)}{\mathrm{B}(b)}=a\log\frac{a}{b}+(1-a)\log\frac{1-a}{1-b}$
+      &
+      \[
+         J(P)=\sum_{i,j} T_{ij}\log\frac{T_{ij}}{p_{ij}}
+      \]
+
+      where
+
+      $\begin{aligned}
+         \theta&= p_{11}p_{00} / (p_{10}p_{01}) \\
+         B &= 1 - t_u - t_q + \theta(t_u + t_q) \\
+         T_{11}&=\frac{2\theta t_u t_q}{B+\sqrt{B^2+4\theta(1-\theta) t_u t_q}} \\
+         T_{10}&=t_u - T_{11} \\
+         T_{01}&=t_q - T_{11} \\
+         T_{00}&=1 - T_{11} - T_{10} - T_{01}
+      \end{aligned}$
+      \\
+      \hline
+   \end{tabular}
+   \caption{Closed-form constrained rates $J(P)$ for distributions where the Neyman--Pearson constrained optimization can be solved exactly.}
+\end{table}
+
+\paragraph{Product factors and additive exponential families.}
+The hypercontractive region tensorizes for product joints. The fixed-budget rate \(J(d_q,d_u)\) generally combines factor rates by infimal convolution, so no minimum formula is asserted here.
+
+The closed forms in the table below use upper-tail marginal tilts, so the
+moment constraints are active.  Lower-tail tilts require the corresponding
+reversed inequalities and the appropriate branch of the parametrization.
+
+For the additive model
+\[
+   U=X+Z,\qquad Q=Y+Z,
+\]
+with independent \(X\sim\mathrm{NEF}(s_u,\theta)\), \(Y\sim\mathrm{NEF}(s_q,\theta)\), and \(Z\sim\mathrm{NEF}(s_0,\theta)\), define
+\[
+   G_\theta(t)=tF'(\theta+t)-\big(F(\theta+t)-F(\theta)\big).
+\]
+An exponential tilt \(dQ^*/dP\propto e^{aU+bQ}\) changes the three component parameters by \(a\), \(b\), and \(a+b\). Its joint divergence is therefore
+\[
+   \D{Q^*}{P}=s_uG_\theta(a)+s_qG_\theta(b)+s_0G_\theta(a+b).
+\]
+The marginal constraints must be computed from the marginal laws themselves. In
+particular, with
+\[
+   m_u=s_uF'(\theta+a)+s_0F'(\theta+a+b),\qquad
+   m_q=s_qF'(\theta+b)+s_0F'(\theta+a+b),
+\]
+these are the corresponding marginal means.  In general \(Q^*_U\) is a
+convolution of NEFs at two different parameters, so its divergence
+\(\D{Q^*_U}{P_U}\) must be evaluated from the two convolution laws.  The
+one-dimensional Legendre expression obtained from the marginal log-mgf is
+valid only when \(Q^*_U\) is itself a common exponential tilt of \(P_U\), as in
+the Poisson case or when \(s_0=0\).  The same qualification applies to
+\(Q^*_Q\).  Thus the parameters \(a,b\) must be solved from the two actual
+marginal KL constraints.  The simpler formulas that omit the shared-component
+contribution are valid only when \(s_0=0\).
+
+
+
+% Most general version:
+% \[
+%    \D{T}{P} = \D{T_\Q}{P_\Q} + \D{T_\U}{P_\U} + I(T) + \E_T\left[\log\frac{dP}{d(P_\Q\otimes P_\U)}\right]
+% \]
+
+
+Since the upper bounds are a bit abstract, we now give some more explicit outer bounds that are easier to use in practice.
+
+
+% \begin{example}[Gaussian vectors]
+%    Let $P=N(0, \Sigma)$ where $\Sigma=(\begin{smallmatrix}1 & \nu\\\nu & 1\end{smallmatrix})$ and $\nu^2=1-1/c^2$.
+%    Then $P_Q=P_U=\mathcal N(0,1)$ so $P_Q^d$ and $P_U^d$ are standard Gaussian marginals whose norms concentrate around $\sqrt{d}$; after appropriate normalization the points are nearly uniform on the sphere.
+%    % Something about the distance between far points being cr=sqrt(2) and close points being r
+%    By the Bonami theorem (together with \Cref{lem:hypercontractive-to-divergence} below) we have that $\tfrac{1}{1+r}\D{T_Q}{P_Q} + \tfrac{1}{1+s}\D{T_U}{P_U} \le \D{T}{P}$ for any distribution $T$, whenever $0\le \nu\le\sqrt{rs}$, where $r,s\ge 1$ are the hypercontractive exponents from that lemma.
+% 
+%    If we take $r=s=\nu$ we get
+%    the minimum of $\frac{\D{T}{P}}{\D{T_Q}{P_Q} + \D{T_U}{P_U}}$ equals $\frac1{1+\nu}$.
+% 
+%    Let's consider the case $T=\mathcal N(\mu, \Sigma_T)$ where $\mu=(\begin{smallmatrix}\mu_q\\\mu_u\end{smallmatrix})$ and $\Sigma_T=(\begin{smallmatrix}1 & b\\b & 1\end{smallmatrix})$.
+%    Then $\D{T_Q}{P_Q} = \mu_q^2/2$ and $\D{T_U}{P_U} = \mu_u^2/2$.
+%    A standard Gaussian KL computation yields
+%    \[
+%       \D{T}{P} = \frac{1}{2}\Big(\operatorname{tr}(\Sigma^{-1}\Sigma_T) - 2 + \mu^{\top}\Sigma^{-1}\mu + \log\tfrac{\det \Sigma}{\det \Sigma_T}\Big).
+%    \]
+%    Optimising this expression with respect to $b$, $\mu_q$, and $\mu_u$ gives $b=\nu$ and $\mu_q=\mu_u$, which produces the balanced value $\frac{1}{1+\nu}$.
+%    For general hypercontractive weights $1/(1+r)$ and $1/(1+s)$ the same optimisation can be carried out numerically; the objective is monotone once $\nu>\sqrt{rs}$, in agreement with the Bonami bound.
+% \end{example}
+
+The same method can be used to solve $\ell_p$ nearest neighbour problems for $p\in(0,2]$.
+The reduction through $p$-stable projections requires additional modelling assumptions, so we leave the details to the cited nearest-neighbour literature.
+
+
+
+\paragraph{Scalarized difficulty.}
+For $\alpha,\beta>0$ define
+\[
+\mathsf{Diff}(P;\alpha,\beta)
+ =\inf_{\substack{T\ll P\\
+        \D{T_\Q}{P_\Q}+\D{T_\U}{P_\U}>0}}
+\frac{\D{T}{P}}{\tfrac{1}{\alpha}\D{T_\Q}{P_\Q}+\tfrac{1}{\beta}\D{T_\U}{P_\U}},
+\qquad
+z^{\star}(P)=\mathsf{Diff}(P;1,1).
+\]
+
+For product joints, the hypercontractive region tensorizes as described in the appendix. The scalarized ratio $\mathsf{Diff}$ need not equal the minimum of the factor ratios because a candidate tilt may correlate different factors. We therefore do not use a minimum formula for $\mathsf{Diff}$ without an additional independence restriction on the candidate tilt.
+
+\begin{example}[Sparsity]
+   Assume some distribution for $(X,Y)$ and say that each entry is turned into a 0 with some probability.
+   We conjecture that this doesn't change the $\rho$ values in either direction.
+   Intuitively, sparsity corresponds to taking a product distribution between the original distribution and $\begin{bmatrix}1-p&p\\1-p&p\end{bmatrix}$, but a rigorous argument remains to be written.
+   In practice data with, say, sparse Gaussian distribution, is very common, and previous methods weren't able to handle it.
+\end{example}
+
+\begin{example}[L1]
+   It would be interesting to identify the analogue of the Laplace distribution within this framework.
+   More broadly, extending the analysis to exponential families seems feasible but is left for future work.
+   % This note has something on that: http://dspace.mit.edu/bitstream/handle/1721.1/99789/927713010-MIT.pdf?sequence=1
+\end{example}
+
+\begin{example}[Compressed vectors]
+   Suppose vectors are compressed, for instance via product quantization.
+   Handling such data would require modelling the quantization noise to obtain close/far distributions, which we leave as an open problem.
+\end{example}
+
+\begin{example}[Vectors]
+   Bag-of-vector models, such as SIFT, usually sum the vectors to produce a single gaussian-like vector that can be plugged into the standard data structures.
+   Our framework should, in principle, handle the bag-of-vectors model directly once the appropriate close/far distributions are specified, and we view this as promising future work.
+\end{example}
+
+\begin{example}[Exponential families]
+   A valid exponential-family example must include the normalizing potential. In general, the expression
+   \[
+      P_\text{close}(x,y)
+      \propto P_\U(x)P_\Q(y)\exp(J \phi(x) \phi(y))
+   \]
+   does not preserve the displayed marginals without additional centering or marginal correction factors. Once those factors are specified, the Chernoff formula above gives the rate and the required marginal tilts.
+
+   In the special case where the marginal filters are exponential tilts of $\phi$, their parameters solve the one-dimensional equations
+   $d_q = b \Lambda_\Q'(b) - \Lambda_\Q(b)$ and
+   $d_u = a \Lambda_\U'(a) - \Lambda_\U(a)$.
+\end{example}
+
+\begin{example}[Shift-invariant similarities]
+   For a similarity function $s(x,y)=s(x-y)$, we can use Bochner's theorem to write $s(x-y)=\E_\omega[e^{i\omega^{\top}(x-y)}]$ for some distribution on $\omega$.
+\end{example}
+
+
+
+
+
+Hirschfeld--Gebelein--Rényi maximal correlation can be used as a local or Gaussian-special-case proxy for the rate, but it does not determine the large-deviation rate for a general joint distribution. We therefore do not state a universal HGR-only exponent bound here.
+
+
+
+
+
+\subsection{Discussion}
+
+
+
+We also solve problems like batch search over $n$ points from $\mathcal Q$ and $m$ points from $\mathcal U$ in minimal time $m^{1+\rho_u} + n m^{\rho_q}$ over $n$ and $m$.
+(Setting the two terms equal gives a requirement that can equivalently be used for optimizing $T_Q$ and $T_U$.)
+
+
+\subsection{Further work}
+
+The algorithm gives a general recipe to find optima Locality Sensitive data structures by finding good distributions $T$.
+An interesting question is whether we can say something about those distributions that makes the best one easier to find given $P$.
+A possible candidate are the tilted $P$ distributions with some tilting function $\phi$.
+%what we can say about those dwhether we can reduce the search space, to e.g. only exponentially tilted versions of $P_Q$ and $P_U$.
+%Such distributions should be enough to hit all values of $\D{T_Q}{P_Q}$ and $\D{T_U}{P_U}$, but the question is whether the induced $T$ always hits the best possible.
+%Can we say anything about the $T$'s that minimize $\D{T}{P}$ given fixed marginal KL-divergences?
+%That would make the algorithm more constructive and practical.
+
+
+The algorithm as currently stated requires access to lots of samples from the given distributions.
+It should be possible to reduce this to a number logarithmic in $n$ using hashing techniques.
+
+
+The algorithm gives an upper bound in the list-of-points model, when searching on a background of random noise. A matching lower bound requires the precise list-of-points assumptions and a supporting-hypercontractivity argument.
+It would be interesting to use data dependent methods to improve the upper bound in the case of searching on a background of points from a distribution other than random.
+It is unclear what upper bound we would be searching for, but it should be stronger than the natural data-independent bound we get from the simple analysis above.

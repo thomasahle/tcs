@@ -1,0 +1,70 @@
+% Schematic of one node of the binary ball-or-filter peeling tree
+% (proof of Theorem thm:kl-peeling, Step 2).
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+   font=\footnotesize,
+   nd/.style={draw, rounded corners=2pt, align=center, inner sep=3.5pt, fill=white},
+   par/.style={nd, thick, draw=black!70, fill=black!5, minimum height=9.5mm},
+   child/.style={nd, minimum height=10.5mm},
+   ball/.style={child, draw=figred, fill=figred!6},
+   rest/.style={child, draw=black!55},
+   outl/.style={child, draw=orange!80!black, fill=orange!8},
+   buck/.style={nd, draw=figblue, fill=figblue!7, minimum width=6.5mm, minimum height=6mm},
+   skip/.style={buck, draw=black!40, fill=white, text=black!55},
+   leaf/.style={nd, draw=figgreen, fill=figgreen!7},
+   edge/.style={-{Stealth[length=4pt]}, black!45, densely dashed},
+   qedge/.style={-{Stealth[length=4.5pt]}, thick, figblue},
+   head/.style={font=\footnotesize, anchor=base},
+   note/.style={font=\scriptsize, text=black!70, align=center, anchor=north},
+]
+% ---------- Case 1 ----------
+\node[head] at (0,0.85) {\textbf{Case 1:} a dense ball is found};
+\node[par] (c1) at (0,0) {$(S,w,R_v)$\\ $|S|=N$, level $k\ge1$};
+\node[ball] (c1a) at (-1.4,-1.9) {$(C,\hat w,R_v-\tfrac{\eta^2}{4})$\\ level $\le k-1$};
+\node[rest] (c1b) at (1.4,-1.9) {$(S\setminus C,w,R_v)$\\ size $\le(1-\beta')N$};
+\draw[qedge] (c1) -- (c1a.north);
+\draw[qedge] (c1) -- (c1b.north);
+\node[note] at (0,-2.75) {the query visits \emph{both} children};
+\draw[black!20] (3.0,1.1) -- (3.0,-3.75);
+% ---------- Case 2 ----------
+\begin{scope}[xshift=7.55cm]
+\node[head] at (0,0.85) {\textbf{Case 2:} no dense ball, so filter};
+\node[par] (c2) at (0,0) {$(S,w,R_v)$\\ $|S|=N$, centroid rigidity};
+\node[outl] (out) at (-3.0,-1.9) {outliers $S_{\mathrm{out}}$\\ $\le\tfrac14\gamma_0^{1-\kappa_{\mathrm{cap}}}N$};
+\node[skip] (b1) at (-1.1,-1.9) {$B_1$};
+\node[buck] (b2) at (-0.2,-1.9) {$B_2$};
+\node[text=black!60] at (0.6,-1.9) {$\cdots$};
+\node[skip] (bj) at (1.4,-1.9) {$B_j$};
+\node[text=black!60] at (2.2,-1.9) {$\cdots$};
+\node[buck] (bJ) at (3.0,-1.9) {$B_J$};
+\draw[qedge] (c2) -- (out.north);
+\draw[edge] (c2) -- (b1.north);
+\draw[qedge] (c2) -- (b2.north);
+\draw[edge] (c2) -- (bj.north);
+\draw[qedge] (c2) -- (bJ.north);
+\draw[decorate, decoration={brace, mirror, amplitude=4pt}, black!50]
+   (-1.45,-2.35) -- (3.35,-2.35);
+\node[note] at (0.95,-2.55)
+   {filter buckets, kept only if $|B_j|\le 6\gamma_0^{1-\kappa_{\mathrm{cap}}}N$;\\
+    the query follows the routed configurations\\ whose filter accepts $q$};
+\end{scope}
+% ---------- Leaf and key ----------
+\node[leaf, anchor=east] (lf) at (11.0,-4.4) {\textbf{Leaf} ($N\le N_0$): scan $S$ and test
+   $\widehat P_{u,q}\in\PcloseSet$};
+\draw[qedge] (-2.75,-4.4) -- ++(0.7,0) node[right, black, font=\scriptsize] {visited by the query};
+\draw[edge] (0.95,-4.4) -- ++(0.7,0) node[right, black, font=\scriptsize] {not visited};
+\end{tikzpicture}
+\caption{The two kinds of internal node in the ball-or-filter peeling tree of
+Theorem~\ref{thm:kl-peeling}.  In Case~1, a 1-point trial
+(Lemma~\ref{lem:hilbert-peeling}(iii), Figure~\ref{fig:ball-peeling}) splits off
+a dense ball $C$ of squared radius $R_v-\eta^2/4$, and the query recurses into
+both children.  If no trial succeeds, then with high probability $S$ has no
+dense ball, so centroid rigidity holds and the node becomes a filter node
+(Case~2).  Its outlier child absorbs the few points whose
+bucket marginals deviate from the centre $w$, and every kept filter bucket has
+size at most $6\gamma_0^{1-\kappa_{\mathrm{cap}}}N$.  Along the root-to-$u_I$
+path, either the level $k(R_v)$ or $\log|S|$ drops at every step, which drives
+the $(N,k)$ induction for space, query time and survival.}
+\label{fig:peeling-tree}
+\end{figure}

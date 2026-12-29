@@ -36,8 +36,8 @@ Let $\PcloseSet=\set{P:P(U\ne Q)\le r}$ and $\PfarSet=\set{P:P(U\ne Q)\ge cr}$, 
 For $cr\le\frac12$, $\mathcal A_{\mathrm{DD}}$ is exactly $\mathcal L_{\mathrm{Gauss}}(1-1/c)=\set{(\rho_q,\rho_u):c\sqrt{\rho_q}+(c-1)\sqrt{\rho_u}\ge\sqrt{2c-1}}$ (Corollary~\ref{cor:hamming-dd}).
 This is the optimal Hamming trade-off of~\cite{andoni2017optimal}, with balanced exponent $\frac1{2c-1}$.
 It looks like the sphere with $c^2$ replaced by $c$, because Hamming distance behaves like squared Euclidean distance.
-(For $cr>\frac12$ every far point is anti-correlated with the query; after complementing the query this is furthest-neighbour search, Section~\ref{sec:app-ov}.)
-Here the tilt constants can be computed explicitly, giving a fully constructive overhead of $n^{O((\log\log n/\log n)^{1/43})}$ (Corollary~\ref{cor:constructive-rates}).
+(For $\frac12<cr<1$ and $(2c-1)r<1$, Corollary~\ref{cor:hamming-dd} likewise gives the exact frontier $\mathcal A_{\mathrm{DD}}=\mathcal L_{\mathrm{Gauss}}(\frac{(c-1)r}{1-cr})$, whose balanced exponent $\frac{1-(2c-1)r}{1-r}$ strictly beats $\frac1{2c-1}$ and reaches $0$ once $(2c-1)r\ge 1$.)
+Here the tilt constants can be computed explicitly across all $(2c-1)r<1$, giving a fully constructive overhead of $n^{O((\log\log n/\log n)^{1/43})}$ (Corollary~\ref{cor:constructive-rates}).
 
 \subsection{Set similarity search}\label{sec:app-sets}
 
@@ -69,63 +69,37 @@ The separation is proved analytically, for a whole family of instances.
 \input{figures/pdp/gapss_separation}
 
 \paragraph{Benchmarks.}
-Table~\ref{tab:gapss-body} compares the methods on the two benchmark instances of~\cite[Figure~2]{ahle2020subsets}, with correlated far sets, and Figure~\ref{fig:gapss-tradeoff} shows the whole trade-off curves.
-The DNNS numbers in the table are numerical: we solved the half-space linear program of Section~\ref{sec:datadep} over a fine grid of candidate laws, testing hypercontractivity on a finite set of functions, so they are estimates.
+Figure~\ref{fig:gapss-tradeoff} compares the methods across the full time--space trade-off on the two benchmark instances of~\cite[Figure~2]{ahle2020subsets}, with correlated far sets (exact numerical values for all methods, including MinHash, SimHash, and Chosen Path, are collected in Table~\ref{tab:gapss-summary} in the appendix).
+The DNNS curves in the figure are numerical: we solved the half-space linear program of Section~\ref{sec:datadep} over a fine grid of candidate laws, testing hypercontractivity on a finite set of functions, so they are estimates.
 For the balanced exponents we also have rigorous upper bounds, from a computer-assisted certificate (Appendix~\ref{sec:certificates}): at most $0.0985$ for the sparse instance and at most $0.267$ for subset search.
 In the sparse instance, DNNS improves the balanced exponent from $0.1103$ (ALRW) and $0.1134$ (Supermajorities) to about $0.0969$.
-In the subset search instance, Supermajorities and ALRW each win in a different regime, and DNNS beats both everywhere, reducing the balanced exponent from $0.2858$ to about $0.2634$ while keeping the optimal endpoint $\rho_u(0)=1$ of Supermajorities.
-Table~\ref{tab:gapss-summary} in the appendix has the full comparison, including MinHash, SimHash and Chosen Path.
+In the subset search instance, Supermajorities and ALRW each win in a different regime, and DNNS beats both everywhere, reducing the balanced exponent from $0.2858$ to about $0.2634$ while keeping the optimal endpoints $\rho_u(0)=1$ and $\rho_q(0)=\log(9/8)/\log(6/5)\approx 0.6460$ of Supermajorities.
 
 \input{figures/pdp/gapss_tradeoff}
-
-\begin{table}[t]
-\centering
-\small
-\begin{tabular}{@{}lccc@{\qquad}ccc@{}}
-\toprule
- & \multicolumn{3}{c}{Sparse sets} & \multicolumn{3}{c}{Subset search} \\
-\cmidrule(r{1.5em}){2-4}\cmidrule{5-7}
-Method & Bal. & $\rho_u(0)$ & $\rho_q(0)$ & Bal. & $\rho_u(0)$ & $\rho_q(0)$ \\
-\midrule
-\textbf{DNNS (this paper)}              & \textbf{0.0969} & \textbf{0.5464} & \textbf{0.3174} & \textbf{0.2634} & \textbf{1.0000} & \textbf{0.6459} \\
-ALRW via embedding                     & 0.1103 & 0.5570 & 0.3577 & 0.2858 & 2.2400 & 0.6914 \\
-Supermajorities~\cite{ahle2020subsets} & 0.1134 & 0.6856 & 0.3697 & 0.3237 & 1.0000 & 0.6460 \\
-\bottomrule
-\end{tabular}
-\caption{Balanced exponents ($\rho_q=\rho_u$) and endpoints ($\rho_u(0)$ is the space exponent when $\rho_q=0$, and $\rho_q(0)$ is the query exponent when $\rho_u=0$) for the instances $(w_q,w_u,w_1,w_2)=(.001,.0009,.0008,.0002)$ (sparse sets) and $(.1,.2,.1,.05)$ (subset search).
-The DNNS entries are numerical estimates from a discretized linear program (see the text); computer-assisted upper bounds on the two balanced entries are $0.0985$ and $0.267$, and the exact value of the last entry is $\log(9/8)/\log(6/5)\approx0.6460$.}
-\label{tab:gapss-body}
-\end{table}
 
 \paragraph{Jaccard similarity.}
 The same happens for the most common set similarity measure.
 For sets of equal size, Jaccard similarity at least $j_1$ against at most $j_2$ is the \textsc{GapSS} instance with $w_q=w_u=w$ and $w_i=\frac{2wj_i}{1+j_i}$.
 Ahle and Knudsen asked whether data-dependent methods can beat Chosen Path and Supermajorities on such instances~\cite{ahle2020subsets}, and Andoni, Jiang and Zharkov repeat the question~\cite{andoni2026approximate}.
-Table~\ref{tab:jaccard} shows that DNNS does, by up to 9.6\% of the exponent.
-Unlike the benchmark estimates, these are certified upper bounds (Appendix~\ref{sec:certificates}), and they hold for every set size, since a certificate depends only on the ratios $w_q:w_u:w_1:w_2$.
+Figure~\ref{fig:jaccard-win} shows that DNNS beats the best earlier method across all 14 certified instances, by up to $9.6\%$ of the exponent (full table in Appendix~\ref{sec:certificates}, Table~\ref{tab:jaccard}).
+Unlike the benchmark estimates, these are certified upper bounds, and they hold for every set size, since a certificate depends only on the ratios $w_q:w_u:w_1:w_2$.
 Numerically the gain disappears once $j_2\ge\frac13$.
 
-\begin{table}[t]
-\centering
-\small
-\begin{tabular}{@{}cccc@{\qquad}cccc@{}}
-\toprule
-$(j_1,j_2)$ & earlier & DNNS & gain & $(j_1,j_2)$ & earlier & DNNS & gain \\
-\midrule
-$(0.3,0.1)$ & $0.4535$ & $\mathbf{0.440}$ & $3.0\%$ & $(0.7,0.2)$ & $0.1525$ & $\mathbf{0.150}$ & $1.6\%$ \\
-$(0.5,0.1)$ & $0.2378$ & $\mathbf{0.220}$ & $7.5\%$ & $(0.3,0.05)$ & $0.3287$ & $\mathbf{0.3214}$ & $2.2\%$ \\
-$(0.6,0.1)$ & $0.1687$ & $\mathbf{0.1552}$ & $8.0\%$ & $(0.5,0.05)$ & $0.1724$ & $\mathbf{0.1663}$ & $3.5\%$ \\
-$(0.7,0.1)$ & $0.1138$ & $\mathbf{0.1042}$ & $8.4\%$ & $(0.7,0.05)$ & $0.0825$ & $\mathbf{0.0789}$ & $4.4\%$ \\
-$(0.8,0.1)$ & $0.0691$ & $\mathbf{0.0625}$ & $9.6\%$ & $(0.3,0.02)$ & $0.2386$ & $\mathbf{0.2376}$ & $0.4\%$ \\
-$(0.9,0.1)$ & $0.0317$ & $\mathbf{0.030}$ & $5.4\%$ & $(0.5,0.02)$ & $0.1251$ & $\mathbf{0.1240}$ & $0.9\%$ \\
-$(0.5,0.2)$ & $0.3333$ & $\mathbf{0.3258}$ & $2.3\%$ & $(0.7,0.02)$ & $0.0599$ & $\mathbf{0.0592}$ & $1.2\%$ \\
-\bottomrule
-\end{tabular}
-\caption{Balanced exponents for Jaccard similarity search with sets of equal size: close sets have Jaccard similarity at least $j_1$ and far sets at most $j_2$.
-``Earlier'' is the best of MinHash~\cite{broder1997resemblance}, Chosen Path~\cite{christiani2017set}, Supermajorities~\cite{ahle2020subsets} and ALRW for sparse sets (density $0.001$).
-The DNNS column is a computer-assisted upper bound on the balanced exponent, valid for every set size (Appendix~\ref{sec:certificates}).}
-\label{tab:jaccard}
-\end{table}
+\input{figures/pdp/jaccard_win}
+
+\paragraph{Skewed data.}
+In real data some elements are much more common than others.
+McCauley, Mikkelsen and Pagh model this by random sets in which element $i$ is present independently with its own known probability $p_i$, and a query that copies each $x_i$ with probability $\alpha$ and redraws it otherwise~\cite{mccauley2018set}.
+With finitely many frequencies this is a hidden-label instance of Section~\ref{sec:datadep} whose labels are known: the label of an element is its frequency.
+On the elements of frequency $p$ the planted pair has overlap $p\hat p$, where $\hat p=\alpha+(1-\alpha)p$, and far sets are independent of the query.
+That is \textsc{GapSS} with $w_2=w_qw_u$, for which Supermajorities is optimal, and filters that sample from two frequencies give the convex hull of these regions, as in~\eqref{eq:add}.
+Their data structure has exponent $\rho$ given by $\sum_ip_i^{1+\rho}/\hat p_i=\sum_ip_i$.
+In their example with $\alpha=\frac23$, where half of the elements have frequency $p$ and half $p/8$, this is $0.144$ at $p=0.1$ and $0.213$ at $p=0.4$, while the hull has balanced exponent $0.090$ and $0.124$.
+Most of the difference comes from filtering on the rare elements only, for which their own bound is $0.091$ and $0.127$; the rest is the gain of Supermajorities over Chosen Path.
+The comparison has limits.
+Our numbers are for constant frequencies with many elements of each, and we have not written out the step from random set sizes to fixed ones.
+Their main interest is in elements of frequency $n^{-\Omega(1)}$, which a fixed alphabet does not model, and as $p\to0$ the gain over Chosen Path on one frequency disappears.
+Also, the peeling tree is only guaranteed the worst-case region $\mathcal A_{\mathrm{DD}}$; here the labels are given to the algorithm.
 
 \subsection{Approximate orthogonal vectors and furthest neighbours}\label{sec:app-ov}
 
@@ -150,7 +124,7 @@ Let $1<c<2$.
 
 For $c=2-\delta$, part~(iii) gives query time $n^{(1/\ln2+o(1))\delta}\approx n^{1.44\delta}$ with near-linear space, an explicit form of the $n^{O(\delta)}$ bound of~\cite{andoni2026approximate}, and parts~(ii)--(iii) answer their question about lower bounds within the aggregate-succinct list-of-points model.
 The proof of~(ii) needs one new hypercontractive inequality, for the two-point law of a pair of disjoint sets, and it reduces to Bernoulli's inequality (Lemma~\ref{lem:disjointness-hc}).
-The matching lower bounds in~(iii) follow from a general information-theoretic characterization of the two endpoints of any single-law region $\mathcal L(\set P)$ in terms of its directed strong data-processing constants, $\rho_q(0)=1-s^*(U;Q)$ and $\rho_u(0)=\frac1{s^*(Q;U)}-1$ (Proposition~\ref{prop:sdpi-endpoints}, recovering $1-\kappa^2$ and $\frac{1-\kappa^2}{\kappa^2}$ for Gaussians and the exact subset-search endpoints of Table~\ref{tab:gapss-body} in Remark~\ref{rem:subset-endpoints}), together with the closed-form strong data-processing constant of disjointness laws (Lemma~\ref{lem:disjointness-sdpi}).
+The matching lower bounds in~(iii) follow from a general information-theoretic characterization of the two endpoints of any single-law region $\mathcal L(\set P)$ in terms of its directed strong data-processing constants, $\rho_q(0)=1-s^*(U;Q)$ and $\rho_u(0)=\frac1{s^*(Q;U)}-1$ (Proposition~\ref{prop:sdpi-endpoints}, recovering $1-\kappa^2$ and $\frac{1-\kappa^2}{\kappa^2}$ for Gaussians and the exact subset-search endpoints of Figure~\ref{fig:gapss-tradeoff} and Table~\ref{tab:gapss-summary} in Remark~\ref{rem:subset-endpoints}), together with the closed-form strong data-processing constant of disjointness laws (Lemma~\ref{lem:disjointness-sdpi}).
 Figure~\ref{fig:approx-ov} shows the whole trade-off.
 
 Furthest-neighbour search behaves the same way.
@@ -192,6 +166,26 @@ In words: the adversary looks for a mixture of laws, each at least as dependent 
 This covers $\ell_p^p$ distances for vectors with entries in a finite set, KL-like and Bregman costs~\cite{abdullah2015directed}, Jaccard similarity with variable set sizes, and wildcard matching.
 Appendix~\ref{sec:further-corollaries} works out wildcard search and maximum inner product search, two problems where DNNS matches the known methods but does not beat them.
 
+\paragraph{KL divergence, cross-entropy, and asymmetric Bregman cubes.}
+As a concrete non-metric, asymmetric worked example, consider generalized KL divergence $D_{\mathrm{KL}}(u\|q)=\frac1d\sum_{i=1}^d\bigl(u_i\log(u_i/q_i)-u_i+q_i\bigr)$---or any Bregman divergence $D_\phi(u\|q)$---on the binary cube $\{a,b\}^d$ ($0<a<b$, dynamic range $M=b/a$, the benchmark space of~\cite{abdullah2015directed}).
+On $\{a,b\}^d$, $D_\phi(u\|q)=c_{10}P(b,a)+c_{01}P(a,b)$ with directional asymmetry $\gamma\coloneqq c_{10}/c_{01}\ge 1$; for KL divergence, $\gamma_{\mathrm{KL}}(M)=\frac{M\log M-M+1}{M-1-\log M}\sim\log M$.
+Every symmetric metric embedding (Hellinger, $\ell_1$, $\ell_2$, or Jensen--Shannon) suffers distortion $\gamma$ between $(b,a)$ and $(a,b)$ mismatches and therefore fails completely ($\rho=1$) whenever $1<c\le\gamma$.
+By contrast, Proposition~\ref{prop:bregman-kl-cube} gives the Gaussian-form trade-off $\mathcal L_{\mathrm{Gauss}}(\kappa_*)$ for every $c>1$ and $\gamma\ge 1$, with exactness under the radius conditions stated there:
+\[
+   \sqrt{\rho_q}+\kappa_*\sqrt{\rho_u}\ge\sqrt{1-\kappa_*^2},
+   \qquad
+   \kappa_*(c,\gamma)=
+   \begin{cases}
+      \bigl(1-\tfrac1c\bigr)\dfrac{2\sqrt\gamma}{\gamma+1}, & 1<c\le\dfrac{2\gamma}{\gamma-1},\\[8pt]
+      \sqrt{\dfrac{c-1}{c+\gamma}}, & c>\dfrac{2\gamma}{\gamma-1},
+   \end{cases}
+\]
+with balanced exponent $\rho_{\mathrm{bal}}(c,\gamma)=\frac{1-\kappa_*}{1+\kappa_*}$.
+The inclusion $\mathcal L_{\mathrm{Gauss}}(\kappa_*)\subseteq\mathcal A_{\mathrm{DD}}$ holds for all radii $r>0$.
+Conversely, a new general two-point hypercontractivity lemma under skewness balance (Lemma~\ref{lem:two-point-hc-general}, unifying Bonami--Beckner and Lemma~\ref{lem:disjointness-hc}) yields a matching two-atom mixture for every slope $\theta\in(0,1)$, proving exact equality $\mathcal A_{\mathrm{DD}}=\mathcal L_{\mathrm{Gauss}}(\kappa_*)$ across the \emph{entire} trade-off for small radii in the interior regime $1<c<\frac{2\gamma}{\gamma-1}$, and exactness on an expanding interval around balance (reaching the entire trade-off as $r\downarrow 0$) in the boundary regime $c\ge\frac{2\gamma}{\gamma-1}$.
+At $\gamma=1$ ($\ell_2^2$) this recovers $\frac{1}{2c-1}$; for KL divergence, $1-\rho_{\mathrm{bal}}$ degrades only as $1/\sqrt{\gamma}\sim 1/\sqrt{\log M}$. Under the proposition's balanced-radius condition, at $c=2$ and dynamic range $M=10$, $100$, $1000$ ($\gamma=2.09$, $3.83$, $5.96$), every symmetric metric embedding fails while DNNS achieves exact balanced exponents $0.363$, $0.423$, and $0.481$.
+Similarly, smoothed cross-entropy search $H(p,q)=\sum_{i=1}^d p_i\log(1/q_i)$ (and maximum-likelihood retrieval $H(q,p)=H(q)+D_{\mathrm{KL}}(q\|p)$) is an immediate additive DNNS cost whose structured instances reduce to asymmetric set containment and strictly beat spherical/bilinear ALRW embeddings (Remark~\ref{rem:cross-entropy}).
+
 \paragraph{Hardness is decided pair by pair.}
 Not every useful distance is a sum over coordinates, and the theory does not need it to be.
 A mixture has one close law $P=\sum_w\pi_wP_w$ and one far law $P'=\sum_w\pi_wP_w^\otimes$, so~\eqref{eq:add} splits over pairs:
@@ -227,3 +221,6 @@ For comparison, the natural route for the $\ell_\infty$-product sums the $k$ dis
 For high-dimensional Euclidean curves, Emiris and Psarros~\cite{emiris2018products} give $(1+\epsilon)$-approximate structures for $\ell_\infty$-products and discrete Fr\'echet with polylogarithmic query time but space $n^{O(k/\epsilon^2)}$, and hashing-regime trade-offs with balanced exponent $\frac1{2c^p-1}$ for $\ell_p$-products ($p\in[1,2]$) and $\frac1{2c-1}$ for dynamic time warping (for any number of vertices in $\R^m$), whereas Indyk~\cite{indyk2002approximate} handles $\ell_\infty$-products at approximation $O(\log\log n)$.
 (The tight Fr\'echet bounds of Bringmann, Driemel, Nusser, and Psarros~\cite{bringmann2022tight} address the complementary regime of one-dimensional time series with growing curve complexity rather than high ambient dimension $m$ with $O(1)$ vertices.)
 On products of unit spheres with $k=O(1)$ vertices, Proposition~\ref{prop:informal-aggregates}(ii) achieves space $n^{1+\rho+o(1)}$ and query time $n^{\rho+o(1)}$ with $\rho=\frac1{2c^2-1}$ for every $c>1$.
+Figure~\ref{fig:beyond-wins} plots the performance gains across all three problems in this subsection: asymmetric KL cubes, point-to-hyperplane search, and spherical $\ell_\infty$-products / discrete Fr\'echet distance.
+
+\input{figures/pdp/beyond_wins}

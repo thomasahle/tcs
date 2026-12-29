@@ -41,15 +41,16 @@ The formula recovers the optimal trade-offs of Andoni et al.\ for the sphere and
 \input{newparts/lower}
 \input{newparts/datadep}
 \input{newparts/applications}
-\input{newparts/experiments}
 \input{newparts/discussion}
-
-\bibliographystyle{plain}
-\bibliography{hyplsf}
 
 \appendix
 % Formal statements and proofs (maintained by hand).
 \input{figures/pdp/roadmap}
 \input{newparts/appendix_technical}
+
+% Keep the bibliography after the appendix so citations in technical proofs
+% are resolved in the same way as citations in the main text.
+\bibliographystyle{plain}
+\bibliography{hyplsf}
 
 \end{document}

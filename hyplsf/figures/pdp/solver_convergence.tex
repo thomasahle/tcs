@@ -1,0 +1,52 @@
+% Solver check: the primal--dual filter solver on B-bin Gauss--Legendre quantizations of
+% the Gaussian pair (alpha, beta) = (0.70, 0.20) approaches the closed-form value 0.2474
+% of Corollary cor:gaussian-tradeoff (the minimum of (rho_q+rho_u)/2 on the frontier).
+% Data from scripts/benchmark_practical_pdp_solver.py.  Input by Appendix sec:numerical-checks.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    width=0.62\textwidth,
+    height=0.36\textwidth,
+    axis lines*=left,
+    axis line style={black!60},
+    tick style={black!60},
+    tick align=outside,
+    major tick length=3pt,
+    grid=major,
+    grid style={black!8},
+    xlabel={number of quantization bins $B$},
+    ylabel={$\min\ \tfrac12(\rho_q+\rho_u)$},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    xmin=3, xmax=26,
+    ymin=0.238, ymax=0.322,
+    xtick={5,8,10,16,24},
+    ytick={0.24,0.26,0.28,0.30,0.32},
+    yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+    legend style={at={(0.97,0.97)}, anchor=north east, font=\scriptsize,
+                  draw=none, fill=white, fill opacity=0.9, text opacity=1,
+                  cells={anchor=west}, row sep=1pt},
+  ]
+    \addplot[black!60, densely dotted, line width=1.1pt, domain=3:26, samples=2] {0.247422};
+    \addlegendentry{continuous Gaussians (exact, $0.2474$)}
+    \addplot[ours, mark=*, mark size=2.1pt] coordinates {
+      (5,  0.3132)
+      (10, 0.2668)
+      (16, 0.2552)
+      (24, 0.2509)
+    };
+    \addlegendentry{Gauss--Legendre bins (solver)}
+    \addplot[only marks, mark=diamond*, mark size=2.8pt, figred] coordinates {(8, 0.2661)};
+    \addlegendentry{empirical quantiles, $N=5000$}
+    \node[font=\tiny, text=figblue, anchor=south west, inner sep=2pt] at (axis cs:5,0.3132) {$0.3132$};
+    \node[font=\tiny, text=figblue, anchor=south, inner sep=3pt] at (axis cs:24,0.2509) {$0.2509$};
+    \node[font=\tiny, text=figred, anchor=north, inner sep=3pt] at (axis cs:8,0.2661) {$0.2661$};
+  \end{axis}
+\end{tikzpicture}
+\caption{The filter solver on quantized Gaussians with correlations $(\alpha,\beta)=(0.70,0.20)$.
+Quantizing each coordinate into $B$ Gauss--Legendre bins and solving at $\theta=\frac12$ gives values that decrease towards the closed-form value $0.2474$ for continuous Gaussians (Corollary~\ref{cor:gaussian-tradeoff}).
+They approach it from above because quantization loses information.
+The red point is a filter fitted to an $8\times8$ table of empirical quantiles from $5000$ samples, evaluated on the true quantized law.}
+\label{fig:solver-convergence}
+\end{figure}

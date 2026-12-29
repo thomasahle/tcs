@@ -27,7 +27,7 @@ A closely related scaling issue appears in sublinear set similarity ($w_q,w_u,w_
 
 \subsection{Open problems}
 
-With this picture in mind, five natural open problems remain.
+With this picture in mind, six natural open problems remain.
 
 \begin{enumerate}[label=(\arabic*)]
    \item \emph{Alphabet scaling, sparse regimes, and general spaces.}
@@ -42,9 +42,11 @@ With this picture in mind, five natural open problems remain.
    Determining the exact computational complexity of testing $(r,s)\in\HC(P)$ and approximating $\mathcal A_{\mathrm{DD}}$ as a function of $\abs{\U}$ and $\abs{\Q}$---either via polynomial-time algorithms for natural families or via formal hardness reductions from SSEH / hypercontractive matrix norms---and replacing the existential \L ojasiewicz exponents in Proposition~\ref{prop:semialgebraic-moduli} with explicitly computable boundary constants remain open.
 
    \item \emph{Encoding KL peeling in the AR public-family model.}
-   The lower bound is now stated directly for the Andoni--Razenshteyn public-family hashing model.  The remaining question is whether the routing objects selected by KL peeling can be compiled into a public family $\mathcal H_n$ with
+   The lower bound is now stated directly for the resource-bounded Andoni--Razenshteyn public-family hashing model.  The remaining question is whether the routing objects selected by KL peeling can be compiled into a public family $\mathcal H_n$ with
    $\log|\mathcal H_n|=n^{o(1)}$, $\log m_n=n^{o(1)}$, and the AR aggregate selection budget, while preserving close-pair survival and both resource exponents up to $n^{o(1)}$ factors.
+   Ordinary all-points tables also force $\rho_u\le\rho_q$, so the full asymmetric frontier belongs to the list-of-points/filter model rather than this restricted hash-table subclass. This is consistent with the ALRW trade-off lower-bound model~\cite{andoni2016tight}, which is formulated directly with lists and query-dependent cell sets.
    Short local descriptions do not suffice when the selected collection itself can encode the database.  Finite-universe direct addressing gives an explicit obstruction whenever $|\Q|^d$ fits in the space budget.  A cell-probe lower bound would require a separate argument beyond the present list-of-points and public-family models.
+   A tempting flattening by conditioning on the nodes visited by one query is invalid because that transcript depends on the query and can leak the product-channel law used in the hypercontractive argument.
 
    \item \emph{Beyond list-of-points: function inversion and cell-probe lower bounds.}
    All of our lower bounds hold in list-of-points models, where filter buckets explicitly store references to database points.
@@ -56,4 +58,9 @@ With this picture in mind, five natural open problems remain.
    In Appendix~\ref{sec:di-correlated} we settle the data-independent correlated-far frontier via the exact multi-letter characterization $\mathcal A_{\mathrm{DI}}^{(\infty)}(\PcloseSet,\PfarSet)$ (Theorem~\ref{thm:di-multiletter}) and show that $k=2$ filters can already strictly outperform all single-coordinate score filters (Proposition~\ref{prop:di-k2-separation}), while independent far laws collapse the hierarchy to $k=1$; characterizing exactly which correlated families $\PfarSet$ collapse to a bounded $k$ (or admit a single-letter formula) remains an interesting structural question.
    More broadly, combining empirical-type peeling with coordinate-wise heavy-hitter peeling for distances that a few coordinates can decide---such as $\ell_\infty$~\cite{indyk2001approximate} or spiky $\ell_p$ ($p>2$)---remains an inviting direction.
    The recent general-norm algorithm of~\cite{nikolov2026general} suggests one route: its tree nodes need only that near pairs are rarely separated, together with balance, and no far family at all.
+
+   \item \emph{Practice.}
+   A prototype of the peeling tree and the filters is in \texttt{scripts/}.
+   At the sizes we could run ($n\le12{,}800$), the measured growth rates were far from the asymptotic exponents, as one expects from the $n^{o(1)}$ overheads, so we do not report them as evidence.
+   Whether a tuned implementation beats strong practical baselines on real data is open.
 \end{enumerate}

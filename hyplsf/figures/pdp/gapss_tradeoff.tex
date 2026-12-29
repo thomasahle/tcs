@@ -4,12 +4,11 @@
 \begin{figure}[t]
 \centering
 % Shared key for both panels
-\begin{tikzpicture}[font=\footnotesize]
-\foreach \x/\sty/\txt in {
-   0/ours/{DNNS (this paper)}, 4.7/alrw/{ALRW},
-   6.8/supermaj/{Supermajorities~\cite{ahle2020subsets}}, 10.8/dilsf/{DI spherical LSF}}
-   \draw[/pgfplots/\sty] (\x,0) -- ++(0.7,0) node[right, text=black] {\txt};
-\end{tikzpicture}
+{\footnotesize
+\figkey{ours}{DNNS (this paper)}\qquad
+\figkey{alrw}{ALRW}\qquad
+\figkey{supermaj}{Supermajorities~\cite{ahle2020subsets}}\qquad
+\figkey{dilsf}{DI spherical LSF}}
 \par\vspace{4pt}
 
 \begin{subfigure}[b]{0.49\textwidth}

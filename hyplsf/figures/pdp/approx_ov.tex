@@ -3,20 +3,18 @@
 % newparts/applications.tex (Section 6.3); statements in Appendix sec:new-apps.
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[font=\scriptsize]
-\foreach \x/\sty/\txt in {
-   0/ours/{approximate OV}, 3.3/alrw/{furthest neighbour, $\mathcal L_{\mathrm{Gauss}}(c-1)$}}
-   \draw[/pgfplots/\sty] (\x,0) -- ++(0.6,0) node[right, text=black] {\txt};
-\end{tikzpicture}
+{\footnotesize
+\figkey{ours}{approximate OV}\qquad
+\figkey{alrw}{furthest neighbour, $\mathcal L_{\mathrm{Gauss}}(c-1)$}}
 \par\vspace{2pt}
 \begin{tikzpicture}
 % ------------------------------------------------------------------ trade-off at c = 3/2
-\begin{axis}[tradeoff, scale only axis, name=curve,
-   width=3.5cm, height=3.3cm, clip=true,
+\begin{axis}[smallpanel, name=curve,
+   clip=true,
    xmin=0, xmax=0.8, ymin=0, ymax=1.8,
    xtick={0,0.2,0.4,0.6,0.8}, ytick={0,0.5,1,1.5},
-   title={\textbf{Trade-off}, $c=\frac32$},
-   title style={align=center, font=\scriptsize, yshift=-3pt},
+   title={Trade-off at $c=3/2$},
+   xlabel={query exponent $\rho_q$}, ylabel={$\rho_u$},
 ]
 \addplot[balanced] coordinates {(0,0) (0.8,0.8)};
 \addplot[alrw, domain=0.19:0.866025, samples=90, variable=\t] ({\t^2}, {((0.866025 - \t)/0.5)^2});
@@ -37,31 +35,30 @@
 \node[font=\scriptsize, anchor=north east, inner sep=2pt, text=figblue] at (axis cs:0.32,0.3) {$\frac13$};
 \end{axis}
 % ------------------------------------------------------------------ balanced exponent
-\begin{axis}[tradeoff, scale only axis, name=bal, at={(curve.east)}, anchor=west,
-   xshift=1.4cm, width=3.5cm, height=3.3cm, clip=true,
+\begin{axis}[smallpanel, name=bal, at={(curve.east)}, anchor=west,
+   xshift=1.35cm, clip=true,
    xmin=1, xmax=2, ymin=0, ymax=1,
-   xtick={1,1.25,1.5,1.75,2}, xticklabels={$1$,,$1.5$,,$2$}, ytick={0,0.25,0.5,0.75,1},
-   xlabel={approximation $c$}, ylabel={balanced exponent},
-   title={\textbf{Balanced}},
-   title style={align=center, font=\scriptsize, yshift=-3pt},
+   xtick={1,1.25,1.5,1.75,2}, xticklabels={$1$,,$1.5$,,$2$}, ytick={0,0.2,0.4,0.6,0.8,1},
+   xlabel={approximation $c$}, ylabel={$\rho$},
+   title={Balanced exponent},
 ]
-\addplot[figgreen!40, line width=3.6pt, domain=1:2, samples=60] {2/x - 1};
+% the two problems coincide here: alternating blue and green
 \addplot[ours, domain=1:2, samples=60] {2/x - 1};
+\addplot[figgreen, line width=1.5pt, dash pattern=on 5pt off 5pt, domain=1:2, samples=60] {2/x - 1};
 % weights 1 : 3, proved bound (1 - rho)/(1 + rho), rho = 2a / sqrt((1 - 2a)(3 - 2a)), a = 1 - 1/c
 \addplot[figblue, line width=0.8pt, densely dashed, domain=1:1.5999, samples=120]
    {(1 - 2*(1 - 1/x)/sqrt((1 - 2*(1 - 1/x))*(3 - 2*(1 - 1/x))))
     /(1 + 2*(1 - 1/x)/sqrt((1 - 2*(1 - 1/x))*(3 - 2*(1 - 1/x))))};
-\node[font=\scriptsize, anchor=south west, inner sep=2pt, text=figblue] at (axis cs:1.72,0.22) {$\frac2c-1$};
-\node[font=\scriptsize, anchor=south west, inner sep=1pt, text=figblue] at (axis cs:1.01,0.02) {weights $1:3$};
+\node[font=\scriptsize, anchor=south west, inner sep=2pt] at (axis cs:1.5,0.36) {both: $\frac2c-1$};
+\node[font=\scriptsize, anchor=west, inner sep=2pt, text=figblue, align=center] at (axis cs:1.02,0.14) {weights\\ $1:3$};
 \end{axis}
 % ------------------------------------------------------------------ near-linear space
-\begin{axis}[tradeoff, scale only axis, name=lin, at={(bal.east)}, anchor=west,
-   xshift=1.4cm, width=3.5cm, height=3.3cm, clip=true,
+\begin{axis}[smallpanel, name=lin, at={(bal.east)}, anchor=west,
+   xshift=1.35cm, clip=true,
    xmin=1.5, xmax=2, ymin=0, ymax=0.8,
    xtick={1.5,1.75,2}, ytick={0,0.2,0.4,0.6,0.8},
-   xlabel={approximation $c$}, ylabel={query exponent},
-   title={\textbf{Near-linear space}},
-   title style={align=center, font=\scriptsize, yshift=-3pt},
+   xlabel={approximation $c$}, ylabel={$\rho_q$},
+   title={Near-linear space},
 ]
 \addplot[alrw, domain=1.5:2, samples=60] {1 - (x - 1)^2};
 \addplot[ours, domain=1.5:1.9999, samples=120] {ln(1/(x - 1))/ln(x/(x - 1))};

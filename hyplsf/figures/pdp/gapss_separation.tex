@@ -11,43 +11,37 @@
 \begin{axis}[tradeoff,
    width=0.72\textwidth, height=0.54\textwidth,
    xmin=0, xmax=0.9, ymin=0, ymax=1.15,
-   legend style={at={(1.0,1.0)}, anchor=north east},
 ]
 % region excluded for conv(ALRW u all score filters): (3/5)x + (2/5)y < 2/5
-\addplot[draw=none, fill=figred!8, forget plot] coordinates {(0,0) (0,1) (0.6667,0)} -- cycle;
+\addplot[draw=none, fill=figred!8] coordinates {(0,0) (0,1) (0.6667,0)} -- cycle;
 % the part of it that the data-dependent region reaches
-\addplot[draw=none, fill=figblue!30, forget plot, domain=0.579235:0.796806, samples=80, variable=\t]
+\addplot[draw=none, fill=figblue!30, domain=0.579235:0.796806, samples=80, variable=\t]
    ({\t^2}, {((0.894427 - \t)/0.447214)^2}) -- cycle;
-% DD inner bound boundary
-\addplot[ours, domain=0.35:0.894427, samples=150, variable=\t]
-   ({\t^2}, {((0.894427 - \t)/0.447214)^2});
-\addlegendentry{DNNS: $\mathcal L_{\mathrm{Gauss}}(\sqrt{c_*})\subseteq\mathcal A_{\mathrm{DD}}$}
+\addplot[figred, line width=1pt, domain=0:0.6667, samples=2] {1 - 1.5*x};
+% supporting line of the DD region in direction theta = 3/5
+\addplot[figblue, dashed, line width=0.7pt, domain=0:0.6154, samples=2] {0.923077 - 1.5*x};
 % ALRW boundary
 \addplot[alrw, domain=0.35:0.913950, samples=150, variable=\t]
    ({\t^2}, {((0.913950 - \t)/0.405827)^2});
-\addlegendentry{ALRW: $\mathcal L_{\mathrm{Gauss}}(\alpha_{\mathrm{ALRW}})$}
-\addplot[figred, line width=1.1pt, domain=0:0.6667, samples=2] {1 - 1.5*x};
-\addlegendentry{$\tfrac35\rho_q+\tfrac25\rho_u=\tfrac25$}
-% supporting line of the DD region in direction theta = 3/5
-\addplot[figblue, dashed, semithick, domain=0:0.6154, samples=2]
-   {0.923077 - 1.5*x};
-\addlegendentry{$\tfrac35\rho_q+\tfrac25\rho_u=\tfrac{24}{65}$}
+% DD inner bound boundary
+\addplot[ours, domain=0.35:0.894427, samples=150, variable=\t]
+   ({\t^2}, {((0.894427 - \t)/0.447214)^2});
 % optimal DD point
-\addplot[only marks, mark=*, mark size=2pt, figblue, forget plot]
-   coordinates {(0.473373,0.213018)};
+\addplot[only marks, mark=*, mark size=2pt, figblue] coordinates {(0.473373,0.213018)};
+\begin{scope}[font=\footnotesize]
+\node[anchor=west, text=figgreen, inner sep=5pt] at (axis cs:0.258,1.0)
+   {ALRW, $\mathcal L_{\mathrm{Gauss}}(\alpha_{\mathrm{ALRW}})$};
+\node[anchor=east, text=figblue, inner sep=5pt] at (axis cs:0.183,1.08) {DNNS};
+\node[anchor=south west, text=figblue, inner sep=2pt] (gain) at (axis cs:0.565,0.42) {gained by DNNS};
+\draw[figblue, line width=0.5pt] (axis cs:0.492,0.243) -- (gain.south west);
+\node[text=figred, align=center] at (axis cs:0.165,0.22)
+   {out of reach for ALRW\\ and all score filters:\\[1pt] $\frac35\rho_q+\frac25\rho_u<\frac25$};
+\end{scope}
 \begin{scope}[font=\scriptsize]
-\node[anchor=north east, text=figblue, inner sep=1pt] at (axis cs:0.455,0.195)
-   {$(\rho_q^*,\rho_u^*)=(\frac{80}{169},\frac{36}{169})$};
-\draw[figblue, thin] (axis cs:0.485,0.235) -- (axis cs:0.61,0.42);
-\node[anchor=south west, text=figblue, align=left, inner sep=1pt] at (axis cs:0.59,0.42)
-   {gained by DNNS};
-% vertical gap between the DD supporting line and the 2/5 line at rho_q = 0.12
-\draw[{Stealth[length=3pt]}-{Stealth[length=3pt]}, black!80]
-   (axis cs:0.09,0.788077) -- (axis cs:0.09,0.865);
-\node[anchor=north, align=center, inner sep=2pt] at (axis cs:0.085,0.69)
-   {gap $\frac{2}{65}$ in\\ $\frac35\rho_q+\frac25\rho_u$};
-\node[text=figred, align=center] at (axis cs:0.165,0.38)
-   {out of reach for ALRW\\ and all score filters};
+\node[anchor=north east, text=figblue, inner sep=1pt] at (axis cs:0.462,0.185)
+   {$(\frac{80}{169},\frac{36}{169})$};
+\path (axis cs:0,0.923077) -- node[pos=0.24, sloped, below, text=figblue, inner sep=4pt]
+   {$\frac35\rho_q+\frac25\rho_u=\frac{24}{65}$} (axis cs:0.6154,0);
 \end{scope}
 \end{axis}
 \end{tikzpicture}

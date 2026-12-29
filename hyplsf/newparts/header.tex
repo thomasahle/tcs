@@ -125,7 +125,13 @@
    supermaj/.style={figred, dashed, line width=1.2pt},
    dilsf/.style={black!65, densely dotted, line width=1.2pt},
    balanced/.style={black!35, line width=0.6pt},
+   % One of three small panels in a row.  Titles share a baseline whatever they contain.
+   smallpanel/.style={tradeoff, scale only axis, width=3.6cm, height=3.5cm,
+      title style={font=\footnotesize, text height=1.7ex, text depth=0.5ex, yshift=-3pt},
+      ylabel style={yshift=-3pt}},
 }
+% \figkey{style}{text}: one entry of a key shared by several panels.
+\newcommand{\figkey}[2]{\mbox{\tikz[baseline=-0.55ex]\draw[/pgfplots/#1] (0,0) -- (0.65,0);\enspace #2}}
 
 \newcommand{\PcloseSet}{\mathcal P_{\mathrm{close}}}
 \newcommand{\PfarSet}{\mathcal P_{\mathrm{far}}}

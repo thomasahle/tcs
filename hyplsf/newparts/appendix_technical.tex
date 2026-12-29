@@ -4202,7 +4202,8 @@ preprocessing selects $L_n$ objects $h_1(M),\ldots,h_{L_n}(M)$ from
 $\mathcal H_n$ and stores every point $u$ in bucket $h_{\ell,U}(u)$ of
 object $h_\ell$.  A query $q$ probes bucket $h_{\ell,Q}(q)$ in every selected
 object and scans the returned references.  The symmetric specialization
-$\U=\Q$ and $h_U=h_Q$ is exactly the usual AR hash-function model.
+$\U=\Q$ and $h_U=h_Q$ has the same hash-and-bucket operation as the usual AR
+hash-function model.
 
 For each selected object let $S_\ell$ and $T_\ell$ be budgets satisfying the
 per-point replication and valid-instance query-work conditions in
@@ -4215,13 +4216,79 @@ resource-bounded AR when
    \qquad
    L_n\bigl((b_n+4)\log 2+\log L_n\bigr)\le n/17.
 \]
+The replication and valid-query-work clauses are additional hypotheses used
+here to pass from collision statements to the list-of-points lower bound.
 \end{definition}
+
+\begin{definition}[Partial AR public filter]
+\label{def:partial-ar}
+A partial AR object allows a reject symbol $\bot$ in addition to its bucket
+labels.  A point with $h_U(u)=\bot$ is not inserted, and a query with
+$h_Q(q)=\bot$ makes no probe.  All other points and queries use the ordinary
+single-bucket operation.  The standard AR object is the special case in which
+neither map takes the value $\bot$.
+\end{definition}
+
+\begin{lemma}[Partial AR objects are exactly one-cell filters]
+\label{lem:partial-ar-cell}
+For every pair of sets $A\subseteq\U^d$ and $B\subseteq\Q^d$, the partial AR
+object
+\[
+ h_U(u)=\begin{cases}1&u\in A,\\\bot&u\notin A,\end{cases}
+ \qquad
+ h_Q(q)=\begin{cases}1&q\in B,\\\bot&q\notin B,\end{cases}
+\]
+is exactly the list-of-points cell $(A,B)$.  Conversely, every one-cell
+list-of-points filter has this representation.  Hence a public family of
+partial AR objects is exactly a public family of one-cell list-of-points
+filters, with identical space, query work, and success.
+\end{lemma}
+
+\begin{proof}
+The only stored references are those with $u\in A$, and the only probe is made
+when $q\in B$.  The scanned references are therefore precisely
+$\{j:u_j\in A\}$ when $q\in B$, and empty otherwise.  The converse uses the
+displayed maps for the cell's two predicates.
+\end{proof}
+
+\begin{lemma}[Finite-alphabet totalization of partial AR objects]
+\label{lem:partial-ar-totalization}
+Assume $\Q^d$ is finite.  Every partial paired AR object with $m$ ordinary
+bucket labels has a total paired AR object with at most $m+|\Q|^d+1$ labels
+that returns exactly the same scanned bucket for every query.  The total object
+also stores the rejected points in a point-only bucket, so it incurs at most
+$n$ additional stored references per object.  If $d\log|\Q|=n^{o(1)}$,
+the bucket-range and public-description increases are only $n^{o(1)}$.
+\end{lemma}
+
+\begin{proof}
+Keep all ordinary point labels and choose one additional point-only label
+$z_0$.  Map every rejected point to $z_0$.  For each rejected query
+$q\in\Q^d$, reserve a distinct label $z_q$ that is never used by any point,
+  and map $q$ to $z_q$.  Accepted points and queries retain their original
+  labels.  A rejected query therefore probes an empty bucket, while an accepted
+  query sees exactly its original bucket.  The construction uses at most
+  $m+|\Q|^d+1$ labels, and the point-only bucket contains all rejected points.
+\end{proof}
+
+\begin{remark}[Model hierarchy]
+The ordinary AR model embeds into the resource-bounded public-hashing model,
+which embeds into aggregate list-of-points structures by
+Lemma~\ref{lem:ar-to-lop}.  The partial AR extension embeds exactly into
+one-cell list-of-points structures by Lemma~\ref{lem:partial-ar-cell}.  On
+finite alphabets with $d\log|\Q|=n^{o(1)}$, totalization removes the reject
+symbol with only a subpolynomial bucket-range increase for paired maps, but it
+can add a full $n$ references per selected object.  Thus sparse KL filters
+still require a nontrivial space-preserving compilation.  In the symmetric
+restriction $h_U=h_Q$, even the exact query behavior needs an additional
+domain-separation device.
+\end{remark}
 
 \begin{remark}[Relation with the collision formulation of AR]
 The original AR model fixes a public family of hash functions and asks for a
 data-dependent distribution over that family with a uniform close-collision
 lower bound and an average far-collision upper bound.  The paired maps in
-Definition~\ref{def:ar-hashing} give exactly that collision experiment when
+Definition~\ref{def:ar-hashing} give the same collision experiment when
 $h_U=h_Q$, and Lemma~\ref{lem:ar-to-lop} below is an identity of data
 structures, not an approximation.  The converse implication from collision
 probabilities to the hypotheses of Corollary~\ref{cor:multitable-lower} needs
@@ -4230,6 +4297,96 @@ collision bound does not by itself rule out a few query buckets of very large
 size.  We therefore do not identify the two models without this extra
 hypothesis.
 \end{remark}
+
+\begin{proposition}[Per-object space floor in ordinary AR]
+\label{prop:ar-space-floor}
+In the ordinary nonreject AR model of Definition~\ref{def:ar-hashing}, every
+selected hash object stores exactly $n$ point references, independently of its
+bucket distribution.  Consequently a scheme selecting $L$ objects has space
+at least $nL$.  A sparse list-of-points structure with $K$ one-cell filters can
+therefore be compiled one cell at a time into ordinary AR only at an additional
+space cost of $nK$.
+\end{proposition}
+
+\begin{proof}
+Every database point is inserted into exactly one bucket of every selected
+ordinary hash object.  Thus each object stores $n$ references.  The final
+statement follows by applying this observation to the one-cell realization in
+Lemma~\ref{lem:partial-ar-cell} after totalizing rejected points.
+\end{proof}
+
+\begin{proposition}[Ordinary AR cannot realize the full asymmetric frontier]
+\label{prop:ar-query-floor}
+In the ordinary AR model of Definition~\ref{def:ar-hashing}, a query probes
+every selected object.  Therefore a scheme selecting $L$ objects has query
+work at least $L$, while its reference space is at least $nL$.  In exponent
+notation this forces
+
+\[
+   \rho_q\ge \rho_u.
+\]
+
+Consequently, ordinary all-points AR tables cannot represent target points
+with $\rho_u>\rho_q$ on the full DNNS trade-off frontier.  Such points require
+the asymmetric list-of-points/filter model, where a query may inspect only a
+subset of the stored cells.
+\end{proposition}
+
+\begin{proof}
+The query performs at least one probe per selected object, so its work is at
+least $L$.  Proposition~\ref{prop:ar-space-floor} gives space at least $nL$.
+If $L=n^{\lambda+o(1)}$, then both exponents are at least $\lambda$.
+\end{proof}
+
+\begin{proposition}[Exact symmetric completion can fail]
+\label{prop:symmetric-completion-barrier}
+There is no exact conversion from arbitrary one-cell partial filters to
+ordinary symmetric AR hashes that preserves both their accepted pairs and
+their rejected queries.  For example, on $U=Q=\{0,1\}$ the partial cell
+$A=\{0\}$, $B=\{1\}$ accepts the pair $(0,1)$ and rejects the query $0$.
+Any symmetric hash $h$ that preserves the accepted pair satisfies
+$h(0)=h(1)$.  A database containing the point $0$ therefore makes query $0$
+scan that point as well.
+\end{proposition}
+
+\begin{proof}
+The accepted pair forces $h(0)=h(1)$ by symmetry.  The point $0$ is stored in
+the bucket $h(0)$, and query $0$ probes the same bucket, so it scans the point.
+The partial cell has no such scan because its query predicate is $B=\{1\}$.
+\end{proof}
+
+\begin{lemma}[Compatible-cell grouping]
+\label{lem:compatible-cell-grouping}
+Suppose cells $(A_z,B_z)_{z\in[m]}$ form partitions of $\U^d$ and $\Q^d$,
+respectively.  Then they are represented exactly by one ordinary paired AR
+object, namely $h_U(u)=z$ for $u\in A_z$ and $h_Q(q)=z$ for $q\in B_z$.
+Conversely, the bucket cells of every total paired hash object form such two
+partitions.  Therefore compiling a sparse KL fragment into ordinary AR reduces
+to carving its retained cells into a small number of compatible groups.
+\end{lemma}
+
+\begin{proof}
+The partition property gives a unique label for every point and query, so the
+hash object stores and probes exactly the corresponding cell.  The converse is
+the definition of the inverse images of the bucket labels.
+\end{proof}
+
+\begin{proposition}[Average collision does not bound worst-case work]
+\label{prop:ar-collision-work-gap}
+For every $0<\delta<1$ there are finite marginal laws and a single paired
+hash object whose independent-far collision probability is at most $\delta$,
+while some query scans every one of the $n$ stored points.  Thus an average
+far-collision hypothesis cannot be substituted for the valid-query work
+hypothesis in Corollary~\ref{cor:multitable-lower}.
+\end{proposition}
+
+\begin{proof}
+Take a query space with a set $B$ of marginal mass $\delta$, let $h_U$ be
+constant on the whole update space, and let $h_Q$ equal that bucket exactly
+on $B$ and a different bucket off $B$.  Independent update and query samples
+collide with probability $\delta$, but every query in $B$ probes the bucket
+containing all $n$ stored references.
+\end{proof}
 
 \begin{lemma}[Exact AR hash-to-list-of-points reduction]
 \label{lem:ar-to-lop}
@@ -4429,7 +4586,8 @@ concavity of $x\mapsto x^{\alpha}$ for $0<\alpha\le1$ gives
 
 \begin{definition}[AR encoding property for KL peeling]
 \label{def:kl-ar-encoding}
-Fix a target $(\rho_q,\rho_u)\in\mathcal A_{\mathrm{DD}}$.
+Fix a target $(\rho_q,\rho_u)\in\mathcal A_{\mathrm{DD}}$ with
+$\rho_u\le\rho_q$.
 We say that KL peeling has the AR encoding property at this target if, for
 every $\xi>0$ and all sufficiently large $n$, its randomized preprocessing can
 be represented by an AR public family $\mathcal H_n$ and a selected list of
@@ -4450,13 +4608,126 @@ ordinary AR operation of storing one bucket per hash object and probing one
 bucket per selected object.
 \end{definition}
 
-\begin{theorem}[Conditional AR optimality of KL peeling]
+Equivalently, the selected ordinary hash objects must form an
+\emph{AR-compatible cut cover} of the recursive tree.  Their buckets must
+cover every close pair retained by the tree, including cases where the
+recursive query visits several children, while the union of the buckets
+probed for a query has the same $n^{\rho_q+\xi}$ work bound.  Each selected
+object stores all database points, so the number of selected objects is also
+what controls the $n^{1+\rho_u+\xi}$ space bound.  This formulation makes the
+missing global step explicit: local codes for individual paths do not provide
+such a cut cover.
+
+\begin{lemma}[Subpolynomial description of a truncated KL fragment]
+\label{lem:kl-fragment-description}
+Fix a slack schedule for Theorem~\ref{thm:kl-peeling} and suppose
+\[
+ d,\quad D_{\mathrm{peel}},\quad C_{\mathrm{space}},\quad
+ M_{\max},\quad \ell_{\max}=n^{o(1)}.
+\]
+A \emph{carved KL fragment} with $K$ nodes consists of a rooted connected
+fragment of one peeling tree, together with a parent pointer, a node type, the
+Case~1 centre (when present), the Case~2 configuration, and the coordinate
+multisets used by every retained filter.  Overlapping children are replaced by
+the fixed first-accepting priority carving, so the retained data cells and
+query cells are disjoint.  The unretained data and query points receive the
+reject symbol.  If $K=n^{o(1)}$, every such fragment can be encoded using
+$n^{o(1)}$ bits.  Consequently, the family of all carved fragments has
+
+\[
+   \log |\mathcal H_n|=n^{o(1)}.
+\]
+Each fragment is a partial paired AR object, with one bucket label per carved
+leaf.  It becomes an ordinary paired AR object only after the totalization in
+Lemma~\ref{lem:partial-ar-totalization}.
+\end{lemma}
+
+\begin{proof}
+The parent pointers and node types use $O(K\log K)$ bits.  A Case~1 centre
+is a word in $\U^d$ and uses $O(d\log|\U|)$ bits.  We record the centre at
+each retained Case~1 node, so this accounting does not assume that the total
+root-to-leaf depth is bounded by $D_{\mathrm{peel}}$.  The state of a Case~2
+node is specified by its recorded ancestor pointers and by one of the
+$C_{\mathrm{space}}$ scalar configurations.  A retained filter is specified
+by at most two coordinate multisets of length at most
+$\ell_{\max}$, hence uses $O(\ell_{\max}\log d)$ bits, in addition to its
+configuration index.  Thus the total code length is bounded by
+\[
+ O\!\left(K\bigl(\log K+d\log|\U|
+   +\log C_{\mathrm{space}}+M_{\max}\ell_{\max}\log d\bigr)\right)=n^{o(1)}.
+\]
+The public family is obtained by enumerating all such finite codes.  After the
+priority carving, a point and a query have the same nonreject label exactly
+when they lie in the same retained leaf.  Thus the resulting object is a
+partial paired AR object.  Totalization is a separate operation and may add a
+full database-sized point-only bucket, as stated in
+Lemma~\ref{lem:partial-ar-totalization}.  The first-accepting carving keeps
+only one label for a query that visits several recursive children, so this
+lemma alone does not preserve the union of all query-visited leaves.
+\end{proof}
+
+\begin{lemma}[Fractional path cover implies ordinary AR hashing]
+\label{lem:fractional-path-cover}
+Let $\mathcal P_n$ be a public family of coded one-cell partial filters
+$\{(A_p,B_p):p\in\mathcal P_n\}$ with
+$\log|\mathcal P_n|=n^{o(1)}$.  For each database $M$, let $\nu_M$ be a
+distribution on $\mathcal P_n$.  Suppose that the following bounds hold for
+every $M$, uniformly over the close and far laws,
+\begin{align*}
+ c_n&\coloneqq\inf_{P\in\PcloseSet}
+   \Pr_{p\sim\nu_M,(U,Q)\sim P}[U\in A_p,\ Q\in B_p]
+      \ge n^{-u+o(1)},\\
+ f_n&\coloneqq\sup_{R\in\PfarSet}
+   \Pr_{p\sim\nu_M,(U,Q)\sim R}[U\in A_p,\ Q\in B_p]
+      \le n^{-v+o(1)}.
+\end{align*}
+For paired alphabets, sampling
+$L=\lceil(\log(1/\delta))/c_n\rceil$ independent paths from $\nu_M$ and
+totalizing each partial filter gives an ordinary AR family with close-pair
+success at least $1-\delta$, expected far candidate work
+
+\[
+   O\!\left(L+nLf_n\right),
+\]
+
+and space $nL$.  In particular, its exponents are
+$\rho_u=u$ and
+$\rho_q\le\max\{u,1+u-v\}+o(1)$, provided the stated collision bounds
+also hold uniformly for the empirical-type promise.
+
+\end{lemma}
+
+\begin{proof}
+For one sampled path, totalization preserves every accepted bucket and sends
+rejected queries to an empty bucket.  The probability that a close pair is
+covered by at least one of the $L$ independent paths is
+$1-(1-c_n)^L\ge1-\delta$.  Each totalized object stores all $n$ references,
+so the space is $nL$.  For an independent far pair, the expected number of
+scanned references in one object is at most $nf_n$, and the rejected-query
+empty bucket contributes no references.  Summing over $L$ objects gives the
+displayed query bound, together with the $L$ bucket probes.
+\end{proof}
+
+\begin{remark}[Why naive path sampling loses the KL gain]
+At a Case~2 node the peeling proof uses all kept filters in parallel.  A
+single sampled child has close acceptance on the order of
+$\gamma_0^{1+\rho_u}$, while the child population shrinks by only a factor
+$\gamma_0$.  Multiplying one-child probabilities along a full recursive path
+can therefore introduce an extra factor comparable to $n^{-1}$ in the close
+collision probability.  The KL space bound comes from retaining many children
+at each node, so it cannot be recovered by independently sampling one child
+per level without a new grouping argument.
+\end{remark}
+
+\begin{theorem}[Conditional ordinary-AR optimality of KL peeling]
 \label{thm:kl-ar-optimality}
 If KL peeling has the AR encoding property at every point of
-$\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$, then
+$\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ satisfying
+$\rho_u\le\rho_q$, then
 \[
    \overline{\mathcal A_{\mathrm{AR}}(\PcloseSet,\PfarSet)}
-   =\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet),
+   =\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)
+      \cap\{(\rho_q,\rho_u):\rho_u\le\rho_q\},
 \]
 where $\mathcal A_{\mathrm{AR}}$ denotes the exponent region of the public
 hashing model in Definition~\ref{def:ar-hashing}.
@@ -4465,20 +4736,36 @@ hashing model in Definition~\ref{def:ar-hashing}.
 \begin{proof}
 Theorem~\ref{thm:ar-style-lower} gives
 $\mathcal A_{\mathrm{AR}}\subseteq\mathcal A_{\mathrm{DD}}$.
+Proposition~\ref{prop:ar-query-floor} gives
+$\mathcal A_{\mathrm{AR}}\subseteq\{\rho_u\le\rho_q\}$.
 Theorem~\ref{thm:kl-peeling} achieves every point of
 $\mathcal A_{\mathrm{DD}}$ as a data-dependent upper bound.  The AR encoding
 property converts that construction into public hashing with arbitrarily small
 additional exponent slack.  Taking closures gives equality.
 \end{proof}
 
-The encoding property is the only step in this section that is not proved by
-the current KL-peeling analysis.  In particular, a code for one adaptive path
-does not suffice.  A public AR object must encode the complete set of retained
-routing cells, including the data-dependent choices of successful peeling
-centres and the filters that pass the bucket-size cap.  Encoding those choices
-separately at every node can require linear information about the database.
-The theorem above isolates this issue without introducing a second
-tree-specific lower-bound model.
+The local-description part of the encoding problem is settled by
+Lemma~\ref{lem:kl-fragment-description}.  Lemma~\ref{lem:fractional-path-cover}
+shows that it would suffice to extract a public distribution over coded paths
+with the required close and far collision rates.  What remains is the global
+route-truncation statement.  One must show that the KL tree can be replaced,
+with only $n^{o(1)}$ loss, by such a path distribution while preserving close
+survival and the aggregate replication and valid-query work bounds.  A code
+for one adaptive path does not suffice because the complete retained set of
+routing cells matters.  The data-dependent choices of successful peeling
+centres and the filters passing the bucket-size cap must be controlled together.
+This is the single remaining theorem needed for an unconditional KL-to-AR
+compilation.  The $(N,k)$ induction controls weighted sums of child sizes and
+therefore total stored references.  It does not control the number of distinct
+node states or path fragments, which is the quantity needed for a global public
+description.  Conditioning on the query's visited-node transcript would give
+a short path description only by allowing the description to depend on $q$.
+That conditioning can leak the product-channel query and invalidates the
+hypercontractive lower-bound step.  Conditioning only on preprocessing state
+avoids this leakage, but its complete node collection can be polynomially
+large.  The issue appears even with one transcript bit: if that bit records
+which half of the query alphabet contains $q$, conditioning on it changes the
+query marginal and can turn a product channel into a point mass.
 
 \section{From finite alphabets to general spaces}
 \label{sec:quantization-lifting}
@@ -6063,58 +6350,96 @@ is equivalent to the displayed ALRW equation after multiplication by $c$.
 \end{proof}
 
 Corollary~\ref{cor:hamming-dd} extends Proposition~\ref{prop:exact-hamming-dd}
-to every $0<r<cr\le\frac12$ without any fixed-weight constraint.
-(Beyond $cr=\frac12$ every far point is anti-correlated with the query, a
-degenerate case we do not treat.)
+to every $0<r<cr\le 1$ without any fixed-weight constraint, completing the
+entire Hamming phase diagram.
 
-\begin{corollary}[Exact Hamming/$\ell_1$ frontier without fixed weights]
+\begin{corollary}[Exact Hamming/$\ell_1$ frontier across all radii without fixed weights]
 \label{cor:hamming-dd}
-Fix $0<r<cr\le\frac12$ and consider the worst-case binary Hamming near-neighbor
-problem on $\{0,1\}^d$ (without fixed Hamming weights):
+Fix $c>1$ and $r>0$ with $0<r<cr\le 1$, and consider the worst-case binary
+Hamming near-neighbor problem on $\{0,1\}^d$ (without fixed Hamming weights):
 \begin{align*}
    \PcloseSet&=\setbuilder{P\in\Delta(\{0,1\}^2)}{P(U\ne Q)\le r},\\
    \PfarSet&=\setbuilder{P\in\Delta(\{0,1\}^2)}{P(U\ne Q)\ge cr}.
 \end{align*}
-Then
-\begin{align*}
-   \mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)
-   &\;=\; \mathcal L_{\mathrm{Gauss}}\!\left(1-\frac1c\right)\\
-   &\;=\; \setbuilder{(\rho_q,\rho_u)\in\R_{\ge 0}^2}{c\sqrt{\rho_q}+(c-1)\sqrt{\rho_u}\ge\sqrt{2c-1}},
-\end{align*}
-with balanced exponent $\frac{1}{2c-1}$, near-linear-space query exponent
-$\frac{2c-1}{c^2}$, and constant-query space exponent $\frac{2c-1}{(c-1)^2}$.
-Every pair in this region is achieved by Theorem~\ref{thm:kl-peeling}, and no
-succinct list-of-points structure can beat it (Theorem~\ref{thm:dd-lower}).
+Then the exact data-dependent region $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$
+exhibits three regimes:
+\begin{enumerate}[label=(\roman*)]
+   \item \emph{Standard regime ($cr\le\frac12$):}
+   \[
+      \mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)
+      \;=\; \mathcal L_{\mathrm{Gauss}}\!\left(1-\frac1c\right)
+      \;=\; \setbuilder{(\rho_q,\rho_u)\in\R_{\ge 0}^2}{c\sqrt{\rho_q}+(c-1)\sqrt{\rho_u}\ge\sqrt{2c-1}},
+   \]
+   with balanced exponent $\frac{1}{2c-1}$, near-linear-space query exponent
+   $\frac{2c-1}{c^2}$, and constant-query space exponent $\frac{2c-1}{(c-1)^2}$.
+   \item \emph{Large-radius regime ($\frac12<cr<1$ and $(2c-1)r<1$):}
+   With $\kappa_*\coloneqq\frac{(c-1)r}{1-cr}\in\bigl(1-\frac1c,1\bigr)$,
+   \[
+      \mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)
+      \;=\; \mathcal L_{\mathrm{Gauss}}(\kappa_*),
+   \]
+   whose balanced exponent is $\frac{1-(2c-1)r}{1-r}<\frac{1}{2c-1}$.
+   \item \emph{Trivial-exponent regime ($(2c-1)r\ge 1$, including $cr=1$):}
+   $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)=\R_{\ge 0}^2$, so exponents
+   $(0,0)$ are achievable (with $\mathcal W(\PcloseSet,\PfarSet)=\varnothing$
+   whenever $(2c-1)r>1$).
+\end{enumerate}
+Every pair in $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ is achieved by
+Theorem~\ref{thm:kl-peeling}, and no succinct list-of-points structure can beat
+it (Theorem~\ref{thm:dd-lower}).
 \end{corollary}
 
 \begin{proof}
 Map $u\mapsto f(u)\coloneqq 2u-1\in\{-1,+1\}$ and
 $q\mapsto g(q)\coloneqq 2q-1\in\{-1,+1\}$, so $f^2=g^2=1$ identically and
-$\E_P[f(U)g(Q)]=1-2P(U\ne Q)$.  Setting $v_u=v_q=1$, $\alpha\coloneqq 1-2r$,
-and $\beta\coloneqq 1-2cr\in[0,\alpha)$, we get
+$\E_P[f(U)g(Q)]=1-2P(U\ne Q)$.  Apply Proposition~\ref{prop:correlation-floor}
+with $v_u=v_q=1$, $\alpha\coloneqq 1-2r\in(-1,1)$, and
+$\beta\coloneqq 1-2cr\in[-1,\alpha)$, noting that
+$\alpha-2\beta=(4c-2)r-1$.
+If $(2c-1)r>1$ (which includes $cr=1$, since $r<1$ gives $(2c-1)r=2-r>1$), then
+$\alpha-2\beta>1$, so Proposition~\ref{prop:correlation-floor}(i) yields
+$\mathcal W(\PcloseSet,\PfarSet)=\varnothing$ and
+$\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)=\R_{\ge 0}^2$.
+If $(2c-1)r=1$, then $cr=\frac{1+r}{2}\in(\frac12,1)$ and
+$\kappa_*=\frac{\alpha-\beta}{1-|\beta|}=\frac{2(c-1)r}{2(1-cr)}=1$, so
+Proposition~\ref{prop:correlation-floor}(ii) gives
+$\R_{\ge 0}^2=\mathcal L_{\mathrm{Gauss}}(1)\subseteq\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)\subseteq\R_{\ge 0}^2$.
+This proves~(iii).
+
+Otherwise $(2c-1)r<1$ (hence $cr<1$), and
 \[
    \kappa_*
    \;=\; \frac{\alpha-\beta}{1-|\beta|}
-   \;=\; \frac{2(c-1)r}{2cr}
-   \;=\; 1-\frac1c.
+   \;=\;
+   \begin{cases}
+      \frac{2(c-1)r}{2cr}=1-\frac1c, & cr\le\frac12,\\
+      \frac{2(c-1)r}{2(1-cr)}=\frac{(c-1)r}{1-cr}, & \frac12<cr<1,
+   \end{cases}
 \]
-Proposition~\ref{prop:correlation-floor} therefore yields the inner bound
-$\mathcal L_{\mathrm{Gauss}}(1-1/c)\subseteq\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$,
-and multiplying $\sqrt{\rho_q}+(1-1/c)\sqrt{\rho_u}\ge\sqrt{1-(1-1/c)^2}$ by
-$c$ yields $c\sqrt{\rho_q}+(c-1)\sqrt{\rho_u}\ge\sqrt{2c-1}$.
+lies in $(0,1)$, so Proposition~\ref{prop:correlation-floor}(ii) yields the
+inner bound $\mathcal L_{\mathrm{Gauss}}(\kappa_*)\subseteq\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$.
+For~(i), multiplying $\sqrt{\rho_q}+(1-1/c)\sqrt{\rho_u}\ge\sqrt{1-(1-1/c)^2}$
+by $c$ yields $c\sqrt{\rho_q}+(c-1)\sqrt{\rho_u}\ge\sqrt{2c-1}$; for~(ii), the
+balanced exponent is $\frac{1-\kappa_*}{1+\kappa_*}=\frac{1-(2c-1)r}{1-r}$,
+which is strictly below $\frac{1}{2c-1}$ because $cr>\frac12$.
 
-For the matching outer bound, identify $\{0,1\}$ with $\{-1,+1\}$ and recall
-from Lemma~\ref{lem:bsc-hc-exact} that
+For the matching outer bounds in~(i) and~(ii), identify $\{0,1\}$ with
+$\{-1,+1\}$ and recall from Lemma~\ref{lem:bsc-hc-exact} that
 $\mathcal L(\{P^{\mathrm{BSC}}_\kappa\})=\mathcal L_{\mathrm{Gauss}}(\kappa)$,
 while any point-mass atom $\delta_{(x,y)}=\delta_x\otimes\delta_y$ is
-independent and therefore satisfies
-$\mathcal L(\{\delta_{(x,y)}\})=[1,\infty)\times\R_{\ge 0}\subseteq\mathcal L_{\mathrm{Gauss}}(\kappa)$
-(and $\mathcal A(\delta_{(x,y)})=\varnothing$).  Consider the two-atom mixture
-$W_1\coloneqq\{(1-2cr,\delta_{(0,0)}),\,(2cr,P^{\mathrm{BSC}}_{1-1/c})\}$.
-Its close mismatch is $(1-2cr)\cdot 0+2cr\cdot\frac{1}{2c}=r$ and its
-independent far mismatch is $(1-2cr)\cdot 0+2cr\cdot\frac12=cr$, so
-$W_1\in\mathcal W(\PcloseSet,\PfarSet)$ and
-$\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)\subseteq\mathcal L_{\mathrm{Gauss}}(1-1/c)$.
+independent and satisfies
+$\mathcal L(\{\delta_{(x,y)}\})=[1,\infty)\times\R_{\ge 0}\subseteq\mathcal L_{\mathrm{Gauss}}(\kappa)$.
+When $cr\le\frac12$, the two-atom mixture
+$W_1\coloneqq\{(1-2cr,\delta_{(0,0)}),\,(2cr,P^{\mathrm{BSC}}_{1-1/c})\}$ has
+close mismatch $2cr\cdot\frac{1}{2c}=r$ and far-product mismatch
+$2cr\cdot\frac12=cr$.
+When $\frac12<cr<1$ and $(2c-1)r<1$, the two-atom mixture
+$W_2\coloneqq\{(2cr-1,\delta_{(0,1)}),\,(2(1-cr),P^{\mathrm{BSC}}_{\kappa_*})\}$
+has positive weights summing to $1$, close mismatch
+$(2cr-1)\cdot 1+2(1-cr)\cdot\frac{1-\kappa_*}{2}=2cr-1+(1-cr)-(c-1)r=r$,
+and far-product mismatch $(2cr-1)\cdot 1+2(1-cr)\cdot\frac12=cr$.
+In both regimes the mixture belongs to $\mathcal W(\PcloseSet,\PfarSet)$ and
+proves $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)\subseteq\mathcal L_{\mathrm{Gauss}}(\kappa_*)$.
 \end{proof}
 
 For binary Hamming search and the exact-subset \textsc{GapSS} separation
@@ -6130,8 +6455,9 @@ vanishing overhead (with no appeal to compactness in
 Lemma~\ref{lem:compact-tilts}):
 \begin{enumerate}[label=(\roman*)]
    \item \emph{Binary Hamming without fixed weights:} Under
-   Corollary~\ref{cor:hamming-dd},
-   every $(\rho_q,\rho_u)\in\mathcal L_{\mathrm{Gauss}}(1-1/c)$
+   Corollary~\ref{cor:hamming-dd} with $(2c-1)r<1$ (setting
+   $\kappa_*=1-1/c$ when $cr\le\frac12$ and $\kappa_*=\frac{(c-1)r}{1-cr}$ when
+   $\frac12<cr<1$), every $(\rho_q,\rho_u)\in\mathcal L_{\mathrm{Gauss}}(\kappa_*)$
    is achieved in deterministic space $d\cdot n^{1+\rho_u+\zeta_n}$, expected
    query time $d\cdot n^{\rho_q+\zeta_n}$, and preprocessing time
    $d\cdot n^{1+\rho_u+\zeta_n}$ with explicit vanishing slack
@@ -6164,7 +6490,7 @@ constant $c_{\mathrm{G}}=c_{\mathrm{G}}(\rho_0,\rho_u)>0$ such that any
 $\rho'\ge\rho_0-c_{\mathrm{G}}\xi$ puts
 $(\rho_q+\xi/2,\rho_u+\xi/2)\in\mathcal L_{\mathrm{Gauss}}(\rho')$.
 
-\emph{Part~(i).}  Put $\rho_0=\frac{\alpha-\beta}{1-|\beta|}=1-\frac1c\in(0,1)$,
+\emph{Part~(i).}  Put $\rho_0=\frac{\alpha-\beta}{1-|\beta|}=\kappa_*\in(0,1)$,
 $\gamma=\alpha-\beta>0$, $\delta_1\coloneqq\min(\frac14,c_{\mathrm{G}}\xi)$,
 and $\varepsilon_0\coloneqq\frac{1}{16}\min(1-|\beta|,\gamma)\delta_1=\Theta(\xi)$
 (so $p_\varepsilon=1$).  For any $W\in\mathcal W_L(\varepsilon_0)$, we have
@@ -6309,15 +6635,19 @@ $P_\Q=(\frac12,\frac12)$, satisfying $P^{\mathrm{BEC}}_\delta(0,0)=P^{\mathrm{BE
 and $P^{\mathrm{BEC}}_\delta(*,0)=P^{\mathrm{BEC}}_\delta(*,1)=\frac{\delta}{2}$
 (the unique law with those marginals and $\E[c]=0$).
 \begin{enumerate}[label=(\roman*)]
-   \item \emph{Exact independent-far endpoints for $P^{\mathrm{BEC}}_\delta$:}
+   \item \emph{Exact independent-far endpoints for $P^{\mathrm{BEC}}_\delta$ across all $\delta\in(0,1)$:}
    For $\PcloseSet=\{P^{\mathrm{BEC}}_\delta\}$ and
    $\PfarSet=\{P_\U\otimes P_\Q\}$ (far cost $\frac{1-\delta}{2}$),
    \begin{align*}
       \rho_u(0) &\;\coloneqq\; \inf\setbuilder{\rho_u}{(0,\rho_u)\in\mathcal L(\{P^{\mathrm{BEC}}_\delta\})}
       \;=\; \frac{\delta}{1-\delta},\\
       \rho_q(0) &\;\coloneqq\; \inf\setbuilder{\rho_q}{(\rho_q,0)\in\mathcal L(\{P^{\mathrm{BEC}}_\delta\})}
-      \;=\; \frac{\log\bigl(\frac{1}{1-\delta}\bigr)}{\log\bigl(\frac{2}{1-\delta}\bigr)}
-      \qquad\bigl(\delta\in(\tfrac12,1)\bigr).
+      \;=\; \min\!\left\{\delta,\;\frac{\log\bigl(\frac{1}{1-\delta}\bigr)}{\log\bigl(\frac{2}{1-\delta}\bigr)}\right\}
+      \;=\;
+      \begin{cases}
+         \delta, & \delta\in(0,\tfrac12],\\[4pt]
+         \dfrac{\log(1/(1-\delta))}{\log(2/(1-\delta))}, & \delta\in(\tfrac12,1).
+      \end{cases}
    \end{align*}
    In particular, for every $\delta\in(\frac12,1)$, $\rho_q(0)<\delta$ strictly
    beats the Gaussian correlation-floor bound $\mathcal L_{\mathrm{Gauss}}(\sqrt{1-\delta})$
@@ -6325,116 +6655,129 @@ and $P^{\mathrm{BEC}}_\delta(*,0)=P^{\mathrm{BEC}}_\delta(*,1)=\frac{\delta}{2}$
    For example, at $\delta=\frac34$, the exact endpoints are
    $\rho_q(0)=\frac23<\frac34$ and $\rho_u(0)=3$.
    \item \emph{Data-dependent correlated-far endpoint without fixed marginals:}
-   For $\PcloseSet=\{P\in\Delta(\U\times\Q):\E_P[c]=0\}$ and
-   $\PfarSet=\{P\in\Delta(\U\times\Q):\E_P[c]\ge\frac18\}$ (no marginal
-   constraints), the exact near-linear-space data-dependent endpoint is
+   For every $\beta\in[\frac18,\frac14]$, let
+   $\PcloseSet=\{P\in\Delta(\U\times\Q):\E_P[c]=0\}$ and
+   $\PfarSet=\{P\in\Delta(\U\times\Q):\E_P[c]\ge\beta\}$ (no marginal
+   constraints).  Then the exact near-linear-space data-dependent endpoint is
    \[
       \inf\setbuilder{\rho_q}{(\rho_q,0)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)}
-      \;=\; \frac23.
+      \;=\; \frac{\log(1/(2\beta))}{\log(1/\beta)}
+      \;=\; 1-\frac{\log 2}{\log(1/\beta)},
    \]
+   giving $\rho_q(0)=\frac12$ at $\beta=\frac14$ and $\rho_q(0)=\frac23$ at
+   $\beta=\frac18$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
 \emph{Part~(i), constant-query endpoint $\rho_u(0)=\frac{\delta}{1-\delta}$.}
-The observables $f(1)=1$, $f(0)=-1$, $f(*)=0$ and $g(1)=1$, $g(0)=-1$ have
-Pearson correlation $\sqrt{1-\delta}$ under $P^{\mathrm{BEC}}_\delta$, so
-Lemma~\ref{lem:taylor-hc} gives
-$\mathcal L_{\mathrm{Gauss}}(\sqrt{1-\delta})\subseteq\mathcal L(\{P^{\mathrm{BEC}}_\delta\})$
-and hence $\rho_u(0)\le\frac{1-(1-\delta)}{1-\delta}=\frac{\delta}{1-\delta}$.
-For the matching lower bound, fix any $c\in(1,\frac{1}{1-\delta})$ and set
-$\eta\coloneqq 1-c(1-\delta)>0$.  By duality, $(r,s)\in\HC(P^{\mathrm{BEC}}_\delta)$
-holds iff $\|T^*g\|_{s'}\le\|g\|_r$ for all $g:\{0,1\}\to\R_{\ge 0}$, where
-$(T^*g)(0)=g(0)$, $(T^*g)(1)=g(1)$, and $(T^*g)(*)=\frac12(g(0)+g(1))$.  By
-homogeneity and symmetry it suffices to test $g_u=(1+u,1-u)$ for $u\in[0,1]$,
-for which $\tilde g_u=g_u P_\Q\in\Delta(\{0,1\})$ satisfies
-$\D{T_P^*\tilde g_u}{P_\U}=(1-\delta)\D{\tilde g_u}{P_\Q}$ identically and
-$\D{\tilde g_u}{P_\Q}\ge\frac12 u^2$.  Setting $r=1+\varepsilon$ and
-$s'=1+c\varepsilon$, the function
-$\Phi(u,\varepsilon)\coloneqq\varepsilon^{-1}\bigl(\log\|g_u\|_{1+\varepsilon}-\log\|T^*g_u\|_{1+c\varepsilon}\bigr)$
-extends smoothly to $[0,1]\times[0,\frac12]$ with
-$\Phi(u,0)=\eta\,\D{\tilde g_u}{P_\Q}\ge\frac{\eta}{2}u^2$ and
-$\Phi(0,\varepsilon)=\partial_u\Phi(0,\varepsilon)=0$, so there exists
-$\varepsilon_0>0$ such that $\Phi(u,\varepsilon)\ge 0$ for all $u\in[0,1]$ and
-$\varepsilon\in(0,\varepsilon_0)$.  Thus $(1+\varepsilon,1+(c\varepsilon)^{-1})\in\HC(P^{\mathrm{BEC}}_\delta)$,
-which forces every $(0,\rho_u)\in\mathcal L(\{P^{\mathrm{BEC}}_\delta\})$ to
-satisfy $\rho_u\ge r'(\frac1r+\frac1s-1)=\frac{1/r-1/s'}{1-1/r}\to c-1$ as
-$\varepsilon\downarrow 0$.  Letting $c\uparrow\frac{1}{1-\delta}$ yields
-$\rho_u(0)\ge\frac{\delta}{1-\delta}$.
+For every $R_\Q\in\Delta(\{0,1\})$, the channel pushforward
+$R_\U=R_\Q P^{\mathrm{BEC}}_{\U\mid\Q}$ places mass $(1-\delta)R_\Q(0)$ on $0$,
+$(1-\delta)R_\Q(1)$ on $1$, and $\delta$ on $*$, so
+$\D{R_\U}{P_\U}=(1-\delta)\D{R_\Q}{P_\Q}$ identically.  Hence
+$s^*(Q;U)=1-\delta$, and Proposition~\ref{prop:sdpi-endpoints} immediately
+gives $\rho_u(0)=\frac{1}{1-\delta}-1=\frac{\delta}{1-\delta}$.
 
-\emph{Part~(i), near-linear-space endpoint $\rho_q(0)$ for $\delta\in(\frac12,1)$.}
-Let $p\coloneqq\log_2\frac{2}{1-\delta}>2$, so
-$\frac{\log(1/(1-\delta))}{\log(2/(1-\delta))}=1-\frac1p$.  For the upper
-bound, taking full-support tilts $T_\U\to\delta_0$ and $T_\Q\to\delta_0$ gives
-$d_u\to\log\frac{2}{1-\delta}$, $d_q\to\log 2$, and
-$J(P^{\mathrm{BEC}}_\delta)\to\log\frac{2}{1-\delta}$ (since
-$P^{\mathrm{BEC}}_\delta(0,0)=\frac{1-\delta}{2}$), yielding
-$(\rho_q,\rho_u)\to(1-\frac1p,0)\in\mathcal L(\{P^{\mathrm{BEC}}_\delta\})$.
-For the lower bound, fix any $p'\in(2,p)$, set
-$\delta'\coloneqq 1-2^{1-p'}\in(\frac12,\delta)$, and set $s'=p'r$ with
-$r\to\infty$.  We verify $\|T^*g\|_{p'r}\le\|g\|_r$ for $g=(1,t)$, $t\in[0,1]$,
-i.e.\
+\emph{Part~(i), near-linear-space endpoint $\rho_q(0)$ for all $\delta\in(0,1)$.}
+Set $c^*\coloneqq\max\!\bigl\{1-\delta,\,\frac{\log 2}{\log(2/(1-\delta))}\bigr\}\in(0,1)$.
+Note that $g(\delta)\coloneqq(1-\delta)\log\frac{2}{1-\delta}-\log 2$ is
+strictly concave on $[0,1)$ with $g(0)=g(\frac12)=0$, so $c^*=1-\delta$ for
+$\delta\in(0,\frac12]$ and $c^*=\frac{\log 2}{\log(2/(1-\delta))}\in(1-\delta,\frac12)$
+for $\delta\in(\frac12,1)$.  We show $s^*(U;Q)=c^*$, after which
+Proposition~\ref{prop:sdpi-endpoints} yields $\rho_q(0)=1-c^*$.
+
+For $s^*(U;Q)\ge c^*$, taking $R_\U=(\frac{1-\delta}{2}(1+\varepsilon),\frac{1-\delta}{2}(1-\varepsilon),\delta)$
+gives $R_\Q=(\frac{1+(1-\delta)\varepsilon}{2},\frac{1-(1-\delta)\varepsilon}{2})$
+and $\D{R_\Q}{P_\Q}/\D{R_\U}{P_\U}\to 1-\delta$ as $\varepsilon\to 0$, while
+taking $R_\U=\delta_0$ gives $R_\Q=\delta_0$ and
+$\D{R_\Q}{P_\Q}/\D{R_\U}{P_\U}=\frac{\log 2}{\log(2/(1-\delta))}$.
+
+For $s^*(U;Q)\le c^*$, parameterize any $R_\U=(x_0,x_1,1-s)\in\Delta(\{0,1,*\})$
+by $s\coloneqq x_0+x_1\in[0,1]$ and $t\coloneqq|x_0-x_1|\in[0,s]$.  Then
+$R_\Q$ has probabilities $\frac{1\pm t}{2}$, so $\D{R_\Q}{P_\Q}=h(t)$ where
+$h(u)\coloneqq\frac{1+u}{2}\log(1+u)+\frac{1-u}{2}\log(1-u)$ on $[0,1]$ (with
+$0\log 0=0$).  Conditioning on $\mathbf 1[U\ne *]$, the chain rule gives
+$\D{R_\U}{P_\U}=F_t(s)\coloneqq d(s\|1-\delta)+s\,h(t/s)$ (with $0\,h(0/0)=0$),
+where $d(s\|p)=s\log\frac sp+(1-s)\log\frac{1-s}{1-p}$ is binary relative
+entropy.  The boundary cases $t=0$ ($h(0)=0$) and $t=1$ ($s=1$,
+$h(1)=\log 2\le c^*\log\frac{2}{1-\delta}=c^*F_1(1)$) hold directly.
+For fixed $t\in(0,1)$, on $(t,1)$ we have
+$\frac{\partial F_t}{\partial s}=\log\frac{s}{1-\delta}-\log\frac{1-s}{\delta}+\frac12\log(1-t^2/s^2)$
+and $\frac{\partial^2 F_t}{\partial s^2}=\frac{1}{s(1-s)}+\frac{t^2}{s(s^2-t^2)}>0$,
+with $\frac{\partial F_t}{\partial s}\to-\infty$ as $s\downarrow t$ and
+$+\infty$ as $s\uparrow 1$.  Thus $F_t$ attains its unique minimum on $[t,1]$ at
+the unique root $s_*(t)\in(t,1)$ of
+$\frac{\sqrt{s_*^2-t^2}}{1-s_*}=k\coloneqq\frac{1-\delta}{\delta}$, i.e.\
+$t^2=s_*^2-k^2(1-s_*)^2$.  Since $s\mapsto s^2-k^2(1-s)^2$ increases strictly
+from $0$ to $1$ on $[1-\delta,1]$, its inverse $t\mapsto s_*(t)$ is smooth and
+strictly increasing on $[0,1]$ with $s_*(0)=1-\delta$ and $s_*(1)=1$.
+
+Put $m(t)\coloneqq c^*F_t(s_*(t))-h(t)$ on $[0,1]$.  Then $m(0)=0$,
+$m(1)=c^*\log\frac{2}{1-\delta}-\log 2\ge 0$, and by the envelope theorem,
 \[
-   \frac{1-\delta}{2}(1+t^{p'r})+\delta\left(\frac{1+t}{2}\right)^{p'r}
-   \;\le\; \left(\frac{1+t^r}{2}\right)^{p'}.
+   m'(t)
+   \;=\; c^*\frac{\partial F_t}{\partial t}\bigl(s_*(t)\bigr)-h'(t)
+   \;=\; \frac{c^*}{2}\log\frac{s_*(t)+t}{s_*(t)-t}-\frac12\log\frac{1+t}{1-t},
+   \qquad m'(0)=0.
 \]
-Choose $X_0>0$ large enough that
-$\frac{1-\delta}{2}(1+e^{-p'X_0})+2\delta e^{-p'X_0/2}<2^{-p'}$ (possible since
-$\frac{1-\delta}{2}=2^{-p}<2^{-p'}$).  For all $t\in[0,e^{-X_0/r}]$, we have
-$t^{p'r}\le e^{-p'X_0}$ and
-$(\frac{1+t}{2})^{p'r}\le(\frac{1+e^{-X_0/r}}{2})^{p'r}\to e^{-p'X_0/2}$, so
-for all sufficiently large $r$ the left-hand side is strictly below
-$2^{-p'}\le(\frac{1+t^r}{2})^{p'}$.  On the remaining interval
-$t=e^{-x/r}$ with $x\in[0,X_0]$, the difference between right-hand and
-left-hand sides converges uniformly on $[0,X_0]$ as $r\to\infty$ to
-$F(p',x)\coloneqq 2^{-p'}(1+e^{-x})^{p'}-\frac{1-\delta}{2}(1+e^{-p'x})-\delta e^{-p'x/2}$.
-Since $\frac{1+e^{-p'x}}{2}\ge e^{-p'x/2}$ and $\delta>\delta'$, we have
-\begin{align*}
-   F(p',x)
-   &\;=\; \Bigl[2^{-p'}(1+e^{-x})^{p'}-\tfrac{1-\delta'}{2}(1+e^{-p'x})-\delta' e^{-p'x/2}\Bigr]
-         +\frac{\delta-\delta'}{2}(1-e^{-p'x/2})^2\\
-   &\;=\; 2^{-p'}e^{-p'x/2}\Bigl[(e^{x/2}+e^{-x/2})^{p'}-e^{p'x/2}-e^{-p'x/2}-(2^{p'}-2)\Bigr]\\
-   &\qquad +\frac{\delta-\delta'}{2}(1-e^{-p'x/2})^2.
-\end{align*}
-For $v=x/2\ge 0$ and $u=e^v\ge 1$, the derivative of
-$h(v)\coloneqq(u+u^{-1})^{p'}-u^{p'}-u^{-p'}$ is
-$p'\bigl[(u+u^{-1})^{p'-1}(u-u^{-1})-(u^{p'}-u^{-p'})\bigr]\ge p'(u^{p'-2}-u^{2-p'})\ge 0$
-(since $p'-1>1$ gives $(u+u^{-1})^{p'-1}\ge u^{p'-1}+u^{1-p'}$ and $p'>2$ gives
-$u^{p'-2}\ge u^{2-p'}$), so $h(v)\ge h(0)=2^{p'}-2$ and hence
-$F(p',x)\ge\frac{\delta-\delta'}{2}(1-e^{-p'x/2})^2>0$ for every $x\in(0,X_0]$.
-Moreover, writing $u=1-t\in[0,X_0/r]$, the Taylor expansion of
-$\log\|g\|_r-\log\|T^*g\|_{p'r}$ around $u=0$ is
-$\frac18\bigl(r(1-(1-\delta)p')-\delta\bigr)u^2+O(r^2 u^3)$, where
-$1-(1-\delta)p'>0$ since $p'<p=\log_2\frac{2}{1-\delta}<\frac{1}{1-\delta}$
-for $\delta>\frac12$; thus the inequality holds strictly on $(0,x_1/r]$ for a
-small constant $x_1>0$ and all large $r$, and by uniform convergence of
-$F(p',x)>0$ on $[x_1,X_0]$ it holds on all of $[0,1]$ for all sufficiently
-large $r$.  Hence $(r,s)\in\HC(P^{\mathrm{BEC}}_\delta)$ for all sufficiently
-large $r$, forcing every $(\rho_q,0)\in\mathcal L(\{P^{\mathrm{BEC}}_\delta\})$
-to satisfy $\rho_q\ge r(\frac1r+\frac1s-1)=1-\frac{r}{s'}=1-\frac{1}{p'}$.
-Letting $p'\uparrow p$ gives $\rho_q(0)\ge 1-\frac1p$.
+Differentiating $s_*^2-t^2=k^2(1-s_*)^2$ yields $s_*'=t/A(s_*)$, where
+$A(s)\coloneqq s+k^2(1-s)>0$.  Using $s_*-ts_*'=\frac{k^2(1-s_*)}{A(s_*)}$,
+$\frac{s_*-ts_*'}{s_*^2-t^2}=\frac{1}{(1-s_*)A(s_*)}$, and
+$1-t^2=(1-s_*)(1+A(s_*))$, we obtain
+\[
+   m''(t)
+   \;=\; \frac{c^*-(1-c^*)A(s_*)}{(1-s_*)A(s_*)(1+A(s_*))}
+   \qquad\bigl(t\in(0,1)\bigr).
+\]
+The numerator $N(s)\coloneqq c^*-(1-c^*)A(s)$ is affine on $[1-\delta,1]$, with
+$N(1-\delta)=\frac{c^*-(1-\delta)}{\delta}$ and $N(1)=2c^*-1$.
+If $\delta\in(0,\frac12]$, then $c^*=1-\delta\ge\frac12$, so $N(1-\delta)=0$
+and $N(1)=1-2\delta\ge 0$, whence $m''\ge 0$ on $(0,1)$ and convexity with
+$m(0)=m'(0)=0$ gives $m\ge 0$ on $[0,1]$.
+If $\delta\in(\frac12,1)$, then $N(1-\delta)>0>N(1)$, so $m''$ changes sign
+once at a unique $t_0\in(0,1)$; convexity on $[0,t_0]$ with $m(0)=m'(0)=0$
+gives $m\ge 0$ on $[0,t_0]$ (in particular $m(t_0)\ge 0$), and concavity on
+$[t_0,1]$ with $m(t_0)\ge 0$ and $m(1)=0$ gives $m\ge 0$ on $[t_0,1]$.
+In both cases $h(t)\le c^*F_t(s_*(t))\le c^*F_t(s)$ for all $0\le t\le s\le 1$,
+proving $s^*(U;Q)=c^*$.
 
-\emph{Part~(ii).}  Since $W_0=\{P^{\mathrm{BEC}}_{3/4}\}\in\mathcal W(\PcloseSet,\PfarSet)$
-satisfies $\E[c]=0$ and $\E[(P^{\mathrm{BEC}}_{3/4})^\otimes[c]]=\frac18$,
-part~(i) yields the outer bound $\rho_q\ge\frac23$ for every
-$(\rho_q,0)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$.  For the
-matching inner bound, take any $W=\{(\pi_w,P_w)\}\in\mathcal W(\PcloseSet,\PfarSet)$.
+\emph{Part~(ii).}  Put $\delta\coloneqq 1-2\beta\in[\frac12,\frac34]$ and
+$p\coloneqq\log_2(1/\beta)\in[2,3]$, so $\beta=2^{-p}$ and
+$1-\frac1p=\frac{\log(1/(2\beta))}{\log(1/\beta)}$.
+Since $W_0=\{P^{\mathrm{BEC}}_\delta\}\in\mathcal W(\PcloseSet,\PfarSet)$
+satisfies $\E[c]=0$ and $\E[(P^{\mathrm{BEC}}_\delta)^\otimes[c]]=\frac{1-\delta}{2}=\beta$,
+part~(i) yields the outer bound $\rho_q\ge 1-\frac1p$ for every
+$(\rho_q,0)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$.
+For the matching inner bound, take any $W=\{(\pi_w,P_w)\}\in\mathcal W(\PcloseSet,\PfarSet)$.
 Since $c\ge 0$ and $\sum_w\pi_w\E_{P_w}[c]=0$, every atom satisfies
-$P_w(0,1)=P_w(1,0)=0$.  Because $\sum_w\pi_w\E_{P_w^\otimes}[c]\ge\frac18$,
+$P_w(0,1)=P_w(1,0)=0$.  Because $\sum_w\pi_w\E_{P_w^\otimes}[c]\ge\beta$,
 some atom $w^*$ has
-$a q_1+b q_0=\E_{P_{w^*}^\otimes}[c]\ge\frac18$, where
+$a q_1+b q_0=\E_{P_{w^*}^\otimes}[c]\ge\beta=2^{-p}$, where
 $a=P_{w^*}(0,0)\le q_0=P_{w^*,\Q}(0)$, $b=P_{w^*}(1,1)\le q_1=P_{w^*,\Q}(1)$,
 and $q_0+q_1=1$.  Since
-$q_0^3 q_1+q_1^3 q_0=q_0 q_1(1-2q_0 q_1)\le\frac14(1-\frac12)=\frac18$ for all
-$q_0+q_1=1$, we cannot have both $a<q_0^3$ and $b<q_1^3$ (nor $a=b=0$).  By
-symmetry assume $a\ge q_0^3>0$; also $a<1$ (otherwise $q_1=0$ and
-$a q_1+b q_0=0<\frac18$).  Taking full-support tilts $T_\U\to\delta_0$ and
+$q_0^2 q_1+q_1^2 q_0=q_0 q_1\le\frac14=2^{-2}$ and
+$q_0^3 q_1+q_1^3 q_0=q_0 q_1(1-2q_0 q_1)\le\frac18=2^{-3}$,
+H\"older's inequality (interpolating between $p=2$ and $p=3$ with weights
+$3-p$ and $p-2$) gives
+\[
+   q_0^p q_1+q_1^p q_0
+   \;\le\; \bigl(q_0^2 q_1+q_1^2 q_0\bigr)^{3-p}\bigl(q_0^3 q_1+q_1^3 q_0\bigr)^{p-2}
+   \;\le\; (2^{-2})^{3-p}(2^{-3})^{p-2}
+   \;=\; 2^{-p}
+   \;=\; \beta.
+\]
+Hence we cannot have both $a<q_0^p$ and $b<q_1^p$ (nor $a=b=0$).  By
+symmetry assume $a\ge q_0^p>0$; also $a<1$ (otherwise $q_1=0$ and
+$a q_1+b q_0=0<\beta$).  Taking full-support tilts $T_\U\to\delta_0$ and
 $T_\Q\to\delta_0$ on $P_{w^*}$ gives $d_u,J(P_{w^*})\to\log(1/a)>0$ and
 $d_q\to\log(1/q_0)$, so
 $\rho_u\to 0$ and
-$\rho_q\to 1-\frac{\log(1/q_0)}{\log(1/a)}\le 1-\frac13=\frac23$.
-Hence $(\frac23,0)\in\mathcal L(\{P_{w^*}\})$, and intersecting over $W$ yields
-$(\frac23,0)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$.
+$\rho_q\to 1-\frac{\log(1/q_0)}{\log(1/a)}\le 1-\frac1p$.
+Hence $(1-\frac1p,0)\in\mathcal L(\{P_{w^*}\})$, and intersecting over $W$ yields
+$(1-\frac1p,0)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$.
+(Note that $\beta=\frac18$, i.e.\ $p=3$, is the exact threshold where the
+symmetric adversary $P^{\mathrm{BEC}}_{1-2\beta}$ loses optimality, since
+$f_p(x)=x^p(1-x)+(1-x)^p x$ has $f_p''(\frac12)=2^{2-p}p(p-3)>0$ for $p>3$.)
 \end{proof}
 
 \paragraph{Comparison with known methods.}
@@ -6957,7 +7300,7 @@ The one-core mixture (weight $\pi_1=\frac{(1-w_u)(1-w_q)}{1-w_u-w_q+w_2}$ on $D\
    \qquad
    \rho_u(0)\ge\frac{\log\frac{w_u}{w_q}}{\log\frac{w_q}{w_2}},
 \]
-which match Supermajorities on Table~\ref{tab:gapss-body} ($\rho_q(0)=\log(9/8)/\log(6/5)\approx 0.6460$ and $\rho_u(0)=1$).
+which match Supermajorities on Table~\ref{tab:gapss-summary} ($\rho_q(0)=\log(9/8)/\log(6/5)\approx 0.6460$ and $\rho_u(0)=1$).
 Thus for subset search, data dependence improves the trade-off strictly in the interior only.
 \end{remark}
 
@@ -6980,6 +7323,279 @@ Its close law has $P(U\ne Q)=\pi\frac c2=R$, and since the product of the margin
 By Lemma~\ref{lem:bsc-hc-exact}, $\HC(P^{\mathrm{BSC}}_\kappa)$ depends only on $\kappa^2$, so $\mathcal L(\set{P^{\mathrm{BSC}}_{1-c}})=\mathcal L(\set{P^{\mathrm{BSC}}_{c-1}})$, and exactly as in the proof of Corollary~\ref{cor:hamming-dd} this mixture gives $C_W=\mathcal L_{\mathrm{Gauss}}(c-1)$.
 \end{proof}
 
+\subsection{Asymmetric Bregman divergences, KL divergence, and cross-entropy}
+\label{sec:bregman-kl}
+
+We analyze the time--space trade-off of asymmetric binary divergences---in particular generalized KL divergence and arbitrary Bregman divergences on a binary cube $\{a,b\}^d$, the benchmark space of~\cite{abdullah2015directed}.
+The lower-bound inclusion and the exactness statements use a general two-point hypercontractive inequality under skewness balance, which unifies Bonami--Beckner ($p=q=\frac12$), Lemma~\ref{lem:disjointness-hc}, and reversible negative-eigenvalue kernels into a single statement.
+
+\begin{lemma}[Two-point hypercontractivity under skewness balance]
+\label{lem:two-point-hc-general}
+\label{lem:negative-two-point}
+Let $P\in\Delta(\{0,1\}^2)$ have marginals $p\coloneqq P_\U(1)\in(0,1)$ and $q\coloneqq P_\Q(1)\in(0,1)$, Pearson correlation $\kappa\in(0,1)$, and skewness parameters
+\[
+   G_u\coloneqq\frac{1-2p}{\sqrt{p(1-p)}},
+   \qquad
+   G_q\coloneqq\frac{1-2q}{\sqrt{q(1-q)}}.
+\]
+If $r,s\in(1,\infty)$ satisfy the Gaussian relation $(r-1)(s-1)=\kappa^2$ and the skewness-balance identity
+\begin{equation}\label{eq:skewness-balance}
+   (s-2)\sqrt{r-1}\,G_u+(r-2)\sqrt{s-1}\,G_q=0,
+\end{equation}
+then $(r,s)\in\HC(P)$.
+\end{lemma}
+
+\begin{proof}
+Replacing $(U,Q)$ by $(1-U,1-Q)$ leaves $\kappa$ and $\HC(P)$ unchanged and negates both $G_u$ and $G_q$, preserving~\eqref{eq:skewness-balance}; we may therefore assume without loss of generality that $G_u\ge 0$ (i.e.\ $p\le\frac12$).
+Set $r'\coloneqq\frac{r}{r-1}\in(1,\infty)$, so $r'-1=\frac{1}{r-1}$ and $s-1=\kappa^2(r'-1)$.
+Put $\sigma\coloneqq\sqrt{p(1-p)}>0$, $c_0\coloneqq P(U=1\mid Q=0)$, and $c_1\coloneqq P(U=1\mid Q=1)$.
+Since $\kappa>0$, we have $0\le c_0<p<c_1\le 1$, $(1-q)c_0+qc_1=p$, and
+\[
+   c_0=p-\kappa\sigma\sqrt{\frac{q}{1-q}},
+   \qquad
+   c_1=p+\kappa\sigma\sqrt{\frac{1-q}{q}},
+   \qquad
+   q(1-q)(c_1-c_0)^2=\kappa^2\sigma^2.
+\]
+By the proof of Lemma~\ref{lem:hc-tensorization}, $(r,s)\in\HC(P)$ is equivalent to $\|T_P f\|_{L_{r'}(P_\Q)}\le\|f\|_{L_s(P_\U)}$ for all $f:\{0,1\}\to\R$, where $(T_P f)(j)=\E_P[f(U)\mid Q=j]$.
+Since $|T_P f|\le T_P|f|$, take $f\ge 0$; by homogeneity and continuity, let $f=(f(0),f(1))=(1,t)$ with $t>0$.
+Write $X_j(t)\coloneqq 1-c_j+c_j t=(T_P f)(j)>0$ for $j\in\{0,1\}$ and
+\[
+   \Phi(t)\coloneqq\frac{1}{r'}\log\bigl(qX_1(t)^{r'}+(1-q)X_0(t)^{r'}\bigr)
+      -\frac{1}{s}\log\bigl(1-p+pt^s\bigr),
+   \qquad\Phi(1)=0.
+\]
+Differentiating shows that $\Phi'(t)$ is a strictly positive multiple of
+\[
+   S(t)\coloneqq qX_1(t)^{r'-1}M_1(t)-(1-q)X_0(t)^{r'-1}M_0(t),
+\]
+where $M_1(t)\coloneqq c_1(1-p)-p(1-c_1)t^{s-1}$ and $M_0(t)\coloneqq p(1-c_0)t^{s-1}-c_0(1-p)$.
+At $t=1$, $qM_1(1)=(1-q)M_0(1)=q(1-q)(c_1-c_0)>0$.
+Because $s>1$, $M_0$ is strictly increasing and $M_1$ is non-increasing on $(0,\infty)$, so $S(t)<0$ whenever $t\ge 1$ and $M_1(t)\le 0$, while $S(t)>0$ whenever $t\le 1$ and $M_0(t)\le 0$.
+On the open interval $I\coloneqq\set{t>0:M_0(t)>0\text{ and }M_1(t)>0}\ni 1$, $S(t)$ has the sign of $-H(t)$, where
+\[
+   H(t)\coloneqq\log\frac{1-q}{q}+(r'-1)\log\frac{X_0(t)}{X_1(t)}+\log\frac{M_0(t)}{M_1(t)},
+   \qquad H(1)=0.
+\]
+Using $(1-c_0)M_1(t)+(1-c_1)M_0(t)=(1-p)(c_1-c_0)$, direct differentiation gives
+\begin{align*}
+   H'(t)&=\frac{c_1-c_0}{t^{2-s}X_0(t)X_1(t)M_0(t)M_1(t)}\,W(t),\\
+   W(t)&\coloneqq(s-1)\sigma^2 X_0(t)X_1(t)-(r'-1)t^{2-s}M_0(t)M_1(t).
+\end{align*}
+Expanding yields $W(t)=A_0+A_1 t+A_2 t^2+B_1 t^{2-s}+B_2 t^s$, where
+\begin{align*}
+   A_0&=(s-1)\sigma^2(1-c_0)(1-c_1)\ge 0, &
+   A_2&=(s-1)\sigma^2 c_0 c_1\ge 0,\\
+   B_1&=(r'-1)(1-p)^2 c_0 c_1\ge 0, &
+   B_2&=(r'-1)p^2(1-c_0)(1-c_1)\ge 0,
+\end{align*}
+and $A_1=((s-1)-(r'-1))\sigma^2(c_0(1-c_1)+c_1(1-c_0))$.
+Differentiating twice gives
+\[
+   t^s W''(t)=2A_2 t^s+s(s-1)B_2 t^{2s-2}+(2-s)(1-s)B_1,
+\]
+which is non-decreasing in $t>0$ since $s>1$ and $A_2,B_2\ge 0$.
+
+At $t=1$, $W(1)=\sigma^2\bigl((s-1)-(r'-1)\kappa^2\bigr)=0$.
+Using $c_0+c_1=2p+\kappa\sigma G_q$, $(1-q)(1-c_0)-q(1-c_1)=(1-p)(1-2q)+2\kappa\sigma\sqrt{q(1-q)}$, $r'-1=\frac{s-1}{\kappa^2}$, and $\kappa-\frac{s-1}{\kappa}=(r-2)\sqrt{\frac{s-1}{r-1}}$, direct differentiation gives
+\[
+   W'(1)=\frac{(s-1)\sigma^3}{\sqrt{r-1}}\Bigl[(s-2)\sqrt{r-1}\,G_u+(r-2)\sqrt{s-1}\,G_q\Bigr]=0
+\]
+by~\eqref{eq:skewness-balance}.
+Similarly, substituting $c_0 c_1=p^2-\kappa^2\sigma^2+\kappa p\sigma G_q$ and $(1-c_0)(1-c_1)=(1-p)^2-\kappa^2\sigma^2-\kappa(1-p)\sigma G_q$ into $W''(1)=2A_2+(2-s)(1-s)B_1+s(s-1)B_2$ yields the polynomial identity
+\[
+   W''(1)-(2ps-s+1)W'(1)
+   =\sigma^4(s-1)(1-\kappa^2)\!\left[\frac{2(r+s-2)}{r-1}-\sqrt{\frac{s-1}{r-1}}\,G_u G_q\right],
+\]
+so $W'(1)=0$ leaves $W''(1)=\sigma^4(s-1)(1-\kappa^2)\bigl[\frac{2(r+s-2)}{r-1}-\sqrt{\frac{s-1}{r-1}}\,G_u G_q\bigr]$.
+
+We claim that $W(t)\ge 0$ for all $t>0$.
+If $s\ge 2$, then $(2-s)(1-s)=(s-2)(s-1)\ge 0$, so $W''\ge 0$ on $(0,\infty)$, and convexity with $W(1)=W'(1)=0$ gives $W\ge 0$ everywhere.
+Assume now that $1<s<2$.
+We first verify $W''(1)>0$:
+\begin{itemize}
+   \item If $r=2$, then~\eqref{eq:skewness-balance} forces $G_u=0$, so the bracket equals $2s>0$.
+   \item If $1<r<2$, then~\eqref{eq:skewness-balance} gives $-\sqrt{\frac{s-1}{r-1}}\,G_u G_q=\frac{s-2}{r-2}G_u^2\ge 0$, so the bracket is at least $\frac{2(r+s-2)}{r-1}>0$.
+   \item If $r>2$, then~\eqref{eq:skewness-balance} reads $(2-s)\sqrt{r-1}\,G_u=(r-2)\sqrt{s-1}\,G_q$, so $G_u\ge 0$ implies $G_q\ge 0$.
+   Put $b\coloneqq\sqrt{p/(1-p)}\in(0,1]$ and $a\coloneqq\sqrt{(1-q)/q}\ge 1$, so $G_u=\frac1b-b$ and $G_q=a-\frac1a$.
+   The probability bound $c_1=p+\kappa\sigma a\le 1$ is equivalent to $\kappa ab\le 1$, hence $a\le\frac{1}{\kappa b}$ and $G_q\le\frac{1}{\kappa b}-\kappa b$.
+   Substituting into $(2-s)\sqrt{r-1}\,G_u=(r-2)\sqrt{s-1}\,G_q$, multiplying by $\sqrt{r-1}$, and using $\kappa=\sqrt{(r-1)(s-1)}$ yields $\frac{1-\kappa^2}{b}\le(r-1)(1-\kappa^2)b$, i.e.\ $b^2\ge\frac{1}{r-1}$.
+   Therefore $0\le G_u=\frac1b-b\le\frac{r-2}{\sqrt{r-1}}$, and
+   \begin{align*}
+      \frac{2(r+s-2)}{r-1}-\sqrt{\frac{s-1}{r-1}}\,G_u G_q
+      &=\frac{2(r+s-2)}{r-1}+\frac{s-2}{r-2}\,G_u^2\\
+      &\ge\frac{2(r+s-2)+(s-2)(r-2)}{r-1}
+      =\frac{rs}{r-1}>0.
+   \end{align*}
+\end{itemize}
+Thus $W''(1)>0$ in all three subcases.
+Because $(2-s)(1-s)B_1\le 0$ while $W''(1)>0$, at least one of $A_2,B_2$ is strictly positive, so $t^s W''(t)$ is strictly increasing on $(0,\infty)$.
+Hence either $W''\ge 0$ on $(0,\infty)$, or there is a unique $t_0\in(0,1)$ such that $W$ is concave on $(0,t_0]$ and convex on $[t_0,\infty)$.
+In the latter case, convexity and $W(1)=W'(1)=0$ yield $W\ge 0$ on $[t_0,\infty)$ (in particular $W(t_0)\ge 0$); because $1<s<2$, $\lim_{t\downarrow 0}W(t)=A_0\ge 0$, so concavity on $(0,t_0]$ gives $W\ge 0$ on $(0,t_0]$ as well.
+
+Therefore $W\ge 0$ on $(0,\infty)$ and $H'\ge 0$ on $I$.
+Together with $H(1)=0$ and the sign of $S$ outside $I$, it follows that $\Phi'(t)\ge 0$ on $(0,1]$ and $\Phi'(t)\le 0$ on $[1,\infty)$, whence $\Phi(t)\le\Phi(1)=0$ for all $t>0$.
+\end{proof}
+
+Complementing $Q\mapsto 1-Q$ negates $\kappa$ and $G_q$ while preserving $\HC(P)$, so for negative correlation $-\varrho\in(-1,0)$ condition~\eqref{eq:skewness-balance} becomes $(s-2)\sqrt{r-1}\,G_u=(r-2)\sqrt{s-1}\,G_q$; in particular, every binary law with equal marginals $p=q\in(0,1)$ and correlation $-\varrho\in(-1,0)$ satisfies $(1+\varrho,1+\varrho)\in\HC(P)$ (generalizing Lemma~\ref{lem:disjointness-hc}).
+
+\begin{proposition}[Asymmetric binary divergences and Bregman / KL cubes]
+\label{prop:bregman-kl-cube}
+Let $\U=\Q=\{0,1\}$, fix $c_{10}\ge c_{01}>0$, and set the asymmetry ratio $\gamma\coloneqq c_{10}/c_{01}\ge 1$.
+For $P\in\Delta(\{0,1\}^2)$, put $D(P)\coloneqq c_{10}P(1,0)+c_{01}P(0,1)$.
+Fix $c>1$ and $r>0$ such that $\PcloseSet=\set{P:D(P)\le r}$ and $\PfarSet=\set{P:D(P)\ge cr}$ are nonempty, and define
+\[
+   \kappa_*(c,\gamma)\coloneqq
+   \begin{cases}
+      \bigl(1-\tfrac1c\bigr)\dfrac{2\sqrt\gamma}{\gamma+1}, & 1<c\le\dfrac{2\gamma}{\gamma-1},\\[10pt]
+      \sqrt{\dfrac{c-1}{c+\gamma}}, & c>\dfrac{2\gamma}{\gamma-1},
+   \end{cases}
+\]
+with the convention $2\gamma/(\gamma-1)=+\infty$ for $\gamma=1$.
+For $\theta\in(0,1)$, write the support function of $\mathcal L_{\mathrm{Gauss}}(\kappa)$ as
+\[
+   V_{\mathrm{Gauss}}(\kappa,\theta)
+   \coloneqq\inf_{(\rho_q,\rho_u)\in\mathcal L_{\mathrm{Gauss}}(\kappa)}\bigl(\theta\rho_q+(1-\theta)\rho_u\bigr)
+   =\frac{\theta(1-\theta)(1-\kappa^2)}{1-\theta+\kappa^2\theta}.
+\]
+\begin{enumerate}[label=(\roman*)]
+   \item For every $r>0$, $\mathcal L_{\mathrm{Gauss}}(\kappa_*(c,\gamma))\subseteq\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$; in particular the balanced exponent is at most $\frac{1-\kappa_*}{1+\kappa_*}<1$.
+   \item \emph{(Interior regime: full-curve exactness.)}
+   Suppose $1<c<\frac{2\gamma}{\gamma-1}$, and define
+   \[
+      r_{\max}^{\mathrm{unif}}(c,\gamma)
+      \coloneqq\frac{c_{10}\bigl(2+c(\gamma-1)\bigr)\bigl(2\gamma-c(\gamma-1)\bigr)}
+                    {c(\gamma+1)\bigl(c(\gamma-1)^2+4\gamma\bigr)}>0,
+      \qquad
+      r_{\max}^{\mathrm{bal}}(c,\gamma)
+      \coloneqq\frac{2c_{10}}{c(1+\sqrt\gamma)^2}.
+   \]
+   Whenever $0<r\le r_{\max}^{\mathrm{unif}}(c,\gamma)$, the entire data-dependent trade-off is exact:
+   \[
+      \mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)=\mathcal L_{\mathrm{Gauss}}(\kappa_*(c,\gamma)).
+   \]
+   More generally, whenever $0<r\le r_{\max}^{\mathrm{bal}}(c,\gamma)$, every $(\rho_q,\rho_u)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ satisfies $\frac{1}{1+\kappa_*}\rho_q+\frac{\kappa_*}{1+\kappa_*}\rho_u\ge\frac{1-\kappa_*}{1+\kappa_*}$, so the balanced exponent is exactly $\frac{1-\kappa_*}{1+\kappa_*}$.
+   (For $\gamma=1$, $r_{\max}^{\mathrm{unif}}=r_{\max}^{\mathrm{bal}}=\frac{c_{10}}{2c}$, recovering Corollary~\ref{cor:hamming-dd} when $cr\le\frac12$.)
+   \item \emph{(Boundary regime: exactness around balance and as $r\downarrow 0$.)}
+   Suppose $\gamma>1$ and $c\ge\frac{2\gamma}{\gamma-1}$.
+   For every $\theta\in(0,1)$ satisfying
+   \[
+      r\le c_{01}V_{\mathrm{Gauss}}(\kappa_*(c,\gamma),\theta)
+      =\frac{c_{01}(\gamma+1)\,\theta(1-\theta)}{c+\gamma-(\gamma+1)\theta},
+   \]
+   the supporting hyperplane is exact: $\underline V_{\mathrm{DD}}(\theta)=V_{\mathrm{DD}}(\theta)=V_{\mathrm{Gauss}}(\kappa_*(c,\gamma),\theta)$.
+   In particular, whenever $0<r\le c_{01}\frac{1-\kappa_*}{1+\kappa_*}$, this holds on a nonempty closed interval of slopes containing $\theta^*=\frac{1}{1+\kappa_*}$ (giving exact balanced exponent $\frac{1-\kappa_*}{1+\kappa_*}$), and as $r\downarrow 0$ the interval expands to $(0,1)$, so $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ matches $\mathcal L_{\mathrm{Gauss}}(\kappa_*(c,\gamma))$ across the entire trade-off.
+\end{enumerate}
+In particular, for generalized KL divergence $D_{\mathrm{KL}}(u\|q)=\frac1d\sum_{i=1}^d\bigl(u_i\log(u_i/q_i)-u_i+q_i\bigr)$ on the binary Bregman cube $\{a,b\}^d$ ($0<a<b$, dynamic range $M=b/a>1$), we have $c_{10}=a(M\log M-M+1)$, $c_{01}=a(M-1-\log M)$, and $\gamma_{\mathrm{KL}}(M)=\frac{M\log M-M+1}{M-1-\log M}\sim\log M$.
+\end{proposition}
+
+\begin{proof}
+(i) Let $W=\set{(\pi_w,P_w)}\in\mathcal W(\PcloseSet,\PfarSet)$ be any valid mixture, with close law $\bar P=\sum_w\pi_w P_w$ and far-product law $\bar P'=\sum_w\pi_w P_w^\otimes$.
+Put $x\coloneqq\bar P(1,0)\ge 0$, $y\coloneqq\bar P(0,1)\ge 0$, and $R\coloneqq D(\bar P')\ge cr>0$.
+Because $\bar P$ and $\bar P'$ share the same marginals,
+\[
+   \bar P'(1,0)-\bar P(1,0)=\bar P'(0,1)-\bar P(0,1)=\bar P(1,1)-\bar P'(1,1)=\sum_w\pi_w\operatorname{Cov}_{P_w}(U,Q)\eqqcolon\delta.
+\]
+Thus $R=D(\bar P)+(c_{10}+c_{01})\delta$; since $D(\bar P)\le r\le R/c$, we have $\delta>0$ and $\delta/R\ge\frac{1-1/c}{c_{10}+c_{01}}$.
+With $p_w=P_{w,\U}(1)$ and $q_w=P_{w,\Q}(1)$, Cauchy--Schwarz gives
+\begin{align*}
+   \sum_w\pi_w\sigma_{U,w}\sigma_{Q,w}
+   &=\sum_w\pi_w\sqrt{p_w(1-q_w)}\sqrt{q_w(1-p_w)}\\
+   &\le\sqrt{\bar P'(1,0)\,\bar P'(0,1)}
+   =\sqrt{(x+\delta)(y+\delta)}.
+\end{align*}
+Put $u\coloneqq c_{10}(x+\delta)\ge c_{10}\delta$ and $v\coloneqq c_{01}(y+\delta)\ge c_{01}\delta$, so $u+v=R$ and some atom $w^*$ has Pearson correlation
+\[
+   \rho_{w^*}\ge\frac{\delta}{\sqrt{(x+\delta)(y+\delta)}}=\frac{\sqrt{c_{10}c_{01}}\,\delta}{\sqrt{uv}}.
+\]
+If $1<c\le\frac{2\gamma}{\gamma-1}$, AM--GM gives $\sqrt{uv}\le R/2$, so $\rho_{w^*}\ge\frac{2\sqrt{c_{10}c_{01}}\,\delta}{R}\ge(1-\frac1c)\frac{2\sqrt\gamma}{\gamma+1}=\kappa_*$.
+If instead $c>\frac{2\gamma}{\gamma-1}$ (so $\gamma>1$), then $u\ge c_{10}\delta\ge\frac{\gamma}{\gamma+1}(1-\frac1c)R>\frac R2$, so $uv=u(R-u)$ is maximized at $u=c_{10}\delta$; hence
+\[
+   \rho_{w^*}\ge\sqrt{\frac{c_{01}\delta/R}{1-c_{10}\delta/R}}
+   \ge\sqrt{\frac{c_{01}(c-1)}{c(c_{10}+c_{01})-c_{10}(c-1)}}
+   =\sqrt{\frac{c-1}{c+\gamma}}=\kappa_*.
+\]
+Applying Lemma~\ref{lem:taylor-hc} to $P_{w^*}$ and intersecting over $W$ proves~(i).
+
+For~(ii) and~(iii), put $\kappa\coloneqq\kappa_*(c,\gamma)\in(0,1)$.
+For any $\theta\in(0,1)$, Cauchy--Schwarz gives $(\frac1\theta+\frac{\kappa^2}{1-\theta})(\theta\rho_q+(1-\theta)\rho_u)\ge(\sqrt{\rho_q}+\kappa\sqrt{\rho_u})^2$, verifying the stated formula for $V_{\mathrm{Gauss}}(\kappa,\theta)$.
+Set
+\[
+   r_0\coloneqq\frac{1}{\theta}\in(1,\infty),
+   \qquad
+   s_0\coloneqq 1+\frac{\kappa^2}{r_0-1}=1+\frac{\kappa^2\theta}{1-\theta}\in(1,\infty).
+\]
+Then $(r_0-1)(s_0-1)=\kappa^2$ and $\frac{1}{s_0}-(1-\theta)=\frac{1-\theta}{1-\theta+\kappa^2\theta}-(1-\theta)=V_{\mathrm{Gauss}}(\kappa,\theta)$, so $(r_0,s_0)=(1/\theta,1/(1-\theta+V_{\mathrm{Gauss}}(\kappa,\theta)))$.
+Hence whenever $P_\theta\in\Delta(\{0,1\}^2)$ satisfies $(r_0,s_0)\in\HC(P_\theta)$, $D(P_\theta^\otimes)=c\,D(P_\theta)$, and $D(P_\theta)\ge r$, putting $\pi_\theta\coloneqq r/D(P_\theta)\in(0,1]$ yields a valid two-atom mixture $W_\theta=\set{(\pi_\theta,P_\theta),(1-\pi_\theta,\delta_{(0,0)})}\in\mathcal W(\PcloseSet,\PfarSet)$ with $V_\theta^{\mathrm{ind}}(P_\theta)\ge V_{\mathrm{Gauss}}(\kappa,\theta)$ and $V_\theta^{\mathrm{ind}}(\delta_{(0,0)})=\theta>V_{\mathrm{Gauss}}(\kappa,\theta)$.
+Combined with~(i), this implies $\underline V_{\mathrm{DD}}(\theta)=V_{\mathrm{DD}}(\theta)=V_{\mathrm{Gauss}}(\kappa,\theta)$.
+
+(ii) When $1<c<\frac{2\gamma}{\gamma-1}$, we have $\kappa\sqrt\gamma=(1-\frac1c)\frac{2\gamma}{\gamma+1}<1$, so all four quantities $1-\kappa/\sqrt\gamma$, $1/\sqrt\gamma-\kappa$, $1-\kappa\sqrt\gamma$, and $\sqrt\gamma-\kappa$ are strictly positive.
+Given $\theta\in(0,1)$, set $\tau\coloneqq\sqrt{\frac{s_0-1}{r_0-1}}=\frac{\kappa\theta}{1-\theta}\in(0,\infty)$ and define the positive odds ratio
+\[
+   u(\tau)\coloneqq\frac{(1-\kappa/\sqrt\gamma)+(1/\sqrt\gamma-\kappa)\tau}
+                        {(1-\kappa\sqrt\gamma)+(\sqrt\gamma-\kappa)\tau}\in(0,\infty).
+\]
+Let $P_\theta\in\Delta(\{0,1\}^2)$ have marginals $p\coloneqq\frac{u(\tau)}{1+u(\tau)}$, $q\coloneqq\frac{\gamma u(\tau)}{1+\gamma u(\tau)}$, and Pearson correlation $\kappa$.
+With $u=u(\tau)$, its covariance is $\kappa\sqrt{p(1-p)q(1-q)}=\frac{\kappa\sqrt\gamma\,u}{(1+u)(1+\gamma u)}>0$, so
+\[
+   P_\theta(1,0)=\frac{u(1-\kappa\sqrt\gamma)}{(1+u)(1+\gamma u)}>0,
+   \qquad
+   P_\theta(0,1)=\frac{\gamma u(1-\kappa/\sqrt\gamma)}{(1+u)(1+\gamma u)}>0,
+\]
+and $P_\theta(1,1),P_\theta(0,0)>0$; hence $P_\theta\in\Delta(\{0,1\}^2)$.
+Moreover $G_u=\frac{1-u}{\sqrt u}$ and $G_q=\frac{1-\gamma u}{\sqrt{\gamma u}}$; substituting $s_0-2=\kappa\tau-1$ and $r_0-2=\frac\kappa\tau-1$ gives
+\begin{align*}
+   &(s_0-2)\sqrt{r_0-1}\,G_u+(r_0-2)\sqrt{s_0-1}\,G_q\\
+   &\qquad=\sqrt{\frac{r_0-1}{u}}\Bigl[\bigl((\kappa\tau-1)+\tfrac{\kappa-\tau}{\sqrt\gamma}\bigr)
+      -u\bigl((\kappa\tau-1)+\sqrt\gamma(\kappa-\tau)\bigr)\Bigr]=0
+\end{align*}
+by the definition of $u(\tau)$, so $(r_0,s_0)\in\HC(P_\theta)$ by Lemma~\ref{lem:two-point-hc-general}.
+For the close and far costs, $D(P_\theta^\otimes)=c_{10}p(1-q)+c_{01}q(1-p)=\frac{2c_{10}u}{(1+u)(1+\gamma u)}$ and
+\[
+   D(P_\theta^\otimes)-D(P_\theta)
+   =(c_{10}+c_{01})\frac{\kappa\sqrt\gamma\,u}{(1+u)(1+\gamma u)}
+   =\Bigl(1-\frac1c\Bigr)D(P_\theta^\otimes),
+\]
+so $D(P_\theta^\otimes)=c\,D(P_\theta)$ with $D(P_\theta)=\frac{2c_{10}}{c}f(u(\tau))$, where $f(u)\coloneqq\frac{u}{(1+u)(1+\gamma u)}$.
+
+Because $u(\tau)$ is a positive weighted average of its endpoints $u_{\max}\coloneqq u(0)=\frac{1-\kappa/\sqrt\gamma}{1-\kappa\sqrt\gamma}=\frac{2+c(\gamma-1)}{2\gamma-c(\gamma-1)}\ge 1$ and $u_{\min}\coloneqq u(\infty)=\frac{1/\sqrt\gamma-\kappa}{\sqrt\gamma-\kappa}=\frac{1}{\gamma u_{\max}}\le\frac{1}{\sqrt\gamma}\le u_{\max}$, we have $u(\tau)\in[u_{\min},u_{\max}]$ for every $\tau\in(0,\infty)$.
+Since $f(u)=(\gamma u+u^{-1}+\gamma+1)^{-1}$ increases on $(0,\frac{1}{\sqrt\gamma}]$, decreases on $[\frac{1}{\sqrt\gamma},\infty)$, and satisfies $f(u)=f(\frac{1}{\gamma u})$, it follows that
+\[
+   D(P_\theta)=\frac{2c_{10}}{c}f\bigl(u(\tau)\bigr)\ge\frac{2c_{10}}{c}f(u_{\max})=r_{\max}^{\mathrm{unif}}(c,\gamma)
+   \qquad\text{for all }\theta\in(0,1).
+\]
+Thus whenever $0<r\le r_{\max}^{\mathrm{unif}}(c,\gamma)$, we obtain $\underline V_{\mathrm{DD}}(\theta)\ge V_{\mathrm{Gauss}}(\kappa,\theta)$ for every $\theta\in(0,1)$.
+By Proposition~\ref{prop:dd-halfspace}(i), every $(\rho_q,\rho_u)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ obeys $\theta\rho_q+(1-\theta)\rho_u\ge V_{\mathrm{Gauss}}(\kappa,\theta)$ for all $\theta\in(0,1)$.
+Evaluating at $\theta=\frac{\sqrt{\rho_u}}{\sqrt{\rho_u}+\kappa\sqrt{\rho_q}}\in(0,1)$ when $\rho_q,\rho_u>0$ (or letting $\theta\downarrow 0$ when $\rho_u=0$, and $\theta\uparrow 1$ when $\rho_q=0$) gives $\sqrt{\rho_q}+\kappa\sqrt{\rho_u}\ge\sqrt{1-\kappa^2}$, i.e.\ $(\rho_q,\rho_u)\in\mathcal L_{\mathrm{Gauss}}(\kappa)$.
+Together with~(i), this proves $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)=\mathcal L_{\mathrm{Gauss}}(\kappa)$.
+At the balanced slope $\theta^*=\frac{1}{1+\kappa}$ we have $\tau=1$ and $u(1)=\frac{1}{\sqrt\gamma}$, giving $D(P_{\theta^*})=\frac{2c_{10}}{c}f(\frac{1}{\sqrt\gamma})=r_{\max}^{\mathrm{bal}}(c,\gamma)$, so the balanced half-space and balanced exponent hold for all $0<r\le r_{\max}^{\mathrm{bal}}(c,\gamma)$.
+
+(iii) Suppose $\gamma>1$ and $c\ge\frac{2\gamma}{\gamma-1}$, so $\kappa^2=\frac{c-1}{c+\gamma}$ (note that the two formulas for $\kappa_*$ agree at $c=\frac{2\gamma}{\gamma-1}$).
+For any $\theta\in(0,1)$, let $P_\theta\in\Delta(\{0,1\}^2)$ be the boundary law with $P_\theta(1,0)=0$ and marginals $p\coloneqq 1-\frac{1}{r_0}=1-\theta\in(0,1)$ and $q\coloneqq\frac{1}{s_0}\in(p,1)$, so $P_\theta(1,1)=p$, $P_\theta(0,1)=q-p=\frac{1}{s_0}-(1-\theta)=V_{\mathrm{Gauss}}(\kappa,\theta)>0$, and $P_\theta(0,0)=1-q>0$.
+Since $\frac{p}{1-p}=r_0-1$ and $\frac{1-q}{q}=s_0-1$, its Pearson correlation is $\sqrt{\frac{p(1-q)}{q(1-p)}}=\sqrt{(r_0-1)(s_0-1)}=\kappa$, and its skewness parameters are $G_u=\frac{2-r_0}{\sqrt{r_0-1}}$ and $G_q=\frac{s_0-2}{\sqrt{s_0-1}}$.
+Thus $(s_0-2)\sqrt{r_0-1}\,G_u+(r_0-2)\sqrt{s_0-1}\,G_q=(s_0-2)(2-r_0)+(r_0-2)(s_0-2)=0$, so $(r_0,s_0)\in\HC(P_\theta)$ by Lemma~\ref{lem:two-point-hc-general}.
+Its close cost is $D(P_\theta)=c_{01}(q-p)=c_{01}V_{\mathrm{Gauss}}(\kappa,\theta)$, and using $\frac{q(1-p)}{q-p}=\frac{1}{r_0+s_0-r_0s_0}=\frac{1}{1-\kappa^2}$, its far-product cost is
+\[
+   D(P_\theta^\otimes)=c_{10}p(1-q)+c_{01}q(1-p)
+   =c_{01}q(1-p)(\gamma\kappa^2+1)
+   =D(P_\theta)\,\frac{\gamma\kappa^2+1}{1-\kappa^2}
+   =c\,D(P_\theta).
+\]
+Hence whenever $r\le c_{01}V_{\mathrm{Gauss}}(\kappa,\theta)=D(P_\theta)$, the mixture $W_\theta$ is valid and yields $\underline V_{\mathrm{DD}}(\theta)=V_{\mathrm{DD}}(\theta)=V_{\mathrm{Gauss}}(\kappa,\theta)$.
+Because $\theta\mapsto V_{\mathrm{Gauss}}(\kappa,\theta)$ is continuous and strictly concave on $[0,1]$ with $V_{\mathrm{Gauss}}(\kappa,0)=V_{\mathrm{Gauss}}(\kappa,1)=0$ and unique maximum $\frac{1-\kappa}{1+\kappa}$ at $\theta^*=\frac{1}{1+\kappa}$, every $0<r\le c_{01}\frac{1-\kappa}{1+\kappa}$ satisfies $r\le c_{01}V_{\mathrm{Gauss}}(\kappa,\theta)$ on a nonempty closed interval $[\theta_-(r),\theta_+(r)]\subset(0,1)$ containing $\theta^*$, with $\theta_-(r)\downarrow 0$ and $\theta_+(r)\uparrow 1$ as $r\downarrow 0$.
+\end{proof}
+
+\begin{remark}[Cross-entropy search $\sum_i p_i\log(1/q_i)$]
+\label{rem:cross-entropy}
+For probability distributions $p,q\in\Delta_d$ with scaled entries $u_i=dp_i$, $v_i=dq_i$ lying in a finite set of positive levels (or bounded $[a,b]\subset(0,\infty)$ via measurable quantization, Lemma~\ref{lem:quantization-lifting}), cross-entropy is an immediate additive DNNS cost:
+\[
+   H(p,q)=\sum_{i=1}^d p_i\log\frac{1}{q_i}=\log d+\E_{\widehat P_{u,v}}\!\bigl[U\log(1/V)\bigr].
+\]
+(A positive floor $q_i\ge a/d>0$ is needed because unsmoothed $q_i=0$ makes $H(p,q)$ discontinuous in total variation, like $\ell_\infty$.)
+Swapping roles, minimizing $H(q,p)=\sum_i q_i\log(1/p_i)=H(q)+D_{\mathrm{KL}}(q\|p)$ over stored models $p\in M$ for a fixed query $q$ (maximum-likelihood retrieval) is identical to reverse-KL search and exchanges the roles of $\rho_q$ and $\rho_u$.
+Although $c(u,v)=u\log(1/v)$ is rank-$1$ bilinear, DNNS strictly improves on spherical/bilinear ALRW embeddings whenever the coordinate marginals are structured: for instance, when $p$ is uniform on $w_ud$ active coordinates and $q$ puts mass $b/d$ on $w_qd$ coordinates and smoothing mass $a/d$ elsewhere, $H(p,q)$ is an affine function of set containment $|{\operatorname{supp}(p)}\cap{\operatorname{hot}(q)}|/(w_ud)$, reducing directly to asymmetric \textsc{GapSS} / subset search (Section~\ref{sec:app-sets}).
+\end{remark}
+
 \subsection{Computer-assisted bounds for set similarity}
 \label{sec:certificates}
 
@@ -6997,6 +7613,28 @@ To eliminate floating-point rounding uncertainty, \texttt{scripts/certify\_gapss
 Fast double precision is used only to propose LP multipliers and candidate witness tests; no cell is discarded without passing the outward-rounded check.
 Because the dual check and tail check use only the ratios $w_q:w_u:w_1:w_2$, every certificate holds for all set densities simultaneously.
 (All 16 tight targets in Section~\ref{sec:app-sets} and Table~\ref{tab:jaccard} were certified with margins $10^{-4}$--$10^{-3}$ in double precision, and the outward-rounded interval verifier has been checked end to end on \texttt{Jaccard}$(0.3,0.1)$ at its tight bound $0.440$, as well as on strict-improvement bounds for the subset benchmark ($0.275$), sparse benchmark ($0.104$), and \texttt{Jaccard}$(0.5,0.1)$ ($0.228$); running \texttt{--jaccard-table} re-verifies all 16 tight targets under interval arithmetic.)
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}cccc@{\qquad}cccc@{}}
+\toprule
+$(j_1,j_2)$ & earlier & DNNS & gain & $(j_1,j_2)$ & earlier & DNNS & gain \\
+\midrule
+$(0.3,0.1)$ & $0.4535$ & $\mathbf{0.440}$ & $3.0\%$ & $(0.7,0.2)$ & $0.1525$ & $\mathbf{0.150}$ & $1.6\%$ \\
+$(0.5,0.1)$ & $0.2378$ & $\mathbf{0.220}$ & $7.5\%$ & $(0.3,0.05)$ & $0.3287$ & $\mathbf{0.3214}$ & $2.2\%$ \\
+$(0.6,0.1)$ & $0.1687$ & $\mathbf{0.1552}$ & $8.0\%$ & $(0.5,0.05)$ & $0.1724$ & $\mathbf{0.1663}$ & $3.5\%$ \\
+$(0.7,0.1)$ & $0.1138$ & $\mathbf{0.1042}$ & $8.4\%$ & $(0.7,0.05)$ & $0.0825$ & $\mathbf{0.0789}$ & $4.4\%$ \\
+$(0.8,0.1)$ & $0.0691$ & $\mathbf{0.0625}$ & $9.6\%$ & $(0.3,0.02)$ & $0.2386$ & $\mathbf{0.2376}$ & $0.4\%$ \\
+$(0.9,0.1)$ & $0.0317$ & $\mathbf{0.030}$ & $5.4\%$ & $(0.5,0.02)$ & $0.1251$ & $\mathbf{0.1240}$ & $0.9\%$ \\
+$(0.5,0.2)$ & $0.3333$ & $\mathbf{0.3258}$ & $2.3\%$ & $(0.7,0.02)$ & $0.0599$ & $\mathbf{0.0592}$ & $1.2\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact certified balanced-exponent upper bounds for Jaccard similarity search with sets of equal size (plotted in Figure~\ref{fig:jaccard-win}): close sets have Jaccard similarity at least $j_1$ and far sets at most $j_2$.
+``Earlier'' is the best of MinHash~\cite{broder1997resemblance}, Chosen Path~\cite{christiani2017set}, Supermajorities~\cite{ahle2020subsets}, and ALRW for sparse sets (density $0.001$).
+Each DNNS entry holds for every set size.}
+\label{tab:jaccard}
+\end{table}
 
 \section{Computing the exponent regions}
 \label{sec:effective-approx}
@@ -7255,3 +7893,56 @@ $\D{T}{P}\ge\frac1r\D{T_\Q}{P_\Q}+\frac1s\D{T_\U}{P_\U}+\log(1-\varepsilon)
 (using $-\log(1-\varepsilon)\le(2\log 2)\varepsilon<2\varepsilon$ on $(0,1/2)$).
 \end{proof}
 
+\subsection{Numerical checks}
+\label{sec:numerical-checks}
+
+The numbers in Section~\ref{sec:applications} come from a primal--dual solver for the best filter at a given $\theta$ (\url{scripts/practical_pdp_solver.py}) and from linear programs over mixtures.
+Here are four checks on them.
+All of them are floating-point computations, not certificates; the computer-assisted bounds of Appendix~\ref{sec:certificates} are a separate matter.
+
+\paragraph{Speed and convergence of the solver.}
+Table~\ref{tab:solver-check} lists solves at $\theta=\frac12$ for five families.
+Each takes under $0.14$ seconds and ends with a primal--dual gap below $1.4\times10^{-11}$.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcrrrr@{}}
+\toprule
+Problem family & $|\U|{\times}|\Q|$ & Objective & On true law & Gap & Time (s) \\
+\midrule
+Binary ($\alpha{\ge}0.72$, $\beta{\le}0.12$) & $2{\times}2$ & $0.1987$ & $0.1987$ & $1.2{\times}10^{-11}$ & $0.072$ \\
+Subset search ($0.1,0.2,0.1,0.05$)           & $2{\times}2$ & $0.2991$ & $0.2991$ & $1.2{\times}10^{-11}$ & $0.031$ \\
+Random asymmetric cost                      & $8{\times}8$ & $0.3549$ & $0.3549$ & $1.4{\times}10^{-11}$ & $0.137$ \\
+Gaussian, $24$ bins                         & $24{\times}24$ & $0.2509$ & $0.2509$ & $1.2{\times}10^{-11}$ & $0.123$ \\
+Gaussian, $5000$ samples                    & $8{\times}8$ & $0.2656$ & $0.2661$ & $1.2{\times}10^{-11}$ & $0.096$ \\
+\bottomrule
+\end{tabular}
+\caption{The filter solver at $\theta=\frac12$, run by \url{scripts/benchmark_practical_pdp_solver.py}.
+The Gaussian rows quantize into Gauss--Legendre bins and into an $8\times8$ table of empirical quantiles.
+``Objective'' is the value the solver reports for the law it was given; ``On true law'' evaluates the same filter on the law the instance came from, which differs only in the last row, where the solver saw an empirical table.}
+\label{tab:solver-check}
+\end{table}
+
+\paragraph{Convergence to a closed form.}
+For Gaussian correlations $(\alpha,\beta)=(0.70,0.20)$, Corollary~\ref{cor:gaussian-tradeoff} gives the data-independent frontier in closed form, and the smallest value of $\frac12(\rho_q+\rho_u)$ on it is $0.2474$.
+Quantizing each coordinate into $B$ Gauss--Legendre bins and running the solver gives $0.3132$, $0.2668$, $0.2552$ and $0.2509$ for $B=5,10,16,24$ (Figure~\ref{fig:solver-convergence}).
+The values decrease towards $0.2474$ from above, as they should, since quantizing can only lose information.
+A filter fitted to an $8\times8$ table of empirical quantiles from $5000$ samples, without knowing that the law is Gaussian, scores $0.2656$ on that table and $0.2661$ on the true quantized law.
+
+\input{figures/pdp/solver_convergence}
+
+\paragraph{Mixing two filters.}
+On a symmetric binary mixture of two coordinate classes, with marginal densities $(w_q,w_u)=(0.08,0.35)$ on one and $(0.35,0.08)$ on the other and overlap $0.075$, the best filter that uses one class has value $0.4521$ at $\theta=\frac12$.
+Combining both classes lowers it to $0.4103$.
+This is the convex-hull effect of Figure~\ref{fig:hidden-label}.
+
+\paragraph{Reproducing the set-similarity numbers.}
+A separate script, \url{scripts/verify_gapss_table.py}, recomputes every baseline and every DNNS entry of Table~\ref{tab:gapss-summary} to four decimal places, with hypercontractive violations at most $1.9\times10^{-4}$ and feasibility residuals at most $10^{-8}$.
+It also reproduces the chain of Theorem~\ref{thm:gapss-strict-separation}:
+\[
+   \underline V_{\mathrm{DD}}(\tfrac35)\le\tfrac{24}{65}=0.3692<0.4000<0.4019=V_{\mathrm{ALRW}}(\tfrac35)<0.4366=V_{\mathrm{DI}}(\tfrac35).
+\]
+On its grid of candidate laws the linear program finds $\underline V_{\mathrm{DD}}(\frac35)\ge0.3664$.
+The three-component mixture of Figure~\ref{fig:minimax-game} gives $0.3692$, which agrees with $\frac{24}{65}$ to seven digits, so the upper bound of the theorem appears to be tight in this direction.

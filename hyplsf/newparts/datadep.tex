@@ -47,6 +47,7 @@ For this to be a valid instance we need
    \sum_w\pi_wP_w^\otimes\in\PfarSet.
 \]
 Let $\mathcal W(\PcloseSet,\PfarSet)$ be the set of all such finite mixtures $W=\set{(\pi_w,P_w)}_w$.
+An instance of this kind with visible labels is set similarity search on skewed data~\cite{mccauley2018set}, where the label of a coordinate is how often it is $1$ in the data.
 
 What could an algorithm do on such an instance?
 If it knew the labels, it could restrict its filters to the coordinates with a single label $w$.
@@ -113,6 +114,19 @@ Given a fine grid of such laws, checking whether some mixture of them is valid i
 This is how we computed the numbers for set similarity in Section~\ref{sec:applications}.
 By Carath\'eodory's theorem, mixtures with $2\abs{\U}\abs{\Q}-1$ atoms suffice.
 
+\paragraph{One label or several.}
+A filter for a hidden-label instance can restrict itself to the coordinates of one label, or it can sample from several labels and ask a point to pass on all of them.
+In the second case the probabilities multiply across labels, so the exponent pairs of the parts are averaged; this is the convex hull in~\eqref{eq:add}.
+Within one label such averaging never helps: all coordinates follow the same law, $\mathcal L(\set{P_w})$ is convex, and a single filter does at least as well.
+In the same spirit, Ahle and Knudsen show for set similarity search on random data that a union of filter families is never better than the best family in it~\cite{ahle2020subsets}.
+For a fixed slope $\theta$ nothing is gained across labels either, since a linear function on the hull is minimized at a point of a single $\mathcal L(\set{P_w})$; this is why $\underline V_{\mathrm{DD}}(\theta)$ has a minimum over $w$ and not an average.
+But labels with different laws can be good at different ends of the trade-off, and then no single label reaches the points in between.
+Figure~\ref{fig:hidden-label} is such a case: label~1 is the better one when space is scarce and label~2 when queries must be fast, each alone has balanced exponent $0.312$, and a filter on both has $0.298$ (the dark wedge).
+
+So the labels are not there to mix filters.
+They are there because the far points are independent of the query only \emph{given} the label: a filter that treats all coordinates alike sees far points that are correlated with the query, which is the data-independent problem again.
+In the examples of Section~\ref{sec:applications} whose worst mixture we know (the sphere, Hamming space, and approximate orthogonal vectors with equal weights), all the non-constant labels carry the same law, so there one label suffices.
+
 \subsection{The algorithm: peel dense balls, then filter}\label{sec:peeling-tree}
 
 We now describe a data structure that achieves $\mathcal A_{\mathrm{DD}}$.
@@ -155,7 +169,7 @@ Each peel reduces the squared radius by $\eta^2/4$, so a point is peeled at most
 The same identity gives \emph{centroid rigidity}: if $S$ has no dense ball, then every large subset of $S$ has its centroid close to $w$.
 Intuitively, the far points can't be correlated with the query beyond what the centre already explains, since otherwise the far points that are correlated with this query would form a large subset whose centroid has moved away from $w$.
 This is the situation of the hidden-label instances: the centre $w_i$ of coordinate $i$ plays the role of its label.
-So a Case~2 node groups the coordinates into buckets according to $w_i$ (rounded to a finite net on $\Delta(\U)$), sets aside the few outlier points that don't fit the bucket marginals, and samples $\ell=\ell_1+\ell_2$ filter coordinates from one or two buckets $k_1,k_2$ (using two buckets is what gives the convex hull in~\eqref{eq:add}).
+So a Case~2 node groups the coordinates into buckets according to $w_i$ (rounded to a finite net on $\Delta(\U)$), sets aside the few outlier points that don't fit the bucket marginals, and samples $\ell=\ell_1+\ell_2$ filter coordinates from one or two buckets $k_1,k_2$ (using two buckets is what gives the convex hull in~\eqref{eq:add}; one is enough unless the target lies between two labels that are good at different ends of the trade-off).
 
 \paragraph{Universal KL filters (generalized likelihood-ratio tests).}
 Why not use fixed Neyman--Pearson score functions $(\phi_\Q,\phi_\U)$ as in Section~\ref{sec:filters}?
@@ -213,6 +227,6 @@ The same conclusion holds for the resource-bounded Andoni--Razenshteyn public-fa
 
 Here ``succinct'' refers to the aggregate list-of-points description or to membership in a public family with a short index.  Short codes for individual predicates are not sufficient, because the selected family of predicates can itself encode the database.
 
-The KL-peeling construction achieves $\mathcal A_{\mathrm{DD}}$ as an upper bound.  A matching lower bound for that implementation requires compiling its selected routing objects into the AR public-family model with subpolynomial description and selection budgets.  For unrestricted growing descriptions, finite-universe tabulation can beat $\mathcal A_{\mathrm{DD}}$ when $|\Q|^d$ fits in the space budget (Proposition~\ref{prop:tabulation-obstruction}).  Section~\ref{sec:discussion} describes this single encoding question and the separate cell-probe problem.
+The KL-peeling construction achieves $\mathcal A_{\mathrm{DD}}$ as an upper bound.  On the ordinary-AR-compatible subregion $\rho_u\le\rho_q$, a matching lower bound for that implementation requires compiling its selected routing objects into the AR public-family model with subpolynomial description and selection budgets.  For unrestricted growing descriptions, finite-universe tabulation can beat $\mathcal A_{\mathrm{DD}}$ when $|\Q|^d$ fits in the space budget (Proposition~\ref{prop:tabulation-obstruction}).  Section~\ref{sec:discussion} describes this single encoding question and the separate cell-probe problem.
 
 Finally, data dependence never hurts: the exponents of every data-independent score filter of Section~\ref{sec:filters} lie in $\mathcal A_{\mathrm{DD}}$ (Proposition~\ref{prop:dd-dominates-di}).

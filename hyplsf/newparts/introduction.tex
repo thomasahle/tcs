@@ -28,7 +28,9 @@ where $P_w^\otimes\coloneqq P_{w,\U}\otimes P_{w,\Q}$, $\D{\cdot}{\cdot}$ is rel
 Every $(\rho_q,\rho_u)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ is achieved by a peeling tree in query time $d\cdot n^{\rho_q+o(1)}$ and space $d\cdot n^{1+\rho_u+o(1)}$ (Theorem~\ref{thm:informal-peeling}); conversely, no aggregate-succinct list-of-points structure, and in particular no resource-bounded Andoni--Razenshteyn public-family hashing scheme, can beat $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ (Theorem~\ref{thm:informal-dd-lower}).
 \end{theorem}
 
-The three layers of~\eqref{eq:intro-main-opt} reflect a minimax game: the adversary splits the coordinates into hidden components $P_w$ whose average is close while their coordinate-wise independent product is far, and the algorithm picks the most informative component $w$ and the best tilted likelihood filter $T\ll P_w$.
+\input{figures/pdp/minimax_game}
+
+The three layers of~\eqref{eq:intro-main-opt} reflect a minimax game (Figure~\ref{fig:minimax-game}): the adversary splits the coordinates into hidden components $P_w$ whose average is close while their coordinate-wise independent product is far, and the algorithm picks the most informative component $w$ and the best tilted likelihood filter $T\ll P_w$.
 Evaluating~\eqref{eq:intro-main-opt} in full generality is an optimization problem, but it is optimal in our succinct models.  An unrestricted adaptive tree can exploit finite-universe tabulation when $|\Q|^d$ is small enough, so a meaningful extension requires an anti-tabulation restriction such as a global description bound, a sufficiently restrictive preprocessing-time bound, or a cell-probe model.  Under such restrictions, whether the KL peeling tree admits a matching lower bound remains open.  We solve the optimization in closed form in central cases---recovering the optimal trade-off of Andoni, Laarhoven, Razenshteyn and Waingarten (ALRW)~\cite{andoni2017optimal} on the sphere and Hamming space and the hypercontractive frontier for independent far points---and numerically in many practical cases, including set similarity and arbitrary additive costs.
 
 \paragraph{Example, set similarity:}
@@ -70,17 +72,24 @@ In summary, our results unpack and prove Theorem~\ref{thm:intro-main} in four st
    where $W=\{(\pi_w,P_w)\}$ ranges over mixtures with $\sum_w\pi_w P_w\in\PcloseSet$ and $\sum_w\pi_w(P_{w,\U}\otimes P_{w,\Q})\in\PfarSet$.
    A recursive tree that alternates between peeling off dense balls and applying universal likelihood-ratio (KL) filters achieves every pair in $\mathcal A_{\mathrm{DD}}$ with $n^{o(1)}$ overhead (Theorem~\ref{thm:informal-peeling}).
    The region itself has a pairwise reduction: it is the intersection of the singleton-pair regions over $P\in\PcloseSet$ and $P'\in\PfarSet$ (Proposition~\ref{prop:pairwise-dd}).
-   The fixed-description, entropy-succinct, mutual-information-succinct, and resource-bounded Andoni--Razenshteyn public-family hashing models obey the matching lower bound (Theorems~\ref{thm:informal-dd-lower}, \ref{thm:entropy-succinct-product-lower}, \ref{thm:mutual-information-succinct-product-lower}, and~\ref{thm:ar-style-lower}).
-   The remaining encoding question is whether the routing objects selected by KL peeling can be compiled into the AR public-family model with subpolynomial description and selection budgets.
+   The fixed-description, entropy-succinct, mutual-information-succinct, and resource-bounded Andoni--Razenshteyn public-family hashing models obey the matching lower bound (Theorems~\ref{thm:informal-dd-lower}, \ref{thm:entropy-succinct-product-lower}, \ref{thm:mutual-information-succinct-product-lower}, and~\ref{thm:ar-style-lower}). Ordinary all-points hash tables cover the subregion $\rho_u\le\rho_q$.
+   For the ordinary-AR-compatible subregion $\rho_u\le\rho_q$, the remaining encoding question is whether the routing objects selected by KL peeling can be compiled into the AR public-family model with subpolynomial description and selection budgets.
 
-   \item \emph{Solving the optimization in practice (Section~\ref{sec:applications}).}
-   We evaluate~\eqref{eq:intro-main-opt} in closed form to recover the optimal trade-off $c^2\sqrt{\rho_q}+(c^2-1)\sqrt{\rho_u}\ge\sqrt{2c^2-1}$ of ALRW~\cite{andoni2017optimal} on the sphere and its analogue for Hamming space.
-   For any linear-constraint family (including set similarity, Jaccard, wildcards, and arbitrary additive costs), Carath\'eodory's theorem bounds the mixture size and~\eqref{eq:intro-main-opt} can be solved numerically via linear programming and primal--dual optimization.
-   For set similarity search, we strictly improve on both Supermajorities~\cite{ahle2020subsets} and ALRW: for instance, on the sparse benchmark of~\cite{ahle2020subsets} the balanced exponent improves from $0.1103$ (ALRW) and $0.1134$ (Supermajorities) to at most $0.0985$, by a computer-assisted bound, and for Jaccard similarity by up to $9.6\%$ (Section~\ref{sec:app-sets}).
-   For approximate orthogonal vectors we find the optimal balanced exponent $\frac2c-1$ and explicit end points, answering questions of Andoni, Jiang and Zharkov~\cite{andoni2026approximate} for list-of-points structures (Section~\ref{sec:app-ov}).
-   And since the region is decided pair by pair, distances such as the maximum of a few Hamming distances or the discrete Fr\'echet distance between short curves get the exponent $\frac1{2c-1}$ of a single Hamming cube for every $c>1$ (Section~\ref{sec:app-beyond}).
-   We also handle arbitrary additive costs and maximum inner product search.
+   \item \emph{New state of the art (Section~\ref{sec:applications}).}
+   Evaluating~\eqref{eq:intro-main-opt}, in closed form or with computer-assisted bounds, improves the best known exponents for several studied problems:
+   \begin{itemize}
+      \item \emph{Set similarity search:} on the sparse benchmark of~\cite{ahle2020subsets} the balanced exponent drops to at most $0.0985$, from $0.1103$ (ALRW) and $0.1134$ (Supermajorities); for Jaccard similarity it drops by up to $9.6\%$ (Section~\ref{sec:app-sets}).
+      \item \emph{Approximate orthogonal vectors}~\cite{andoni2026approximate}: balanced exponent $\frac2c-1$, against about $\frac1{2c-1}$ for Supermajorities on sparse vectors; and for $c=2-\delta$ with near-linear space, query time $n^{1.44\delta}$, against $n^{O(\delta)}$~\cite{andoni2026approximate} and the $n^{2\delta}$ that follows from furthest-neighbor search~\cite{hajiaghayi2026farthest}. Both are optimal for succinct list-of-points structures (Section~\ref{sec:app-ov}).
+      \item \emph{The maximum of a few distances, and the discrete Fr\'echet distance between curves with $O(1)$ vertices:} balanced exponent $\frac1{2c-1}$ in Hamming space and $\frac1{2c^2-1}$ on the sphere, for every $c>1$; structures with space $n^{1+\rho}$, $\rho<1$, previously needed $c>k$, by summing the $k$ distances (Section~\ref{sec:app-beyond}).
+      \item \emph{Point-to-hyperplane search:} balanced exponent $1-2a$ for finding a $u$ with $\innerprod uq\approx0$ when every other point has $\abs{\innerprod uq}\ge a$, against $\frac{1-a^2}{1+a^2}$ for distance-sensitive hashing~\cite{aumuller2018distance} (Section~\ref{sec:app-beyond}).
+      \item \emph{KL and other Bregman divergences} on $\{a,b\}^d$ with asymmetry $\gamma$ ($\gamma\sim\ln\frac ba$ for KL): Gaussian-form trade-off $\sqrt{\rho_q}+\kappa\sqrt{\rho_u}\ge\sqrt{1-\kappa^2}$, with exactness under the radius conditions in Proposition~\ref{prop:bregman-kl-cube}; here $\kappa=(1-\frac1c)\frac{2\sqrt\gamma}{1+\gamma}$ for $c<\frac{2\gamma}{\gamma-1}$ and $\kappa=\sqrt{\frac{c-1}{c+\gamma}}$ for larger $c$. Symmetric embeddings fail for $c\le\gamma$ (Section~\ref{sec:app-beyond}).
+   \end{itemize}
 \end{enumerate}
+
+\paragraph{AI disclosure.}
+The problem definition and the Neyman--Pearson filters were developed by the two authors in 2020.
+It generalized the Supermajorities framework of~\cite{ahle2020subsets} to arbitrary distributions, fully utilizing the hypercontractive lower bound for independent far points.
+AI agents (OpenAI Codex, Google Gemini and Anthropic Claude) produced the data dependent algorithm and the generalization of the Andoni--Razenshteyn lower bound, and wrote the text and figures.
 
 \paragraph{How to read this paper.}
 Sections~\ref{sec:problem}--\ref{sec:applications} explain the problem, the ideas and the main results, stated informally with pointers to the precise versions.
@@ -107,6 +116,9 @@ DNNS is a complementary view: it covers the similarities that are continuous fun
 Dubiner~\cite{dubiner2010bucketing} studied the \emph{random-instance} nearest-neighbor problem for a general finite-alphabet joint law $P$ with independent far points, obtaining matching information-theoretic bucketing exponents (such as $n^{1/p}$ for balanced binary agreement $p$).
 DNNS extends this distributional perspective to worst-case inputs, the full asymmetric $(\rho_q,\rho_u)$ hypercontractive trade-off, composite families $(\PcloseSet,\PfarSet)$, and correlated far points where data dependence is needed.
 For set similarity, MinHash~\cite{broder1997resemblance}, SimHash~\cite{charikar2002similarity}, and Chosen Path~\cite{christiani2017set} were unified and improved by Supermajorities~\cite{ahle2020subsets}, which is optimal among data-independent methods when far sets are independent of the query.
+McCauley, Mikkelsen, and Pagh~\cite{mccauley2018set} study set similarity search on random data with \emph{skew}: coordinate $i$ of every data point is $1$ independently with its own known probability $p_i$, and the query is a noisy copy of one data point.
+They note that data-dependent methods exploit clusters and not skew.
+In our terms their model is a hidden-label instance (Section~\ref{sec:datadep}) whose labels, the frequencies, are known, and the peeling tree finds such labels in worst-case data, as the centres of its clusters.
 Aamand et al.~\cite{aamand2023data,aamand2024statistical} apply such set-similarity bounds to density estimation (hypothesis selection) from samples; Section~\ref{sec:hc} discusses how our lower bound relates to theirs.
 Maximum Inner Product Search (MIPS) has been studied through asymmetric LSH, norm-ranging reductions to the sphere, and fine-grained complexity~\cite{shrivastava2014asymmetric,neyshabur2015symmetric,ahle2016complexity,yan2018norm}, while Abdullah and Venkatasubramanian~\cite{abdullah2015directed} proved lower bounds for asymmetric Bregman divergences.
 

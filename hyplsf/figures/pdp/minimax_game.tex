@@ -1,0 +1,133 @@
+% The minimax game behind formula (1) (eq:intro-main-opt), with exact numbers.
+% Instance: set similarity (w_q, w_u, w_1, w_2) = (1/4, 1/2, 1/4, 3/16) at theta = 3/5,
+% the instance of Theorem thm:gapss-strict-separation(iii) and Figure fig:gapss-separation.
+% A component is a law (P[U=1], P[Q=1], P[U=Q=1]); in all of them Q = 1 implies U = 1.
+%   no split:        (1/2, 1/4, 1/4)                                   value 0.6634
+%   careless split:  1/2 (0.2, 0.1, 0.1) + 1/2 (0.8, 0.4, 0.4)         values 0.5565 and 0.7813
+%   best split:      11/48 zeros + 65/96 (3/5, 3/13, 3/13) + 3/32 ones  value 10/13 = 0.7692
+% (far overlaps 0.125, 0.17 and 3/16; the strips round the weights to 24 coordinates).
+% 10/13 = 2/5 + 24/65 is the upper bound that the theorem proves for every split; the best
+% split attains it numerically (to seven digits), so it is optimal up to that precision.
+% The curves are min over T with T_U(1) fixed of the quotient in (1); for the mixed law the
+% infimum is approached as T -> P_w.  All numbers: python scripts/minimax_game_figure.py --tikz
+% (the infima agree with two-point hypercontractivity to five digits).
+% Colours: blue is the component the algorithm filters on, grey the other components, red the
+% adversary.  The headings follow the order of the layers in (1): sup, min, inf.
+% [tp], and a height well below 0.7\textheight: a [t] float that is too tall for the top of a
+% page is held back, and holds back every later figure with it.
+\begin{figure}[tp]
+\centering
+\colorlet{mmP}{figblue}\colorlet{mmD}{black!30}\colorlet{mmZ}{black!16}\colorlet{mmO}{black!42}
+\colorlet{mmC}{figred!6}
+\begin{tikzpicture}[font=\scriptsize,
+   head/.style={font=\footnotesize\bfseries, text=black!75, anchor=base west, inner sep=0pt},
+   gname/.style={font=\footnotesize, text=black!85, anchor=base},
+   val/.style={anchor=south, inner sep=1.5pt, text=black!60},
+   pick/.style={val, font=\footnotesize, text=figblue},
+   lab/.style={anchor=north, align=center, inner sep=1pt, text=black!80},
+   crv/.style={line width=1.5pt, line join=round, line cap=round, figblue},
+   other/.style={crv, line width=0.9pt, figblue!45},
+   low/.style={circle, draw=white, line width=0.8pt, inner sep=0pt, minimum size=5.5pt, fill=figblue},
+]
+% ---------- the adversary's splits: coordinates coloured by hidden component ----------
+\fill[mmC, rounded corners=4pt] (6.65,-0.95) rectangle (9.75,5.4);
+\node[head] at (1.1,5.65) {\textcolor{figred}{$\sup$}\enspace the adversary splits the coordinates into hidden components};
+\node[gname] at (2.3,5.03) {no split};
+\node[gname] at (5.1,5.03) {a careless split};
+\node[gname, text=figred] at (8.2,5.03) {the best split};
+\foreach \c [count=\i from 0] in {mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP,mmP}
+   \fill[\c, draw=white, line width=0.3pt] (1.1+0.1*\i,4.5) rectangle ++(0.1,0.32);
+\foreach \c [count=\i from 0] in {mmP,mmD,mmD,mmP,mmP,mmD,mmP,mmD,mmD,mmP,mmD,mmP,mmP,mmD,mmP,mmD,mmD,mmP,mmD,mmP,mmP,mmD,mmD,mmP}
+   \fill[\c, draw=white, line width=0.3pt] (3.9+0.1*\i,4.5) rectangle ++(0.1,0.32);
+\foreach \c [count=\i from 0] in {mmP,mmZ,mmP,mmP,mmO,mmP,mmZ,mmP,mmP,mmP,mmZ,mmP,mmP,mmZ,mmP,mmP,mmP,mmO,mmP,mmZ,mmP,mmP,mmZ,mmP}
+   \fill[\c, draw=white, line width=0.3pt] (7+0.1*\i,4.5) rectangle ++(0.1,0.32);
+\node[head] at (1.1,3.85) {\textcolor{figblue}{$\min_w$}\enspace the algorithm picks one};
+% ---------- shared value axis: the quotient of (1), from its trivial value 1 - theta ----------
+\begin{scope}[y=7cm, yshift=-2.8cm]
+\foreach \v in {0.5,0.6,0.7,0.8} {
+   \draw[black!10] (1.0,\v) -- (9.75,\v);
+   \draw[black!10] (10.6,\v) -- (14.6,\v);
+}
+\foreach \v in {0.4,0.5,0.6,0.7,0.8}
+   \node[anchor=east, inner sep=2pt, text=black!70] at (1.0,\v) {$\v$};
+\node[rotate=90, anchor=south, inner sep=1pt, text=black!80, font=\footnotesize] at (0.42,0.63)
+   {value of the quotient in~\eqref{eq:intro-main-opt}};
+% bars: the best filter on each component
+\fill[mmP] (2.0,0.4) rectangle (2.6,0.6634);
+\node[pick] at (2.3,0.6634) {$0.663$};
+\fill[mmP] (4.05,0.4) rectangle (4.65,0.5565);
+\node[pick] at (4.35,0.5565) {$0.556$};
+\fill[mmD] (5.55,0.4) rectangle (6.15,0.7813);
+\node[val] at (5.85,0.7813) {$0.781$};
+\foreach \x/\c in {7.2/mmZ, 9.2/mmO} {
+   \fill[\c] (\x-0.3,0.4) rectangle (\x+0.3,0.80);
+   \shade[bottom color=\c, top color=mmC] (\x-0.3,0.7999) rectangle (\x+0.3,0.87);
+   \node[val] at (\x,0.865) {$\infty$};
+}
+\fill[mmP] (7.9,0.4) rectangle (8.5,0.7692);
+\node[pick] at (8.2,0.7692) {$0.769$};
+\draw[black!60] (1.0,0.4) -- (9.75,0.4);
+% curves: the quotient as the filter changes; the bar is the lowest point
+\draw[figblue, line width=0.5pt, densely dashed] (8.5,0.7692) -- (13.0,0.7692);
+\begin{scope}[shift={(10.6cm,0cm)}, x=4cm]
+\draw[black!60] (0,0.4) -- (1,0.4);
+\foreach \t/\l in {0/0, 0.5/0.5, 1/1} {
+   \draw[black!60] (\t,0.4) -- ++(0,-2pt);
+   \node[anchor=north, inner sep=3pt, text=black!70] at (\t,0.4) {$\l$};
+}
+\draw[other] plot coordinates {
+      (0.030,0.7276) (0.050,0.7189) (0.070,0.7121) (0.090,0.7066) (0.110,0.7019) (0.130,0.6979)
+      (0.150,0.6943) (0.170,0.6912) (0.190,0.6884) (0.210,0.6859) (0.230,0.6837) (0.250,0.6816)
+      (0.270,0.6798) (0.290,0.6781) (0.310,0.6765) (0.330,0.6751) (0.350,0.6737) (0.370,0.6725)
+      (0.390,0.6714) (0.410,0.6704) (0.430,0.6694) (0.450,0.6685) (0.470,0.6677) (0.490,0.6670)
+      (0.510,0.6663) (0.530,0.6658) (0.550,0.6652) (0.570,0.6648) (0.590,0.6644) (0.610,0.6640)
+      (0.630,0.6638) (0.650,0.6636) (0.670,0.6634) (0.690,0.6634) (0.710,0.6634) (0.730,0.6635)
+      (0.750,0.6637) (0.770,0.6640) (0.790,0.6644) (0.810,0.6650) (0.830,0.6657) (0.850,0.6666)
+      (0.870,0.6677) (0.890,0.6691) (0.910,0.6709) (0.930,0.6733) (0.950,0.6765) (0.970,0.6811)};
+\draw[other] plot coordinates {
+      (0.030,0.6624) (0.050,0.6468) (0.070,0.6357) (0.090,0.6271) (0.110,0.6203) (0.130,0.6146)
+      (0.150,0.6097) (0.170,0.6055) (0.190,0.6017) (0.210,0.5984) (0.230,0.5954) (0.250,0.5926)
+      (0.270,0.5901) (0.290,0.5878) (0.310,0.5857) (0.330,0.5837) (0.350,0.5819) (0.370,0.5801)
+      (0.390,0.5785) (0.410,0.5770) (0.430,0.5755) (0.450,0.5742) (0.470,0.5729) (0.490,0.5716)
+      (0.510,0.5704) (0.530,0.5693) (0.550,0.5682) (0.570,0.5672) (0.590,0.5662) (0.610,0.5653)
+      (0.630,0.5644) (0.650,0.5636) (0.670,0.5628) (0.690,0.5620) (0.710,0.5612) (0.730,0.5605)
+      (0.750,0.5599) (0.770,0.5593) (0.790,0.5587) (0.810,0.5582) (0.830,0.5577) (0.850,0.5572)
+      (0.870,0.5569) (0.890,0.5566) (0.910,0.5565) (0.930,0.5565) (0.950,0.5568) (0.970,0.5575)};
+\draw[crv] plot coordinates {
+      (0.030,0.8142) (0.050,0.8085) (0.070,0.8039) (0.090,0.8000) (0.110,0.7966) (0.130,0.7936)
+      (0.150,0.7910) (0.170,0.7886) (0.190,0.7864) (0.210,0.7845) (0.230,0.7827) (0.250,0.7811)
+      (0.270,0.7797) (0.290,0.7783) (0.310,0.7771) (0.330,0.7760) (0.350,0.7750) (0.370,0.7741)
+      (0.390,0.7733) (0.410,0.7725) (0.430,0.7719) (0.450,0.7713) (0.470,0.7708) (0.490,0.7703)
+      (0.510,0.7700) (0.530,0.7697) (0.550,0.7695) (0.570,0.7693) (0.590,0.7692) (0.610,0.7692)
+      (0.630,0.7693) (0.650,0.7695) (0.670,0.7697) (0.690,0.7701) (0.710,0.7705) (0.730,0.7710)
+      (0.750,0.7717) (0.770,0.7725) (0.790,0.7734) (0.810,0.7745) (0.830,0.7758) (0.850,0.7773)
+      (0.870,0.7791) (0.890,0.7812) (0.910,0.7838) (0.930,0.7870) (0.950,0.7911) (0.970,0.7966)};
+\node[low, fill=figblue!60] at (0.6947,0.6634) {};
+\node[low, fill=figblue!60] at (0.9187,0.5565) {};
+\node[low] at (0.6000,0.7692) {};
+\begin{scope}[inner sep=3pt, anchor=north]
+\node[text=figblue] at (0.6,0.765) {best split, mixed};
+\node[text=black!65] at (0.6,0.660) {no split};
+\node[text=black!65] at (0.6,0.560) {sparse half};
+\end{scope}
+\end{scope}
+\end{scope}
+\node[head] at (10.6,3.85) {\textcolor{figblue}{$\inf_T$}\enspace with the best filter};
+\node[anchor=north, text=black!80] at (12.6,-0.42) {filter threshold $T_\U(1)$};
+% ---------- labels of the components ----------
+\node[lab] at (2.3,-0.1) {all coordinates\\ $u$: $50\%$, $q$: $25\%$};
+\node[lab] at (4.35,-0.1) {sparse half\\ $20\%$, $10\%$};
+\node[lab] at (5.85,-0.1) {dense half\\ $80\%$, $40\%$};
+\node[lab] at (7.2,-0.1) {all $0$};
+\node[lab] at (8.2,-0.1) {mixed\\ $60\%$, $23\%$};
+\node[lab] at (9.2,-0.1) {all $1$};
+\end{tikzpicture}
+\caption{The minimax game behind~\eqref{eq:intro-main-opt}, with numbers computed for the set similarity instance
+$(w_q,w_u,w_1,w_2)=(\frac14,\frac12,\frac14,\frac3{16})$ at $\theta=\frac35$.
+\emph{Top:} three ways for the adversary to split the coordinates into components; in each, the planted pair is close on average and far pairs are independent within every component.
+\emph{Bars:} the value of the best filter on each component (percentages: the share of ones in a data point and in a query; constant coordinates carry no information; the axis starts at $1-\theta$, a trivial lower bound).
+In each split the algorithm filters on the lowest bar (blue), so a split with an easy component backfires.
+The best split gives $\frac35\rho_q+\frac25(1+\rho_u)\ge0.769$, matching the upper bound $\frac{10}{13}$ of Theorem~\ref{thm:gapss-strict-separation}.
+\emph{Right:} for the three blue bars, each curve is the quotient for the best filter that asks for a share $T_\U(1)$ of ones in a data point; the bar is its lowest point.}
+\label{fig:minimax-game}
+\end{figure}

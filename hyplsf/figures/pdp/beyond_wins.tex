@@ -1,0 +1,88 @@
+% Three-panel performance-win figure for Section 6.4 (Beyond sums over coordinates):
+%   Left:   Asymmetric KL cube {a,b}^d (Prop. prop:bregman-kl-cube) vs. symmetric metric embeddings.
+%   Middle: Point-to-hyperplane on S^{m-1} (Prop. prop:pairwise-corollaries) vs. ACPS (aumuller2018distance).
+%   Right:  Spherical l_infty-product / discrete Frechet / Hausdorff (Thm. thm:spherical-aggregates) vs. l_2 embedding.
+% Colours are by method: blue DNNS, green embedding + ALRW, grey data-independent.
+\begin{figure}[t]
+\centering
+{\footnotesize
+\figkey{ours}{DNNS (this paper)}\qquad
+\figkey{alrw}{embedding $+$ ALRW}\qquad
+\figkey{dilsf}{data-independent~\cite{aumuller2018distance}}}
+\par\vspace{2pt}
+\begin{tikzpicture}
+\pgfplotsset{
+   every axis/.append style={clip=true, ymin=0, ymax=1.05, ytick={0,0.2,0.4,0.6,0.8,1}},
+   oursb/.style={figblue!55, line width=1.3pt}, alrwb/.style={alrw, figgreen!65},
+}
+% ------------------------------------------------------------------ Left: Asymmetric KL cube
+\begin{axis}[smallpanel, name=kl,
+   xmin=1, xmax=6, xtick={1,2,3,4,5,6},
+   xlabel={approximation $c$}, ylabel={balanced exponent $\rho$},
+   title={KL divergence on $\{a,b\}^d$},
+]
+% Symmetric metric + ALRW: M=10 (gamma = 2.0942), M=100 (gamma = 3.8298); rho = 1 up to gamma, shared segment drawn once
+\addplot[alrwb, domain=2.0942:6, samples=60] {1/(2*x/2.0942 - 1)};
+\addplot[alrw] coordinates {(3.8298,1) (1,1)};
+\addplot[alrw, domain=3.8298:6, samples=60] {1/(2*x/3.8298 - 1)};
+% DNNS exact: M=10 (gamma = 2.0942, c_th = 3.8278)
+\addplot[oursb, domain=1:3.8278, samples=60]
+   {(1 - (1 - 1/x)*2*sqrt(2.0942)/3.0942)/(1 + (1 - 1/x)*2*sqrt(2.0942)/3.0942)};
+\addplot[oursb, domain=3.8278:6, samples=40]
+   {(1 - sqrt((x - 1)/(x + 2.0942)))/(1 + sqrt((x - 1)/(x + 2.0942)))};
+% DNNS exact: M=100 (gamma = 3.8298, c_th = 2.7068)
+\addplot[ours, domain=1:2.7068, samples=60]
+   {(1 - (1 - 1/x)*2*sqrt(3.8298)/4.8298)/(1 + (1 - 1/x)*2*sqrt(3.8298)/4.8298)};
+\addplot[ours, domain=2.7068:6, samples=60]
+   {(1 - sqrt((x - 1)/(x + 3.8298)))/(1 + sqrt((x - 1)/(x + 3.8298)))};
+\begin{scope}[font=\scriptsize, inner sep=2pt]
+\node[text=figgreen, anchor=south west] at (axis cs:4.35,0.79) {$M{=}100$};
+\node[text=figgreen!80, anchor=south west] at (axis cs:2.95,0.53) {$M{=}10$};
+\node[text=figblue, anchor=south west, inner sep=1pt] at (axis cs:1.78,0.45) {$100$};
+\node[text=figblue!75, anchor=north east] at (axis cs:2.5,0.25) {$M{=}10$};
+\end{scope}
+\end{axis}
+% ------------------------------------------------------------------ Middle: Point-to-hyperplane
+\begin{axis}[smallpanel, name=hyp, at={(kl.east)}, anchor=west, xshift=1.05cm,
+   xmin=0, xmax=0.6, xtick={0,0.2,0.4,0.6},
+   xlabel={far threshold $a_2$}, ylabel={},
+   title={Point-to-hyperplane},
+]
+% ACPS balanced: (1 - a2^2)/(1 + a2^2)
+\addplot[dilsf, domain=0:0.6, samples=80] {(1 - x^2)/(1 + x^2)};
+% DNNS near-linear space (rho_u = 0): 1 - (a2/(1-a2))^2
+\addplot[figblue, line width=1pt, densely dashed, domain=0:0.5, samples=80]
+   {1 - (x/(1 - x))^2};
+% DNNS balanced: max(0, 1 - 2*a2)
+\addplot[ours] coordinates {(0,1) (0.5,0) (0.6,0)};
+\begin{scope}[font=\scriptsize, inner sep=2pt]
+\node[text=black!65, anchor=south west] at (axis cs:0.37,0.78) {balanced};
+\node[text=figblue, anchor=north east] at (axis cs:0.27,0.42) {balanced};
+\node[text=figblue, anchor=west] at (axis cs:0.46,0.38) {$\rho_u{=}0$};
+\end{scope}
+\end{axis}
+% ------------------------------------------------------------------ Right: Spherical aggregates
+\begin{axis}[smallpanel, name=agg, at={(hyp.east)}, anchor=west, xshift=1.05cm,
+   xmin=1, xmax=3, xtick={1,1.5,2,2.5,3},
+   xlabel={approximation $c$}, ylabel={},
+   title={Spherical $\ell_\infty$ / Fr\'echet},
+]
+% l2-embedding + ALRW: rho = 1 for c <= sqrt(k); the shared segment is drawn once
+\addplot[alrwb, domain=1.4142:3, samples=70] {1/(x^2 - 1)};
+\addplot[alrw] coordinates {(1.7321,1) (1,1)};
+\addplot[alrw, domain=1.7321:3, samples=70] {1/(2*x^2/3 - 1)};
+% DNNS (Thm. thm:spherical-aggregates): 1/(2*c^2 - 1) for EVERY k = O(1)
+\addplot[ours, domain=1:3, samples=80] {1/(2*x^2 - 1)};
+\begin{scope}[font=\scriptsize, inner sep=2pt]
+\node[text=figgreen, anchor=south west] at (axis cs:2.02,0.58) {$k{=}3$};
+\node[text=figgreen!80, anchor=north east] at (axis cs:1.62,0.63) {$k{=}2$};
+\node[text=figblue, anchor=north east] at (axis cs:1.58,0.22) {any $k$};
+\end{scope}
+\end{axis}
+\end{tikzpicture}
+\caption{Performance wins beyond metric additive costs (Section~\ref{sec:app-beyond}; lower is better).
+Left: Gaussian-form balanced exponent $\rho_{\mathrm{bal}}(c,\gamma)$ for generalized KL divergence on the binary Bregman cube $\{a,b\}^d$ at dynamic range $M=b/a\in\{10,100\}$ (Proposition~\ref{prop:bregman-kl-cube}); the curve is exact when the proposition's radius condition holds. It is compared with symmetric metric embeddings (Hellinger, $\ell_1$, $\ell_2$, JSD) + ALRW, which fail ($\rho=1$) whenever $c\le\gamma_{\mathrm{KL}}(M)$.
+Middle: point-to-hyperplane search on $S^{m-1}$ for exact orthogonality ($a_1=0$, far $|\innerprod{u}{q}|\ge a_2$), comparing data-independent ACPS~\cite{aumuller2018distance} against DNNS at balance ($1-2a_2$, solid) and at near-linear space ($\rho_u=0$, dashed), both reaching exponent $0$ at $a_2=\frac12$ (Proposition~\ref{prop:pairwise-corollaries}).
+Right: $c$-approximate $\ell_\infty$-products, discrete Fr\'echet, and Hausdorff search on $k=O(1)$ unit spheres (Theorem~\ref{thm:spherical-aggregates}), where DNNS achieves $\frac{1}{2c^2-1}$ for every $k=O(1)$ and $c>1$, while embedding into $\ell_2$ + ALRW fails whenever $c\le\sqrt k$.}
+\label{fig:beyond-wins}
+\end{figure}

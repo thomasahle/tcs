@@ -76,3 +76,7 @@ change-of-measure construction, and the complete
 arbitrary-Euclidean dense-cluster recursion remain explicit paper-level
 arguments. The exact-correlation promise, finite-bit implementation, and
 Euclidean recursion are not silently strengthened in the Lean files.
+
+## Other projects in this repository
+
+- [`hyplsf/`](hyplsf/): *Distributional Near-Neighbor Search: Optimal Data-Dependent Trade-offs Beyond Metrics* (Ahle and Knudsen). The main document is `hyplsf/dnns.tex`; build it with `latexmk -pdf -shell-escape -outdir=build dnns.tex` inside `hyplsf/`. The folder moved here, with its history, from `thomasahle/notes` on 2026-12-29.

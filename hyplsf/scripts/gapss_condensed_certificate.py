@@ -7,7 +7,7 @@ at (0,0) and (p0,q0).
 """
 import sys, math
 import numpy as np
-sys.path.insert(0, "/Users/ahle/repos/notes/hyplsf/scripts")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 import compute_gapss_frontier as G
 import gapss_condensed as C
 

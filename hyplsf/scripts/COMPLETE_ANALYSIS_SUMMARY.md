@@ -241,4 +241,4 @@ This provides an **excellent approximation** to the zero crossing boundary of th
 
 **Date**: 2025-10-13
 **Analysis by**: Claude Code
-**Code repository**: `/Users/ahle/repos/notes/hyplsf/scripts/`
+**Code repository**: `hyplsf/scripts/` in `thomasahle/tcs` (moved from `thomasahle/notes` on 2026-12-29)

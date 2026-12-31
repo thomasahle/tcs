@@ -1,0 +1,37 @@
+% The witness is a list and a gap. Its integer code is local to the query.
+\begin{figure}[htbp]
+\centering
+\pdfbookmark[2]{Two ways to name a hit}{dnns-marked-gaps}
+\begin{tikzpicture}[
+  x=.89cm,y=.82cm,font=\small,
+  entry/.style={rounded corners=1.4pt,minimum width=.71cm,minimum height=.57cm,
+                draw=black!22,fill=black!3},
+  gapmark/.style={entry,draw=figgreen,fill=figgreen!13,text=figgreen,font=\small\bfseries},
+  hit/.style={entry,draw=figblue,fill=figblue!13,text=figblue,font=\small\bfseries}
+]
+  \node[anchor=east] at (-.5,0) {First list};
+  \node[anchor=east] at (-.5,-1.28) {Second list};
+  \foreach \i/\val in {0/6,2/8,3/4,5/5}
+    \node[entry] at (\i,0) {$\val$};
+  \foreach \i/\val in {1/2,4/1}
+    \node[gapmark] at (\i,0) {\val};
+  \foreach \i/\val in {0/4,2/7,4/6,6/10}
+    \node[entry] at (\i,-1.28) {$\val$};
+  \foreach \i/\val in {1/3,5/2}
+    \node[gapmark] at (\i,-1.28) {\val};
+  \node[hit] at (3,-1.28) {9};
+  \node[anchor=west] at (6.75,0) {Codes 1, 2, 3};
+  \node[anchor=west] at (6.75,-1.28) {Codes 4, \textcolor{figblue}{\textbf{5}}, 6};
+  \draw[figblue,thick] (1.55,-1.81) -- (1.55,-2) -- (4.45,-2) -- (4.45,-1.81);
+  \node[text=figblue,font=\footnotesize] at (3,-2.32) {three possible rows};
+  \node[anchor=west,text=figgreen,font=\footnotesize] at (6.75,-2.32) {marked rows in green};
+\end{tikzpicture}
+\caption{Two ways to name a hit in Theorem~\ref{thm:succinct-product-lower}.
+The search finds row 9 in the second list after one mark there.
+Given the query, this is code 5, the sum of two probes and three marks passed.
+Given row 9 and the database, it suffices to specify which copy was found.
+The witness (second list, one preceding mark) leaves rows 7, 9 and 6
+as candidates for this position in the permutation.
+Only the proof uses the marks.}
+\label{fig:marked-gaps}
+\end{figure}

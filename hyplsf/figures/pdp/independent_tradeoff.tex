@@ -1,0 +1,96 @@
+% Multiset containment with one close law. Recompute the tilt, KL terms,
+% supporting lines and frontier with python3 scripts/independent_tradeoff_figure.py.
+% The bars are in units of d_u, so that the pale pieces are the exponents themselves:
+% J/d_u - 1 = rho_u and J/d_u - d_q/d_u = rho_q.
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[font=\footnotesize,
+    head/.style={anchor=base west, inner sep=0pt, font=\footnotesize\bfseries, text=black!75},
+    tick/.style={font=\scriptsize, text=black!70, inner sep=2pt},
+    cell/.style={font=\scriptsize, minimum width=0.72cm, minimum height=0.42cm,
+      inner sep=0pt, draw=white, line width=0.8pt},
+  ]
+    \node[head] at (0,4.57) {Pair laws {\mdseries(in \%)}};
+    \node[head] at (5.72,4.57) {The filter};
+    \node[head] at (9.25,4.57) {The trade-off};
+    \draw[figred, dashed, line width=0.95pt] (12.62,4.66) -- (13.32,4.66);
+    \node[anchor=base east, inner sep=0pt, text=figred] at (14.62,4.57) {$\theta=3/5$};
+    % Rows count copies in the stored multiset, columns in the query.
+    \node[tick] at (0.22,3.69) {$u_i\backslash q_i$};
+    \foreach \i in {0,1,2}
+      \node[tick] at (0.22,3.32-0.42*\i) {$\i$};
+    \foreach \x/\law/\col/\masses in {
+      1.66/{far $P_\U\otimes P_\Q$}/figred/{18,9,3,24,12,4,18,9,3},
+      4.10/{close $P$}/black/{30,,,20,20,,10,10,10},
+      6.80/{tilt $T$, $\theta=\frac35$}/figblue/{8.5,,,10.1,17.2,,10.8,18.3,35.1}} {
+      \node[text=\col, anchor=base] at (\x,4.08) {\law};
+      \foreach \j in {0,1,2}
+        \node[tick] at (\x-0.72+0.72*\j,3.69) {$\j$};
+      \foreach \v [count=\k from 0] in \masses {
+        \ifx\v\empty\def\tint{0}\else\pgfmathtruncatemacro{\tint}{4+1.15*\v}\fi
+        \node[cell, fill=\col!\tint] at
+          ({\x-0.72+0.72*mod(\k,3)},{3.32-0.42*floor(\k/3)}) {\ifx\v\empty\else$\v$\fi};
+      }
+      \draw[black!25, line width=0.4pt] (\x-1.08,2.27) rectangle (\x+1.08,3.53);
+    }
+    \draw[-{Stealth[length=4pt]}, black!60, line width=0.7pt] (5.27,2.90) -- (5.63,2.90);
+    % A common scale makes the two differences visible next to the formulas.
+    \node[head] at (0,1.83) {KL divergences {\mdseries(units of $d_u$)}};
+    \node[head] at (5.09,1.83) {Filter exponents};
+    \foreach \y/\term/\v in {
+      1.39/{J=\D{T}{P}}/1.2917,
+      0.87/{d_q=\D{T_\Q}{P_\Q}}/1.0515,
+      0.35/{d_u=\D{T_\U}{P_\U}}/1} {
+      \node[anchor=west, inner sep=0pt, font=\scriptsize] at (0,\y) {$\term$};
+      \fill[figblue!16] (2.38,\y-0.16) rectangle ++(1.82*1.2917,0.32);
+      \fill[figblue!75] (2.38,\y-0.16) rectangle ++(1.82*\v,0.32);
+      \node[anchor=west, font=\scriptsize, text=white, inner sep=2pt] at (2.4,\y) {$\v$};
+    }
+    \node[anchor=west, text=figblue, inner sep=0pt] at (5.09,1.18)
+      {$\rho_q=\frac{J-d_q}{d_u}\approx 0.240$};
+    \node[anchor=west, text=figblue, inner sep=0pt] at (5.09,0.42)
+      {$\rho_u=\frac{J-d_u}{d_u}\approx 0.292$};
+    % Each inequality supports the same frontier the filters reach.
+    \begin{scope}[shift={(9.25,0.73)}, x=8.67cm, y=3.46cm]
+      \def\frontier{(0.57572,0.00000) (0.57557,0.00001) (0.57483,0.00008) (0.57308,0.00031)
+        (0.57016,0.00078) (0.56603,0.00158) (0.56067,0.00282) (0.55408,0.00461)
+        (0.54624,0.00706) (0.53710,0.01031) (0.52661,0.01455) (0.51469,0.01998)
+        (0.50122,0.02685) (0.48606,0.03549) (0.46900,0.04630) (0.44976,0.05982)
+        (0.42797,0.07680) (0.40317,0.09817) (0.38668,0.11355) (0.36280,0.13744)
+        (0.34366,0.15798) (0.31012,0.19700) (0.27540,0.24166) (0.24026,0.29175)
+        (0.20528,0.34705) (0.17113,0.40713) (0.13853,0.47113) (0.10828,0.53769)
+        (0.08113,0.60493) (0.05775,0.67056) (0.03859,0.73200) (0.02380,0.78670)
+        (0.01320,0.83247) (0.00631,0.86779) (0.00241,0.89208) (0.00062,0.90595)
+        (0.00007,0.91149) (0.00000,0.91249)}
+      \fill[figred!9] plot coordinates {\frontier} -- (0,0) -- cycle;
+      \fill[figblue!8] plot coordinates {\frontier} -- (0,1) -- (0.62,1) -- (0.62,0) -- cycle;
+      \foreach \v in {0,0.2,0.4,0.6}
+        \draw[black!60] (\v,0) -- ++(0,-2pt) node[tick,below] {$\v$};
+      \foreach \v in {0.5,1}
+        \draw[black!60] (0,\v) -- ++(-2pt,0) node[tick,left] {$\v$};
+      \draw[black!60] (0,1) -- (0,0) -- (0.62,0);
+      \node[rotate=90, font=\scriptsize] at (-0.085,0.50) {space exponent $\rho_u$};
+      \node[font=\scriptsize] at (0.31,-0.17) {query exponent $\rho_q$};
+      % Thin tangents at 0.4, 0.475, 0.7 and 0.775. Highlight theta = 3/5.
+      % Stop the thin lines before the lower-left label.
+      \foreach \a/\b in {0.53844/0.35896,0.51167/0.46294}
+        \draw[figred!55, line width=0.55pt] (0.222,{\b*(1-0.222/\a)}) -- (\a,0);
+      \foreach \a/\b in {0.33871/0.79033,0.25111/0.86492}
+        \draw[figred!55, line width=0.55pt] (0,\b) -- ({\a*(1-0.38/\b)},0.38);
+      \draw[figred, dashed, line width=0.95pt] (0,0.65213) -- (0.43476,0);
+      \draw[ours, line join=round] plot coordinates {\frontier};
+      \node[text=figblue, align=center] at (0.392,0.815) {achievable by\\likelihood-ratio filters};
+      \node[text=figred, font=\scriptsize, align=center, inner sep=1pt]
+        at (0.108,0.194) {impossible\\[-1.2pt]for succinct\\[-1.2pt]list-of-points\\[-1.2pt]structures};
+      \draw[figblue, thin] (0.24026,0.29175) -- (0.302,0.476);
+      \node[anchor=west, inner sep=1pt, text=figblue] at (0.302,0.476) {$(0.240,0.292)$};
+      \filldraw[fill=figblue, draw=white, line width=0.8pt] (0.24026,0.29175) circle (2.6pt);
+    \end{scope}
+  \end{tikzpicture}
+  \captionsetup{font=small,skip=4pt}
+  \caption{Multiset containment extends the subset case of \textsc{GapSS} to counts
+    $u_i,q_i\in\{0,1,2\}$ with $q_i\le u_i$ for the planted pair.
+    At $\theta=3/5$, the filter defined by $T$ attains the lower bound
+    in~\eqref{eq:intro-phi} at the dot ($\Phi_\theta(P)\approx0.661$). Varying $\theta$ traces the frontier.}
+  \label{fig:independent-far}
+\end{figure}

@@ -3,35 +3,82 @@
 In Nearest Neighbor Search (NNS) we preprocess $n$ points $M$ to quickly find a near neighbor of a query $q$; in high dimensions one studies the gap version with query time $n^{\rho_q}$ and space $n^{1+\rho_u}$, asking which pairs $(\rho_q,\rho_u)$ are possible.
 This is solved for a handful of distances---Hamming and spherical Euclidean~\cite{andoni2017optimal}, and set similarity with independent background sets~\cite{ahle2020subsets}---each via custom techniques that do not cover, say, asymmetric learned costs.
 
-We unify these by viewing near-neighbor search as \emph{hypothesis testing} on coordinate histograms.
-For $u\in\U^d$ and $q\in\Q^d$, the empirical joint \emph{type} $\widehat P_{u,q}\in\Delta(\U\times\Q)$ counts coordinate pairs:
+We view search as \emph{hypothesis testing} on the joint \emph{type} of $u\in\U^d$ and $q\in\Q^d$,
 \[
-   \widehat P_{u,q}(a,b) = \frac{\abs{\set{i\in[d]: u_i=a,\ q_i=b}}}{d}.
+  \widehat P_{u,q}(a,b) = \frac{\abs{\set{i\in[d]: u_i=a,\ q_i=b}}}{d}.
 \]
-In \emph{distributional near-neighbor search} (DNNS), we fix disjoint compact $\PcloseSet,\PfarSet\subseteq\Delta(\U\times\Q)$: on a worst-case input $(M,q)$, a unique planted point $u_I\in M$ satisfies the close (alternative) hypothesis $\widehat P_{u_I,q}\in\PcloseSet$ while all others satisfy the far (null) hypothesis $\widehat P_{u,q}\in\PfarSet$ (Figure~\ref{fig:intro-overview}).
-Choosing the two sets is the same as choosing a similarity that is a continuous function of the type, together with a gap: close pairs score at most $r_1$ and far pairs at least $r_2>r_1$.
-Sums over coordinates, such as Hamming distance or inner products, are the simplest such functions, but the function need not be linear or come from a metric (see the examples below).
-Locality-sensitive filtering becomes a \emph{decoupled} Neyman--Pearson likelihood-ratio test on random coordinate samples, needing no metric, symmetry, or common alphabet (${\U=\Q}$).
+Given disjoint compact sets $\PcloseSet,\PfarSet\subseteq\Delta(\U\times\Q)$, \emph{distributional near-neighbor search} (DNNS) asks for the unique $u_I\in M$ with $\widehat P_{u_I,q}\in\PcloseSet$ when $\widehat P_{u,q}\in\PfarSet$ for all other $u$ (Figure~\ref{fig:intro-overview}).
+% Equivalently, a continuous cost scores close types at most $r_1$ and far types at least $r_2>r_1$.
 
-\begin{theorem}[Target data-dependent trade-off; informal]\label{thm:intro-main}
-Let $\PcloseSet,\PfarSet\subseteq\Delta(\U\times\Q)$ be disjoint compact sets.
+In locality-sensitive filtering (LSF)~\cite{christiani2017framework}, each list uses a data test and a query test.
+For illustration fix common marginal types, a close law $P$ and a tilt $T\ll P$.
+For each list, a filter draws $i_1,\ldots,i_\ell$ independently and uniformly from $[d]$.
+It stores $u$ if its sample type $\widehat U$ passes the Neyman--Pearson test
+\[
+  \frac1\ell\sum_{k=1}^\ell\log\frac{T_\U(u_{i_k})}{P_\U(u_{i_k})}
+  = \D{\widehat U}{P_\U}-\D{\widehat U}{T_\U}
+  \;\ge\; \D{T_\U}{P_\U}.
+\]
+The query $q$ probes the filter if it passes the same test on those coordinates with $T_\Q,P_\Q$.
+
+With independent far points this generalization of Supermajorities~\cite{ahle2020subsets} is optimal in the robust regime below. For correlated far points, a peeling tree in the spirit of Andoni, Laarhoven, Razenshteyn and Waingarten~\cite{andoni2017optimal} can improve the exponents. Applications include approximate orthogonal vectors and discrete Fr\'echet distance.
+
+For \emph{succinct public lists}, shared coins and $o(n\log n)$ bits in total specify the insertion rules and the probe order for each query. We count probes and entries actually read.
+
+% We state optimality for the robust problem of Section~\ref{sec:problem},
+% which allows a vanishing tolerance $\epsd$ in total variation.
+% In a \emph{succinct public} list-of-points structure, $o(n\log n)$ bits
+% in total, together with shared random coins, specify which lists store
+% each point and in what order a query probes them.
+% We count the lists probed and the entries actually read.
+
+\begin{theorem}[Independent far points, informal]\label{thm:intro-indep}
+Let $\PcloseSet$ be a nonempty compact set of nonproduct laws with marginals $P_\U$ and $P_\Q$, and let far points be independent of the query: $\PfarSet=\set{P_\U\otimes P_\Q}$.
+In the robust regime of Theorem~\ref{thm:intro-main}, data-independent likelihood-ratio filters are optimal among succinct public lists (Theorem~\ref{thm:informal-independent}), and they achieve exactly the pairs $(\rho_q,\rho_u)\in\R_{\ge0}^2$ with, for every $\theta\in(0,1)$,
+\begin{equation}\label{eq:intro-phi}
+   \theta\rho_q+(1-\theta)(1+\rho_u)\;\ge\;\sup_{P\in\PcloseSet}\Phi_\theta(P),
+   \qquad
+   \Phi_\theta(P)\coloneqq
+   \inf_{\substack{T\ll P\\ T_\U\ne P_\U}}
+   \frac{\D{T}{P}-\theta\D{T_\Q}{P_\Q}}{\D{T_\U}{P_\U}}.
+\end{equation}
+\end{theorem}
+
+\input{figures/pdp/independent_tradeoff}
+
+Here $\D{\cdot}{\cdot}$ is relative entropy and $T$ is the tilted law that a filter tests for (Figure~\ref{fig:independent-far}).
+When far points can be correlated with the query, no single law describes the problem.
+
+\begin{theorem}[Optimal data-dependent trade-off, informal]\label{thm:intro-main}
+Let $\PcloseSet,\PfarSet\subseteq\Delta(\U\times\Q)$ be nonempty disjoint compact sets.
 Define $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ as the set of exponent pairs $(\rho_q,\rho_u)\in\R_{\ge0}^2$ satisfying, for every $\theta\in(0,1)$,
 \begin{equation}\label{eq:intro-main-opt}
    \theta\rho_q+(1-\theta)(1+\rho_u)
    \;\ge\;
    \sup_{\substack{\sum_w\pi_w P_w\in\PcloseSet\\ \sum_w\pi_w P_w^\otimes\in\PfarSet}}
-   \;\min_{w}\;
-   \inf_{\substack{T\ll P_w\\ T_\U\ne P_{w,\U}}}
-   \frac{\D{T}{P_w}-\theta\D{T_\Q}{P_{w,\Q}}}{\D{T_\U}{P_{w,\U}}},
+   \;\min_{w}\;\Phi_\theta(P_w),
 \end{equation}
-where $P_w^\otimes\coloneqq P_{w,\U}\otimes P_{w,\Q}$, $\D{\cdot}{\cdot}$ is relative entropy, and the supremum is over finite mixtures $\{(\pi_w,P_w)\}$ ($\pi_w>0$, $\sum_w\pi_w=1$).
-Every $(\rho_q,\rho_u)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ is achieved by a peeling tree in query time $d\cdot n^{\rho_q+o(1)}$ and space $d\cdot n^{1+\rho_u+o(1)}$ (Theorem~\ref{thm:informal-peeling}); conversely, no aggregate-succinct list-of-points structure, and in particular no resource-bounded Andoni--Razenshteyn public-family hashing scheme, can beat $\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$ (Theorem~\ref{thm:informal-dd-lower}).
+where $P_w^\otimes\coloneqq P_{w,\U}\otimes P_{w,\Q}$ and the supremum is over finite mixtures $\{(\pi_w,P_w)\}$ ($\pi_w>0$, $\sum_w\pi_w=1$).
+Use $\inf\varnothing=+\infty$ and $\sup\varnothing=-\infty$.
+For fixed finite alphabets, TV tolerance $\epsd\to0$, $d=n^{o(1)}$ and
+$2d\epsd^2-\log n\to+\infty$, this is exactly
+the closed region for succinct public lists on $\epsd$-robust DNNS.
+A peeling tree built on a sample attains it with $o(n)$ description bits,
+including all data-dependent choices, in expected query time
+$d\cdot n^{\rho_q+o(1)}$ and space $d\cdot n^{1+\rho_u+o(1)}$
+(Theorem~\ref{thm:informal-dd-lower}).
 \end{theorem}
+
+For additive costs with separated thresholds, including Hamming distance
+and fixed-size set similarity, the same formula is sharp even at
+\emph{zero} tolerance when $d/\log n\to\infty$ and the sizes are integral
+(Theorem~\ref{thm:exact-cost}).
 
 \input{figures/pdp/minimax_game}
 
-The three layers of~\eqref{eq:intro-main-opt} reflect a minimax game (Figure~\ref{fig:minimax-game}): the adversary splits the coordinates into hidden components $P_w$ whose average is close while their coordinate-wise independent product is far, and the algorithm picks the most informative component $w$ and the best tilted likelihood filter $T\ll P_w$.
-Evaluating~\eqref{eq:intro-main-opt} in full generality is an optimization problem, but it is optimal in our succinct models.  An unrestricted adaptive tree can exploit finite-universe tabulation when $|\Q|^d$ is small enough, so a meaningful extension requires an anti-tabulation restriction such as a global description bound, a sufficiently restrictive preprocessing-time bound, or a cell-probe model.  Under such restrictions, whether the KL peeling tree admits a matching lower bound remains open.  We solve the optimization in closed form in central cases---recovering the optimal trade-off of Andoni, Laarhoven, Razenshteyn and Waingarten (ALRW)~\cite{andoni2017optimal} on the sphere and Hamming space and the hypercontractive frontier for independent far points---and numerically in many practical cases, including set similarity and arbitrary additive costs.
+The two new layers of~\eqref{eq:intro-main-opt} are a minimax game (Figure~\ref{fig:minimax-game}): the adversary splits the coordinates into hidden components $P_w$ whose average is close while their coordinate-wise independent product is far, and the algorithm picks the most informative component $w$ and, as in Theorem~\ref{thm:intro-indep}, the best tilted likelihood filter $T\ll P_w$.
+Theorem~\ref{thm:intro-indep} is the case in which splitting does not help the adversary.
+We solve~\eqref{eq:intro-main-opt} in closed form in central cases---recovering the optimal trade-off of Andoni, Laarhoven, Razenshteyn and Waingarten (ALRW)~\cite{andoni2017optimal} on the sphere and Hamming space---and numerically in many practical cases, including set similarity and arbitrary additive costs.
 
 \paragraph{Example, set similarity:}
 Take $\U=\Q=\{0,1\}$ and fix the marginals to $\operatorname{Bern}(w_u)$ and $\operatorname{Bern}(w_q)$, so data sets have size $w_u d$ and queries have size $w_q d$.
@@ -51,16 +98,13 @@ So $\max_i d_H(x_i,y_i)$, or the discrete Fr\'echet distance between two curves 
 We show that for every $c>1$ these are no harder than a single Hamming cube, with balanced exponent $\frac1{2c-1}$ (Section~\ref{sec:app-beyond}).
 
 \paragraph{Contributions.}
-In summary, our results unpack and prove Theorem~\ref{thm:intro-main} in four stages:
+Our results unpack and prove Theorems~\ref{thm:intro-indep} and~\ref{thm:intro-main} in three stages:
 \begin{enumerate}
-   \item \emph{Data-independent filters (Section~\ref{sec:filters}).}
-   If we sample random coordinates of a pair $(u,q)$, we get i.i.d.\ samples from its type, regardless of how adversarial the input is.
-   This lets us use classical Neyman--Pearson hypothesis tests as filters: keep a point if its sampled coordinates look more like a ``tilted'' distribution than like the background.
-   The resulting exponents are ratios of relative-entropy rates (Theorem~\ref{thm:informal-filters}), recovering spherical LSF and Supermajorities as special cases.
-
-   \item \emph{Lower bounds from hypercontractivity (Section~\ref{sec:hc}).}
-   When far points may be independent of the query, no succinct list-of-points data structure can beat the region $\mathcal L(\PcloseSet)$ cut out by the hypercontractive inequalities of the close laws.
-   When the far law \emph{is} independent, the filters of Section~\ref{sec:filters} reach every point of $\mathcal L(\PcloseSet)$ (so~\eqref{eq:intro-main-opt} collapses to a single-law optimization without mixtures), giving the exact answer in the succinct list-of-points model (Theorem~\ref{thm:informal-independent}).
+   \item \emph{Independent far points (Sections~\ref{sec:filters} and~\ref{sec:hc}).}
+   Random coordinates of a pair $(u,q)$ are i.i.d.\ samples from its type, however adversarial the input.
+   So Neyman--Pearson tests work as filters: keep a point if its sampled coordinates look more like a ``tilted'' distribution than like the background.
+   The exponents are ratios of relative-entropy rates (Theorem~\ref{thm:informal-filters}), recovering spherical LSF and Supermajorities.
+   In the robust regime, no succinct public list structure can beat the region $\mathcal L(\PcloseSet)$ cut out by the hypercontractive inequalities of the close laws when far points may be independent of the query. The filters reach all of it for independent far points, proving Theorem~\ref{thm:intro-indep} (Corollary~\ref{cor:indep-entropy-form}).
 
    \item \emph{Data dependence (Section~\ref{sec:datadep}).}
    When far points can be correlated with the query, looking at the data helps.
@@ -72,13 +116,13 @@ In summary, our results unpack and prove Theorem~\ref{thm:intro-main} in four st
    where $W=\{(\pi_w,P_w)\}$ ranges over mixtures with $\sum_w\pi_w P_w\in\PcloseSet$ and $\sum_w\pi_w(P_{w,\U}\otimes P_{w,\Q})\in\PfarSet$.
    A recursive tree that alternates between peeling off dense balls and applying universal likelihood-ratio (KL) filters achieves every pair in $\mathcal A_{\mathrm{DD}}$ with $n^{o(1)}$ overhead (Theorem~\ref{thm:informal-peeling}).
    The region itself has a pairwise reduction: it is the intersection of the singleton-pair regions over $P\in\PcloseSet$ and $P'\in\PfarSet$ (Proposition~\ref{prop:pairwise-dd}).
-   The fixed-description, entropy-succinct, mutual-information-succinct, and resource-bounded Andoni--Razenshteyn public-family hashing models obey the matching lower bound (Theorems~\ref{thm:informal-dd-lower}, \ref{thm:entropy-succinct-product-lower}, \ref{thm:mutual-information-succinct-product-lower}, and~\ref{thm:ar-style-lower}). Ordinary all-points hash tables cover the subregion $\rho_u\le\rho_q$.
-   For the ordinary-AR-compatible subregion $\rho_u\le\rho_q$, the remaining encoding question is whether the routing objects selected by KL peeling can be compiled into the AR public-family model with subpolynomial description and selection budgets.
+   Building the tree on a sample and freezing the routes before inserting all points puts this algorithm in the same model as the lower bound (Theorem~\ref{thm:sampled-peeling}).
+   For the converse, we give each data point one query and shuffle the queries. Successful lookups reveal part of the hidden permutation, and hypercontractivity limits how much can be revealed with few probes and few copies per point (Theorem~\ref{thm:succinct-product-lower}).
 
    \item \emph{New state of the art (Section~\ref{sec:applications}).}
    Evaluating~\eqref{eq:intro-main-opt}, in closed form or with computer-assisted bounds, improves the best known exponents for several studied problems:
    \begin{itemize}
-      \item \emph{Set similarity search:} on the sparse benchmark of~\cite{ahle2020subsets} the balanced exponent drops to at most $0.0985$, from $0.1103$ (ALRW) and $0.1134$ (Supermajorities); for Jaccard similarity it drops by up to $9.6\%$ (Section~\ref{sec:app-sets}).
+      \item \emph{Set similarity search:} on the sparse benchmark of~\cite{ahle2020subsets} the balanced exponent drops to $0.0970$, from $0.1102$ (ALRW) and $0.1135$ (Supermajorities); for Jaccard similarity it drops by up to $11.3\%$ on equal-size sets (against a proved $13.1\%$ log-Sobolev ceiling, with zero gain once $j_2\ge\frac13$) and by up to an exact $25\%$ balanced reduction---and an unbounded $\Theta(1/\varepsilon)$ space-exponent drop off balance---on unequal-size containment instances (Section~\ref{sec:app-sets}).
       \item \emph{Approximate orthogonal vectors}~\cite{andoni2026approximate}: balanced exponent $\frac2c-1$, against about $\frac1{2c-1}$ for Supermajorities on sparse vectors; and for $c=2-\delta$ with near-linear space, query time $n^{1.44\delta}$, against $n^{O(\delta)}$~\cite{andoni2026approximate} and the $n^{2\delta}$ that follows from furthest-neighbor search~\cite{hajiaghayi2026farthest}. Both are optimal for succinct list-of-points structures (Section~\ref{sec:app-ov}).
       \item \emph{The maximum of a few distances, and the discrete Fr\'echet distance between curves with $O(1)$ vertices:} balanced exponent $\frac1{2c-1}$ in Hamming space and $\frac1{2c^2-1}$ on the sphere, for every $c>1$; structures with space $n^{1+\rho}$, $\rho<1$, previously needed $c>k$, by summing the $k$ distances (Section~\ref{sec:app-beyond}).
       \item \emph{Point-to-hyperplane search:} balanced exponent $1-2a$ for finding a $u$ with $\innerprod uq\approx0$ when every other point has $\abs{\innerprod uq}\ge a$, against $\frac{1-a^2}{1+a^2}$ for distance-sensitive hashing~\cite{aumuller2018distance} (Section~\ref{sec:app-beyond}).
@@ -89,7 +133,7 @@ In summary, our results unpack and prove Theorem~\ref{thm:intro-main} in four st
 \paragraph{AI disclosure.}
 The problem definition and the Neyman--Pearson filters were developed by the two authors in 2020.
 It generalized the Supermajorities framework of~\cite{ahle2020subsets} to arbitrary distributions, fully utilizing the hypercontractive lower bound for independent far points.
-AI agents (OpenAI Codex, Google Gemini and Anthropic Claude) produced the data dependent algorithm and the generalization of the Andoni--Razenshteyn lower bound, and wrote the text and figures.
+AI agents (OpenAI Codex, Google Gemini and Anthropic Claude) produced the data-dependent algorithm and the list-of-points lower bound, and wrote the text and figures.
 
 \paragraph{How to read this paper.}
 Sections~\ref{sec:problem}--\ref{sec:applications} explain the problem, the ideas and the main results, stated informally with pointers to the precise versions.
@@ -105,7 +149,12 @@ Smooth trade-offs between query time and space were developed by Kapralov~\cite{
 
 \paragraph{Data-dependent hashing.}
 Andoni and Razenshteyn~\cite{andoni2015optimal} broke the data-independent barrier on the sphere by recursively peeling off dense clusters.
-Andoni, Laarhoven, Razenshteyn, and Waingarten~\cite{andoni2017optimal} then achieved the optimal data-dependent trade-off, matching a lower bound in the list-of-points model of~\cite{andoni2016tight,andoni2017optimal}.
+Andoni, Laarhoven, Razenshteyn, and Waingarten~\cite{andoni2017optimal} then achieved the optimal data-dependent trade-off, matching their list-of-points lower bound.
+Our model lets preprocessing select the lists from a public family,
+as in the description restriction for data-dependent hashing
+of Andoni and Razenshteyn~\cite{andoni2016tight}.
+We bound search work, a different quantity from the collision probability
+in that paper (Appendix~\ref{sec:ar-lower-bounds}).
 Later work extended data-dependent hashing to general norms: approximation $O(\log d)$ for every $d$-dimensional norm in the cell-probe model, with no bound on the time to build or query the data structure~\cite{andoni2018data}, and then $d^{o(1)}$ approximation with polynomial preprocessing~\cite{andoni2018holder}.
 A recent preprint makes the $O(\log d)$ bound efficient: for every $\gamma\in(0,1)$ it gives $O(\log d/\gamma^2)$-approximate search with space $n^{1+\gamma}$ and query time $n^{\gamma}$, up to $\mathrm{poly}(d)$ factors~\cite{nikolov2026general}.
 Symmetric norms admit $\mathrm{poly}(\log\log n)$-approximate search through embeddings into products of top-$k$ norms~\cite{andoni2017symmetric}, while $\ell_\infty$ needs quite different, coordinate-wise techniques~\cite{indyk2001approximate}.
@@ -116,11 +165,17 @@ DNNS is a complementary view: it covers the similarities that are continuous fun
 Dubiner~\cite{dubiner2010bucketing} studied the \emph{random-instance} nearest-neighbor problem for a general finite-alphabet joint law $P$ with independent far points, obtaining matching information-theoretic bucketing exponents (such as $n^{1/p}$ for balanced binary agreement $p$).
 DNNS extends this distributional perspective to worst-case inputs, the full asymmetric $(\rho_q,\rho_u)$ hypercontractive trade-off, composite families $(\PcloseSet,\PfarSet)$, and correlated far points where data dependence is needed.
 For set similarity, MinHash~\cite{broder1997resemblance}, SimHash~\cite{charikar2002similarity}, and Chosen Path~\cite{christiani2017set} were unified and improved by Supermajorities~\cite{ahle2020subsets}, which is optimal among data-independent methods when far sets are independent of the query.
-McCauley, Mikkelsen, and Pagh~\cite{mccauley2018set} study set similarity search on random data with \emph{skew}: coordinate $i$ of every data point is $1$ independently with its own known probability $p_i$, and the query is a noisy copy of one data point.
-They note that data-dependent methods exploit clusters and not skew.
-In our terms their model is a hidden-label instance (Section~\ref{sec:datadep}) whose labels, the frequencies, are known, and the peeling tree finds such labels in worst-case data, as the centres of its clusters.
+McCauley, Mikkelsen, and Pagh~\cite{mccauley2018set} study set similarity search on random data with \emph{skew}, where coordinate $i$ of each data point is $1$ independently with its own known probability $p_i$; they note that data-dependent methods exploit clusters and not skew.
+In our terms this is a hidden-label instance (Section~\ref{sec:datadep}) with known labels, which the peeling tree would find anyway as cluster centres, and for finitely many constant frequencies Corollary~\ref{cor:skewed-data} gives its optimal list-of-points trade-off.
 Aamand et al.~\cite{aamand2023data,aamand2024statistical} apply such set-similarity bounds to density estimation (hypothesis selection) from samples; Section~\ref{sec:hc} discusses how our lower bound relates to theirs.
 Maximum Inner Product Search (MIPS) has been studied through asymmetric LSH, norm-ranging reductions to the sphere, and fine-grained complexity~\cite{shrivastava2014asymmetric,neyshabur2015symmetric,ahle2016complexity,yan2018norm}, while Abdullah and Venkatasubramanian~\cite{abdullah2015directed} proved lower bounds for asymmetric Bregman divergences.
+
+\paragraph{Learned and multi-vector similarities.}
+Neural retrieval has moved away from metrics in the same way.
+Dual encoders embed queries and documents with separate networks and are trained contrastively, with relevant pairs drawn from a joint law and in-batch negatives in effect drawn from the product of its marginals; the optimal contrastive score is the pointwise mutual information~\cite{oord2018representation}, which for a product law is an additive cost, so an idealized trained model poses a random-instance DNNS problem with independent far points.
+ColBERT~\cite{khattab2020colbert} keeps one vector per token and scores by late interaction, $\sum_i\max_j\langle q_i,d_j\rangle$, a one-sided Chamfer aggregate of the kind in Section~\ref{sec:app-beyond}; with a constant number of tokens, Proposition~\ref{prop:informal-aggregates}(ii) gives it the same exponent as single-vector search.
+MUVERA~\cite{dhulipala2024muvera} reduces this similarity to single-vector inner products, Ding and Zhai~\cite{ding2025retrieval} approximate general learned similarities by mixtures of logits, and Boytsov and Nyberg~\cite{boytsov2019accurate} search non-metric, non-symmetric text-matching scores directly with neighborhood graphs.
+These methods are empirical or reduce to inner products; DNNS describes which such scores admit sublinear search, and with what optimal exponents.
 
 \paragraph{Hypercontractivity and large deviations.}
 Our bounds build on the Donsker--Varadhan formula for relative entropy~\cite{donsker1976asymptotic}, the method of types and Sanov's theorem~\cite{sanov1957probability,csiszar2011information}, Sion's minimax theorem~\cite{sion1958general}, and the equivalence between hypercontractive inequalities and relative-entropy inequalities~\cite{nelson1973free,ahlswede1976spreading,borell1982positivity,nair2014equivalent,anantharam2014hypercontractivity,friedgut2015information,polyanskiy2014lecture}.

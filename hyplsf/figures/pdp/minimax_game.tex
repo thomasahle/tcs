@@ -1,10 +1,11 @@
-% The minimax game behind formula (1) (eq:intro-main-opt), with exact numbers.
+% The minimax game behind the main formula (eq:intro-main-opt; its quotient is eq:intro-phi), with exact numbers.
 % Instance: set similarity (w_q, w_u, w_1, w_2) = (1/4, 1/2, 1/4, 3/16) at theta = 3/5,
 % the instance of Theorem thm:gapss-strict-separation(iii) and Figure fig:gapss-separation.
 % A component is a law (P[U=1], P[Q=1], P[U=Q=1]); in all of them Q = 1 implies U = 1.
 %   no split:        (1/2, 1/4, 1/4)                                   value 0.6634
 %   careless split:  1/2 (0.2, 0.1, 0.1) + 1/2 (0.8, 0.4, 0.4)         values 0.5565 and 0.7813
 %   best split:      11/48 zeros + 65/96 (3/5, 3/13, 3/13) + 3/32 ones  value 10/13 = 0.7692
+%                    (optimal for the adversary: Proposition prop:subset-exact-arc)
 % (far overlaps 0.125, 0.17 and 3/16; the strips round the weights to 24 coordinates).
 % 10/13 = 2/5 + 24/65 is the upper bound that the theorem proves for every split; the best
 % split attains it numerically (to seven digits), so it is optimal up to that precision.
@@ -12,14 +13,13 @@
 % infimum is approached as T -> P_w.  All numbers: python scripts/minimax_game_figure.py --tikz
 % (the infima agree with two-point hypercontractivity to five digits).
 % Colours: blue is the component the algorithm filters on, grey the other components, red the
-% adversary.  The headings follow the order of the layers in (1): sup, min, inf.
-% [tp], and a height well below 0.7\textheight: a [t] float that is too tall for the top of a
-% page is held back, and holds back every later figure with it.
-\begin{figure}[tp]
+% adversary.  The headings follow the order of the layers in (2): sup, min, inf.
+% Use the top of the page after the theorem, leaving room for the examples below.
+\begin{figure}[t]
 \centering
 \colorlet{mmP}{figblue}\colorlet{mmD}{black!30}\colorlet{mmZ}{black!16}\colorlet{mmO}{black!42}
 \colorlet{mmC}{figred!6}
-\begin{tikzpicture}[font=\scriptsize,
+\begin{tikzpicture}[font=\scriptsize, yscale=0.92,
    head/.style={font=\footnotesize\bfseries, text=black!75, anchor=base west, inner sep=0pt},
    gname/.style={font=\footnotesize, text=black!85, anchor=base},
    val/.style={anchor=south, inner sep=1.5pt, text=black!60},
@@ -51,7 +51,7 @@
 \foreach \v in {0.4,0.5,0.6,0.7,0.8}
    \node[anchor=east, inner sep=2pt, text=black!70] at (1.0,\v) {$\v$};
 \node[rotate=90, anchor=south, inner sep=1pt, text=black!80, font=\footnotesize] at (0.42,0.63)
-   {value of the quotient in~\eqref{eq:intro-main-opt}};
+   {value of the quotient in~\eqref{eq:intro-phi}};
 % bars: the best filter on each component
 \fill[mmP] (2.0,0.4) rectangle (2.6,0.6634);
 \node[pick] at (2.3,0.6634) {$0.663$};
@@ -122,12 +122,14 @@
 \node[lab] at (8.2,-0.1) {mixed\\ $60\%$, $23\%$};
 \node[lab] at (9.2,-0.1) {all $1$};
 \end{tikzpicture}
-\caption{The minimax game behind~\eqref{eq:intro-main-opt}, with numbers computed for the set similarity instance
+\captionsetup{font=small,skip=4pt}
+\caption{The minimax game behind~\eqref{eq:intro-main-opt} for \textsc{GapSS}
 $(w_q,w_u,w_1,w_2)=(\frac14,\frac12,\frac14,\frac3{16})$ at $\theta=\frac35$.
-\emph{Top:} three ways for the adversary to split the coordinates into components; in each, the planted pair is close on average and far pairs are independent within every component.
-\emph{Bars:} the value of the best filter on each component (percentages: the share of ones in a data point and in a query; constant coordinates carry no information; the axis starts at $1-\theta$, a trivial lower bound).
-In each split the algorithm filters on the lowest bar (blue), so a split with an easy component backfires.
-The best split gives $\frac35\rho_q+\frac25(1+\rho_u)\ge0.769$, matching the upper bound $\frac{10}{13}$ of Theorem~\ref{thm:gapss-strict-separation}.
-\emph{Right:} for the three blue bars, each curve is the quotient for the best filter that asks for a share $T_\U(1)$ of ones in a data point; the bar is its lowest point.}
+The adversary splits coordinates into components (top) within which far pairs are independent.
+Bars show $\Phi_\theta(P_w)$ from the baseline $1-\theta$ (labels give data and query densities).
+Constant coordinates carry no information.
+The algorithm picks the lowest bar (blue), the infimum of the corresponding curve at right
+over $T_\U(1)$. The best split forces $\frac35\rho_q+\frac25(1+\rho_u)\ge\frac{10}{13}\approx0.769$
+(Proposition~\ref{prop:subset-exact-arc}).}
 \label{fig:minimax-game}
 \end{figure}

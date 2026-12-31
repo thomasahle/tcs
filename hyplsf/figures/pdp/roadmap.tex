@@ -1,7 +1,6 @@
 % Roadmap of the formal results of dnns.tex (stated in its appendix).
 % Input at the start of the appendix in dnns.tex; requires TikZ libraries arrows.meta, positioning.
-\suppressfloats[t]% start on a fresh page, not on top of the bibliography
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \hypersetup{linkcolor=black!65}% keep the references in the boxes grey
 \begin{tikzpicture}[
@@ -29,7 +28,7 @@
     $\overline{\mathrm{conv}}\,\mathcal A(P)=\mathcal L(\{P\})$\\
     \rmref{Lem.~\ref{lem:hc-entropic-duality}}};
 \node[lb] (hclb) at (9.6,-1.95)
-   {\textbf{HC tensorization}, succinct\\ list-of-points lower bound\\
+   {\textbf{Hidden permutation}\\ expected list work\\
     \rmref{Lem.~\ref{lem:hc-tensorization}, Thm.~\ref{thm:succinct-product-lower}}};
 % Row 2: independent far
 \node[ch, wide] (indep) at (4.8,-3.95)
@@ -38,16 +37,16 @@
     \rmref{Thm.~\ref{thm:compact-sharp}, Cor.~\ref{cor:adi-frontier}}};
 % Row 3: data-dependent DNNS
 \node[ub] (peel) at (0,-6.15)
-   {\textbf{Ball-or-filter peeling tree}\\ achieves $\mathcal A_{\mathrm{DD}}$\\
-    \rmref{Thm.~\ref{thm:kl-peeling}}};
+   {\textbf{Sampled peeling}\\ $o(n)$ routing bits\\
+    \rmref{Thms.~\ref{thm:kl-peeling} and~\ref{thm:sampled-peeling}}};
 \node[ch] (add) at (4.8,-6.15)
    {\textbf{Universal region $\mathcal A_{\mathrm{DD}}$}\\
     half-spaces \rmref{Prop.~\ref{prop:dd-halfspace}}\\
     TV continuity \rmref{Thm.~\ref{thm:tv-robustness}}\\
     covers score filters \rmref{Prop.~\ref{prop:dd-dominates-di}}};
 \node[lb] (ddlb) at (9.6,-6.15)
-   {\textbf{Lower bound},\\ succinct data structures\\
-    \rmref{Thm.~\ref{thm:dd-lower}}};
+   {\textbf{Matching lower bound}\\ succinct public lists\\
+    \rmref{Thm.~\ref{thm:dd-lower}, Cor.~\ref{cor:public-matching}}};
 % Row 4: applications
 \node[app] (alrw) at (0,-8.35)
    {\textbf{Sphere}\\ exact ALRW frontier\\

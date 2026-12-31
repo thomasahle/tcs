@@ -7,20 +7,20 @@ We also drop the common-marginal assumption: from now on $\PcloseSet$ and $\Pfar
 
 Recall the Gaussian example of Section~\ref{sec:filters}, where the far points have correlation $\beta>0$ with the query.
 Here is one way an adversary could produce such far points.
-Give each coordinate $i$ a hidden ``centre'' value $c_i$, with $\E[c_i^2]=\beta$, and write every data point and the query as the centre plus some noise:
+Draw independent Gaussian centres $c_i$ of mean zero and variance $\beta$. Add centred Gaussian noises of variance $1-\beta$, independent of the centres,
 \[
    u_i=c_i+\tilde u_i,\qquad q_i=c_i+\tilde q_i .
 \]
-If the noise of a far point is independent of the noise of the query, then its correlation with the query is $\beta$, all of it coming from the shared centre.
-For the planted point, the noise must be correlated: to get total correlation $\alpha$, the normalized noise correlation must be
+Independent noises for a far pair give correlation $\beta$.
+For the planted pair, take jointly Gaussian noises. To reach correlation $\alpha$ we need
 \[
    \frac{\E[\tilde u\tilde q]}{\sqrt{\E[\tilde u^2]\E[\tilde q^2]}}
    =\frac{\alpha-\beta}{1-\beta}
    =1-\frac1{c^2},
    \qquad\text{where } c^2=\frac{1-\beta}{1-\alpha}.
 \]
-Now, the centre is shared by \emph{all} the data points, so it is visible in the data.
-An algorithm that subtracts it is left with a problem where the far points are independent of the query, and the close correlation is $1-1/c^2$.
+Now, the centre is shared by all the data points. For independent row noises the sample mean has mean squared error $(1-\beta)/n$ per coordinate.
+Subtracting the \emph{true} centre gives independent far pairs and close correlation $1-1/c^2$.
 By Section~\ref{sec:hc}, the optimal trade-off for that problem is $\mathcal L_{\mathrm{Gauss}}(1-1/c^2)$, which (after multiplying through by $c^2$) is
 \[
    c^2\sqrt{\rho_q}+(c^2-1)\sqrt{\rho_u}\ge\sqrt{2c^2-1}.
@@ -39,8 +39,9 @@ Let us generalize the ``centre'' to a hidden label on each coordinate.
 
 Suppose each coordinate $i\in[d]$ has a hidden label $w$, with label $w$ appearing on a $\pi_w$ fraction of the coordinates.
 On the coordinates labelled $w$, the planted pair behaves like the joint law $P_w$, while far pairs behave like independent samples $P_w^\otimes\coloneqq P_{w,\U}\otimes P_{w,\Q}$ from its marginals.
-Then the type of the planted pair is $\sum_w\pi_wP_w$ and the type of a far pair is $\sum_w\pi_wP_w^\otimes$.
-For this to be a valid instance we need
+The expected types of the planted pair and each far pair are
+$\sum_w\pi_wP_w$ and $\sum_w\pi_wP_w^\otimes$.
+To obtain the robust promise by concentration, we ask for
 \[
    \sum_w\pi_wP_w\in\PcloseSet
    \qquad\text{and}\qquad
@@ -93,12 +94,12 @@ the intersection of the regions of that collection (Corollary~\ref{cor:dd-separa
 Let us sanity-check~\eqref{eq:add} on our two running examples.
 \begin{itemize}
    \item \emph{Independent far law.}
-   If $\PfarSet=\set{P_\U\otimes P_\Q}$, the one-atom mixture $W=\set{(1,P)}$ is valid for every $P\in\PcloseSet$, so $\mathcal A_{\mathrm{DD}}\subseteq\mathcal L(\PcloseSet)$.
+   With common marginals and $\PfarSet=\set{P_\U\otimes P_\Q}$, the one-atom mixture $W=\set{(1,P)}$ is valid for every $P\in\PcloseSet$, so $\mathcal A_{\mathrm{DD}}\subseteq\mathcal L(\PcloseSet)$.
    Conversely, the data-independent filters of Theorem~\ref{thm:informal-independent} are themselves succinct list-of-points structures, so by the lower bound of Theorem~\ref{thm:informal-dd-lower} below, $\mathcal L(\PcloseSet)\subseteq\mathcal A_{\mathrm{DD}}$.
    So the two regions are equal: looking at the data doesn't help when the far points are independent of the query.
    \item \emph{Gaussian correlations.}
-   With close correlation at least $\alpha$ and far correlation at most $\beta\ge0$, the centre construction above is a mixture in $\mathcal W$ (with the centre value as the label), and every label has the same residual correlation $\kappa_*=\frac{\alpha-\beta}{1-\beta}=1-\frac1{c^2}$.
-   It turns out to be the worst one: in a continuous version of the model, $\mathcal A_{\mathrm{DD}}=\mathcal L_{\mathrm{Gauss}}(\kappa_*)$ (Theorem~\ref{thm:exact-gaussian-dd}, which also covers $\beta<0$).
+   With close correlation at least $\alpha$ and far correlation at most $\beta\ge0$, the Gaussian centre is a continuous analogue of the label, and every label has the same residual correlation $\kappa_*=\frac{\alpha-\beta}{1-\beta}=1-\frac1{c^2}$.
+   It turns out to be the worst one. Even if we specify the entire close and far Gaussian laws and allow a vanishing discrepancy in the empirical laws, the sharp region is $\mathcal L_{\mathrm{Gauss}}(\kappa_*)$ (Theorem~\ref{thm:exact-gaussian-dd}, which also covers $\beta<0$).
 \end{itemize}
 
 \paragraph{Computing the region.}
@@ -109,15 +110,21 @@ For $\theta\in(0,1)$, let $V^{\mathrm{ind}}_\theta(P)$ be the smallest value of 
    =\sup_{W\in\mathcal W(\PcloseSet,\PfarSet)}\ \min_{w}V^{\mathrm{ind}}_\theta(P_w).
 \]
 Then $\mathcal A_{\mathrm{DD}}$ is exactly the set of $(\rho_q,\rho_u)\in\R_{\ge0}^2$ with $\theta\rho_q+(1-\theta)\rho_u\ge\underline V_{\mathrm{DD}}(\theta)$ for all $\theta\in(0,1)$ (Proposition~\ref{prop:dd-halfspace}(i)); adding $1-\theta$ to both sides and substituting the relative-entropy form of $V_\theta^{\mathrm{ind}}(P_w)$ recovers the minimax formula~\eqref{eq:intro-main-opt} from Theorem~\ref{thm:intro-main} (Proposition~\ref{prop:dd-halfspace}(iii)).
-For fixed $\theta$ and a candidate value $V$, the laws $P$ with $V^{\mathrm{ind}}_\theta(P)\ge V$ are those with $(1/\theta,\,1/(1-\theta+V))\in\HC(P)$.
+For fixed $\theta$ and $0\le V\le\theta$, the laws $P$ with $V^{\mathrm{ind}}_\theta(P)\ge V$ are those with $(1/\theta,\,1/(1-\theta+V))\in\HC(P)$.
 Given a fine grid of such laws, checking whether some mixture of them is valid is a linear program in the weights $\pi_w$, as long as $\PcloseSet$ and $\PfarSet$ are described by linear constraints.
 This is how we computed the numbers for set similarity in Section~\ref{sec:applications}.
 By Carath\'eodory's theorem, mixtures with $2\abs{\U}\abs{\Q}-1$ atoms suffice.
+For a certified approximation, one can instead put a grid on the two
+reciprocal norm exponents. At rational exponents the mixture test
+reduces to polynomial inequalities over the reals. With denominator
+$N$ this pins down the balanced exponent to within $2/N$
+(Theorem~\ref{thm:rational-region}).
 
 \paragraph{One label or several.}
 A filter for a hidden-label instance can restrict itself to the coordinates of one label, or it can sample from several labels and ask a point to pass on all of them.
 In the second case the probabilities multiply across labels, so the exponent pairs of the parts are averaged; this is the convex hull in~\eqref{eq:add}.
-Within one label such averaging never helps: all coordinates follow the same law, $\mathcal L(\set{P_w})$ is convex, and a single filter does at least as well.
+Within a label, $\mathcal L(\set{P_w})$ already includes mixtures
+of tilts for that law, so a further convex hull leaves it unchanged.
 In the same spirit, Ahle and Knudsen show for set similarity search on random data that a union of filter families is never better than the best family in it~\cite{ahle2020subsets}.
 For a fixed slope $\theta$ nothing is gained across labels either, since a linear function on the hull is minimized at a point of a single $\mathcal L(\set{P_w})$; this is why $\underline V_{\mathrm{DD}}(\theta)$ has a minimum over $w$ and not an average.
 But labels with different laws can be good at different ends of the trade-off, and then no single label reaches the points in between.
@@ -192,41 +199,104 @@ Let $\PcloseSet,\PfarSet\subseteq\Delta(\U\times\Q)$ be disjoint compact sets.
 For every $(\rho_q,\rho_u)\in\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$, there is a data structure for DNNS (exact or $\epsd$-robust) with space $d\cdot n^{1+\rho_u+o(1)}$ and query time $d\cdot n^{\rho_q+o(1)}$.
 \end{theorem}
 
-The $o(1)$ terms can be made explicit.
-At every point in the interior of $\mathcal A_{\mathrm{DD}}$ they are $O\bigl((\log\log n/\log n)^{1/(2\abs\U+5)}\bigr)$, so for binary data alphabets and any query alphabet the overhead is $O\bigl((\log\log n/\log n)^{1/9}\bigr)$.
-Even on the boundary $\partial\mathcal A_{\mathrm{DD}}$, whenever $\PcloseSet$ and $\PfarSet$ are compact semi-algebraic sets (which includes every polytopal family such as additive costs, \textsc{GapSS}, Jaccard, wildcards, and Hamming), Proposition~\ref{prop:semialgebraic-moduli} and Theorem~\ref{thm:kl-peeling}(iii) yield $o(1)=O\bigl(((\log\log n)^4/\log n)^c\bigr)$ for a positive constant $c=c(\PcloseSet,\PfarSet,\rho_q,\rho_u)>0$.
+For the original tree on exact inputs the $o(1)$ terms can be made explicit.
+At interior points of $\mathcal A_{\mathrm{DD}}$ they can even be dropped: a slightly better point is still achievable, and the tree with a fixed slack reaches it (Theorem~\ref{thm:kl-peeling}(i)).
+On the boundary $\partial\mathcal A_{\mathrm{DD}}$ we average $O(1/\eta)$ random points instead of taking one, which succeeds with probability only $\beta^{O(1/\eta)}$ but peels $\Omega(\eta)$ off the squared radius, so a point is peeled only $O(1/\eta)$ times (Lemma~\ref{lem:hilbert-peeling}(iv)).
+Whenever $\PcloseSet$ and $\PfarSet$ are compact semi-algebraic sets (which includes every polytopal family such as additive costs, \textsc{GapSS}, Jaccard, wildcards, and Hamming), Proposition~\ref{prop:semialgebraic-moduli} and Theorem~\ref{thm:kl-peeling}(iii) yield $o(1)=O\bigl(((\log\log n)^4/\log n)^c\bigr)$ with an effective power for algebraic input. For two separated cutoffs on the same additive cost, with the close cutoff above the minimum and no marginal constraints, one can take $c=1/(11|\U|+48)$.
 The constants grow exponentially with $\abs\U+\abs\Q$, which we discuss in Section~\ref{sec:discussion}.
 
-The same reduction applies to general measurable spaces through a finite
-quantizer.  If measurable maps $\phi_\U$ and $\phi_\Q$ push the close and far
-families to disjoint closed subsets of a finite simplex, the coordinatewise
-quantized instance is an exact finite-alphabet DNNS instance with the same
-planted index.  Thus the finite-alphabet tree can be run after quantization,
-with the quantizer evaluation cost included in the prefactor.  Whenever a
-refining sequence of separating quantizers has pushed-forward regions
-converging to the desired continuous-space rates, it can be scheduled to grow
-slowly with $n$ so that its constants contribute only $n^{o(1)}$.  The precise
-lifting lemma, including the robust version and the diagonal schedule, is in
-Appendix~\ref{sec:quantization-lifting}.
+For real-valued symbols, can finer grids miss an obstruction?
+For weakly compact families on complete separable metric spaces,
+Theorem~\ref{thm:weak-dnns} shows that the finite-grid bounds converge.
+The label may now have a continuous distribution. If a sequence of
+grids gave a stricter bound, a limit of its label distributions would
+give the same obstruction on the original space. For any continuous
+additive cost on compact alphabets, two labels suffice to test each
+inequality, even with exact cutoffs (Theorem~\ref{thm:continuous-cost}).
 
-\subsection{The lower bound}
+\subsection{Why a sample suffices}
+\label{sec:sampled-overview}
 
-The lower bound formalizes the hidden-label intuition.
-Given a mixture $W\in\mathcal W$, split the coordinates into blocks of sizes $\pi_wd$, and on block $w$ draw the planted pair from $P_w$ and everything else independently from its marginals.
-This is a product of different channels, and by tensorization a pair $(r,s)$ is hypercontractive for the product if it is hypercontractive for every block.
-The argument of Section~\ref{sec:hc} then shows that $(\rho_q,\rho_u)\in\overline{\operatorname{conv}}\bigcup_w\mathcal L(\set{P_w})$, and since the adversary can pick any $W$, the exponents must lie in $\mathcal A_{\mathrm{DD}}$.
+The tree makes a choice at each node, and the number of nodes can be
+larger than $n$. How can the entire routing rule have a short description?
+Build it on a sample of $m=\lfloor n/(d+\log n)^2\rfloor$ rows.
+When $d=n^{o(1)}$, this is $n^{1-o(1)}$ rows but only $o(n)$ bits.
+Freeze the tree, keep its empty leaves, and then route \emph{all} $n$
+rows through it. The sampled words and the random tape determine every
+path predicate.
 
-\begin{theorem}[Data-dependent lower bound; informal version]
+Two things could go wrong. First, the answer will usually be absent from
+the sample. But at a filter node the survival proof needs only the
+answer's own type and a typical far point from the node. The former is
+defined even for an external row, and the sample supplies the latter.
+An empty leaf can therefore be exactly where the answer belongs.
+
+Second, a small leaf may attract many rows afterwards. On a fixed
+database, a path is specified by its centres, filters and coordinate
+choices. At fixed slack there are at most $\exp(O(\log^2 n))$ possible
+paths. A simultaneous sampling bound keeps every filled leaf, including
+those chosen adaptively, at size $n^{o(1)}$ (Theorem~\ref{thm:sampled-peeling}).
+
+The order can even be fixed before we know the search problem.
+Choose the space exponent and build several sampled forests, from
+the fastest query target to the slowest. For every fixed choice of
+close and far families, the same order reaches the answer at the
+best query exponent in $\mathcal A_{\mathrm{DD}}$. Only the stopping
+test needs to know which rows are acceptable. The
+\hyperref[par:universal-order]{proof in Appendix~\ref*{sec:sampled-peeling}}
+gives a bound for each query and every set of acceptable answers.
+
+\subsection{Matching the lower bound}
+
+Fix $W\in\mathcal W$. In blocks of sizes $\pi_w d$ rounded to integers,
+draw planted pairs from $P_w$ and other rows independently from $P_{w,\U}$.
+The mixture constraints and concentration give the robust promise.
+Even for public blocks, every common norm pair applies to the product.
+Thus the shuffled queries of Section~\ref{sec:hc} force the exponents
+into $C_W$. Intersect over $W$.
+
+\begin{theorem}[Optimal public lists, informal version of Corollary~\ref{cor:public-matching}]
 \label{thm:informal-dd-lower}
-Every aggregate-succinct list-of-points data structure for the $\epsd$-robust DNNS has exponent pair in
-\[
-  \mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet).
-\]
-The same conclusion holds for the resource-bounded Andoni--Razenshteyn public-family hashing model of Definition~\ref{def:ar-hashing} (Theorem~\ref{thm:ar-style-lower}).  The fixed-description condition can also be replaced by an $n^{o(1)}$ entropy or average conditional mutual-information budget for the complete list-of-points description, as in Theorems~\ref{thm:entropy-succinct-product-lower} and~\ref{thm:mutual-information-succinct-product-lower}.
+In the robust regime of Section~\ref{sec:problem}, the closed region of
+succinct public list-of-points structures is
+$\mathcal A_{\mathrm{DD}}(\PcloseSet,\PfarSet)$.
+Sampled peeling uses $o(n)$ bits for all routing decisions together.
+For the lower bound it is enough that those decisions carry
+$o(n\log n)$ nats of information about the database under each block distribution.
 \end{theorem}
 
-Here ``succinct'' refers to the aggregate list-of-points description or to membership in a public family with a short index.  Short codes for individual predicates are not sufficient, because the selected family of predicates can itself encode the database.
+In list costs alone, the upper restriction $d=n^{o(1)}$ can be dropped.
+Project everyone onto the same $\lceil(\log n)^2\rceil$ random coordinates.
+For any fixed input the $n$ pair types change by $o(1)$ with high
+probability, which the robust algorithm tolerates.
 
-The KL-peeling construction achieves $\mathcal A_{\mathrm{DD}}$ as an upper bound.  On the ordinary-AR-compatible subregion $\rho_u\le\rho_q$, a matching lower bound for that implementation requires compiling its selected routing objects into the AR public-family model with subpolynomial description and selection budgets.  For unrestricted growing descriptions, finite-universe tabulation can beat $\mathcal A_{\mathrm{DD}}$ when $|\Q|^d$ fits in the space budget (Proposition~\ref{prop:tabulation-obstruction}).  Section~\ref{sec:discussion} describes this single encoding question and the separate cell-probe problem.
+What if preprocessing can also fill the lists privately, hiding their
+lengths and even their insertion rules? With the same short description
+of the probe order, Theorem~\ref{thm:private-prefix} still gives the sharp
+bound throughout $\rho_u\le\rho_q$, including balanced and near-linear
+space. Each list can even have a private header of $n^{o(1)}$ bits.
+The query may use that header alone with its public information to
+skip the list or choose how much of it to read. If all these reads
+count, even after a hit, Proposition~\ref{prop:private-full} gives the
+full curve in the same robust regime. Neither result limits the
+joint description length of the headers.
+
+How much does a longer description buy? For convex families with a
+hard mixture, let $t_0$ be the optimal near-linear-space work exponent
+with a succinct description. At success $1-o(1)$, each additional
+$n\log_2 n$ bits lowers this exponent by $1-t_0$ until it reaches zero.
+One copy per row suffices. Theorem~\ref{thm:transposition} obtains the
+names of the lists by exchanging the roles of rows and queries.
+For a single law against independence, Theorem~\ref{thm:description-price}
+gives a direct construction.
+
+For public hash tables with one bucket per side, the order matters.
+With a common order,
+extra space stops helping at the balanced point. Letting the query
+choose its order before the first probe recovers the rest of the curve.
+For example, in robust Hamming search at radii $d/8$ and $d/4$, with
+$n^{1+o(1)}$ tables and early stopping, the optimal work exponent drops
+from $1/3$ to $(\sqrt 3-1)^2/4\simeq0.134$
+(Corollaries~\ref{cor:multitable-lower} and~\ref{cor:hamming-dd}).
 
 Finally, data dependence never hurts: the exponents of every data-independent score filter of Section~\ref{sec:filters} lie in $\mathcal A_{\mathrm{DD}}$ (Proposition~\ref{prop:dd-dominates-di}).

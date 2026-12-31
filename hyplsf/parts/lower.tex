@@ -15,9 +15,8 @@ For a joint law $P\in\Delta(\U\times\Q)$, the hypercontractivity region $\HC(P)$
 
 The region measures how dependent $U$ and $Q$ are.
 If they are independent, $\E[g(Q)f(U)]=\E[g]\E[f]\le\norm{g}{r}\norm{f}{s}$ for every $r,s\ge1$, so $\HC(P)$ is everything.
-If $U=Q$, the inequality is just H\"older's inequality, which needs $\frac1r+\frac1s\le1$.
-In between, for the Gaussian law with correlation $\kappa$, Nelson's theorem~\cite{nelson1973free} says that $\HC(P)$ is the set of $(r,s)$ with $(r-1)(s-1)\ge\kappa^2$, and the same holds for $\pm1$ bits with correlation $\kappa$ in the range that matters to us (Lemma~\ref{lem:bsc-hc-exact}).
-So the more correlated $P$ is, the smaller $\HC(P)$.
+If $U=Q$ is nonconstant, H\"older gives exactly $1/r+1/s\le1$.
+For a Gaussian pair of correlation $\kappa$, Nelson's theorem~\cite{nelson1973free} gives $(r-1)(s-1)\ge\kappa^2$ at finite exponents. The same holds for unbiased $\pm1$ bits (Lemma~\ref{lem:bsc-hc-exact}). In these families the region shrinks as $|\kappa|$ increases.
 
 Each pair $(r,s)\in\HC(P)$ gives a lower bound.
 Write $r'=r/(r-1)$ for the H\"older conjugate of $r$, and define
@@ -27,72 +26,103 @@ Write $r'=r/(r-1)$ for the H\"older conjugate of $r$, and define
      \setbuilder{(\rho_q,\rho_u)\in\R_{\ge0}^2}
      {\frac{\rho_q}{r}+\frac{\rho_u}{r'}\ge\frac1r+\frac1s-1}.
 \]
-For a single Gaussian law $P_\kappa$, optimizing over $s=1+\kappa^2/(r-1)$ shows that this is
+For a Gaussian law $P_\kappa$ with $0<\kappa<1$, optimizing over $r>1$ with $s=1+\kappa^2/(r-1)$ shows that this is
 \[
    \mathcal L_{\mathrm{Gauss}}(\kappa)
-   =\setbuilder{(\rho_q,\rho_u)}{\sqrt{\rho_q}+\kappa\sqrt{\rho_u}\ge\sqrt{1-\kappa^2}},
+   =\setbuilder{(\rho_q,\rho_u)}{\sqrt{\rho_q}+\kappa\sqrt{\rho_u}\ge\sqrt{1-\kappa^2}}.
 \]
-which is precisely the region above the data-independent trade-off~\eqref{eq:gauss-di} at $\beta=0$.
-That is no coincidence.
+This matches~\eqref{eq:gauss-di} at $\beta=0$. At $\kappa=0$ independence gives $\rho_q\ge1$ directly. A sign change covers negative correlations using $|\kappa|$.
+The connection follows from duality.
 
-\subsection{Why hypercontractivity gives lower bounds}
+\subsection{What a successful lookup reveals}
 
-Here is the idea behind the lower bound, in the simplest possible setting.
-The model is the \emph{list-of-points} model~\cite{andoni2016tight,andoni2017optimal}: a data structure is a list of cells $(A_t,B_t)$; data point $u$ is stored in every cell with $u\in A_t$, and the query $q$ checks every cell with $q\in B_t$.
-All LSH and LSF schemes we know of, including data-dependent ones, have this form.
+A list-of-points structure~\cite{andoni2017optimal,ahle2020subsets}
+stores each row in some lists. Given a query, it probes a sequence of
+lists and scans their entries until it finds the answer or gives up.
+A probe costs one, as does reading an entry. We allow preprocessing to
+choose the insertion predicates and the probe order as a function of the
+data. In the \emph{public} model a description and shared random coins
+determine these rules. The order may depend on the query. The contents
+read may tell the algorithm to stop, but cannot change the next probe.
 
-Consider a random instance: the data points are drawn from $P_\U^{\otimes d}$, and the query is drawn from $P^{\otimes d}(\cdot\mid u_I)$, so the planted pair has law $P^{\otimes d}$ and every other pair is independent.
-Suppose, to keep things simple, that there are $K$ cells, each with $\Pr[u\in A_t]=a$ and $\Pr[q\in B_t]=b$.
-If $(r,s)\in\HC(P^{\otimes d})$, then taking $f$ and $g$ to be the indicator functions of $A_t$ and $B_t$ gives
-\[
-   \Pr[u_I\in A_t,\ q\in B_t]\le b^{1/r}a^{1/s}.
-\]
-To find the planted point we need $K b^{1/r}a^{1/s}\gtrsim1$.
-Meanwhile the space is $S=nKa$, and the query time is at least $T\ge Kb$ (cells visited) and $T\ge nKab$ (far points seen).
-If $a\le1/n$, then
-\[
-   T^{1/r}(S/n)^{1/r'}\ge (Kb)^{1/r}(Ka)^{1/r'}
-   = Kb^{1/r}a^{1/s}\cdot a^{-(\frac1r+\frac1s-1)}
-   \gtrsim n^{\frac1r+\frac1s-1},
-\]
-and if $a\ge1/n$, then using $T\ge nKab$ instead gives the same bound.
-With $T=n^{\rho_q}$ and $S=n^{1+\rho_u}$, this is exactly the inequality $\frac{\rho_q}{r}+\frac{\rho_u}{r'}\ge\frac1r+\frac1s-1$.
+Here is the key observation. A successful lookup has two short descriptions.
+Given the database and the identity of the answer, we can name the copy
+that was found. Given the query, we would like to name the step at which
+we found it. If there are few copies and the search is fast, how can these
+two short descriptions pick out the same row among $n$?
 
-Two more ingredients make this work.
-First, hypercontractivity \emph{tensorizes}: if $(r,s)\in\HC(P_i)$ for all $i$, then $(r,s)\in\HC(\bigotimes_iP_i)$, at least in the range $1\le s\le r'$ that gives nontrivial bounds (Lemma~\ref{lem:hc-tensorization}).
-So the $d$-dimensional instance is no less constrained than a single coordinate.
-Second, the random instance is, with high probability, an $\epsd$-valid instance of DNNS whenever $P\in\PcloseSet$ and the independent law $P_\U\otimes P_\Q$ is far.
-The formal argument (Theorem~\ref{thm:succinct-product-lower}) allows cells of different sizes and data-dependent cells.
-It does require that the cells are described by few bits, $n^{o(1)}$, which we call the \emph{succinct} list-of-points model.
+\paragraph{Shuffle the queries.}
+Take independent data rows with law $P_\U^{\otimes d}$, give each its own
+query through $P_{\Q\mid\U}^{\otimes d}$, and shuffle the queries in a
+uniform random order. The algorithm still sees only one query at a time.
+Each successful lookup tells us something about the hidden permutation.
 
-\begin{theorem}[Hypercontractive lower bound; informal version of Theorem~\ref{thm:compact-lower}]
-\label{thm:informal-hc-lower}
-Suppose the independent law $P_\U\otimes P_\Q$ is in $\PfarSet$.
-Then every succinct list-of-points data structure for the $\epsd$-robust DNNS has exponents $(\rho_q,\rho_u)\in\mathcal L(\PcloseSet)$.
-\end{theorem}
+There is a small catch. The query alone need not tell us where one list
+ends and the next starts. So after building the structure we mark some
+random rows and reveal their values for the proof. Use one query for each
+remaining row. A hit now names a list and a gap between marks in that list
+(Figure~\ref{fig:marked-gaps}). Given the query and the marked rows, we
+can count these gaps in probe order, because the insertion predicates
+tell us how many marks each list contains. The code is just the number
+of lists probed plus the marks passed so far. Given the database, the gap
+restricts the candidates for that position in the permutation.
 
-\paragraph{Data dependence on random instances.}
-In words: when far points are independent of the query, knowing the data set does not help a succinct structure, which can do no better than the data-independent filters of the next subsection.
-Andoni and Razenshteyn~\cite{andoni2016tight} proved a statement of this kind for Hamming space.
-This matters beyond near-neighbor search.
-Aamand et al.~\cite{aamand2024statistical} turn the random-instance bound for set similarity of~\cite{ahle2020subsets} into a statistical--computational trade-off for density estimation: with few samples from the query distribution, the query time must be nearly linear in the number of candidate distributions, which complements the sublinear data structures of~\cite{aamand2023data}.
-They prove this for data-independent list-of-points structures only, and note that data-dependent ones might in principle do better.
-Their hard instances are random instances of the kind above, so Theorem~\ref{thm:compact-lower} should extend their bound to succinct data-dependent structures.
-We have not checked the details: their queries are Poisson sample counts, an unbounded alphabet, and they ask for success only on average.
-
-\subsection{The bound is tight for independent far points}
-
-Now compare this to the filters of Section~\ref{sec:filters}.
-For a single close law $P$, every joint distribution $T\ll P$ gives the exponent pair~\eqref{eq:single-law-point}, and we called the set of these $\mathcal A(P)$.
-On the other hand, there is a well-known way to state hypercontractivity in terms of relative entropy~\cite{ahlswede1976spreading,nair2014equivalent}:
+\paragraph{The cost of the two descriptions.}
+The same relative-entropy inequality that we use to design filters
+controls how much the two names reveal together:
 \[
    (r,s)\in\HC(P)
    \quad\Longleftrightarrow\quad
    \D{T}{P}\ge\frac1r\D{T_\Q}{P_\Q}+\frac1s\D{T_\U}{P_\U}
-   \quad\text{for all } T\ll P.
+   \quad\text{for all } T\ll P .
 \]
-Plug the exponents~\eqref{eq:single-law-point} into the half-space $\frac{\rho_q}{r}+\frac{\rho_u}{r'}\ge\frac1r+\frac1s-1$, multiply by $\D{T_\U}{P_\U}$, and you get exactly the inequality on the right.
-So the half-spaces of the lower bound are precisely the supporting lines of the set of filter exponents, and
+This is the entropy form of hypercontractivity~\cite{ahlswede1976spreading,nair2014equivalent}.
+It holds for a product whenever it holds for every factor, by the chain
+rule (Lemma~\ref{lem:hc-tensorization}). Apply it to the posterior law
+given the lookup descriptions. For expected work $T_q$ and expected
+reference space $S$, Theorem~\ref{thm:succinct-product-lower} gives,
+at constant success,
+\[
+   \underbrace{\frac1r\log T_q}_{\text{given the query}}
+   +\underbrace{\frac1{r'}\log(S/n)}_{\text{given the answer}}
+   \ \ge\ \left(\frac1r+\frac1s-1\right)\log n-o(\log n).
+\]
+A single description of the rules is shared by the whole batch. Its
+information cost per lookup is negligible when the entire selection
+takes $o(n\log n)$ bits. We call this \emph{succinct}. There is no
+bound on the number of lists and the same argument covers many tables.
+
+\begin{theorem}[Independent-far lower bound, informal version of Theorem~\ref{thm:compact-lower}]
+\label{thm:informal-hc-lower}
+Suppose all close laws have marginals $P_\U,P_\Q$ and the independent
+law $P_\U\otimes P_\Q$ belongs to $\PfarSet$. In the robust regime of
+Section~\ref{sec:problem}, every succinct public list-of-points structure
+has exponent pair in $\mathcal L(\PcloseSet)$.
+\end{theorem}
+
+Indeed, each lookup in the batch has one planted pair with law
+$P^{\otimes d}$ and all other rows are independent of its query.
+Concentration makes it a valid instance with high probability.
+Divide the last display by $\log n$ and intersect over the close laws.
+
+\paragraph{Data dependence on random instances.}
+When the far law is the independent product, a succinct structure cannot
+improve on the data-independent filters of the next subsection.
+Andoni and Razenshteyn~\cite{andoni2016tight} proved a related result
+for data-dependent hashing in Hamming space.
+
+This matters beyond near-neighbor search.
+Aamand et al.~\cite{aamand2024statistical} turn the random-instance bound for set similarity of~\cite{ahle2020subsets} into a statistical--computational trade-off for density estimation: with few samples from the query distribution, the query time must be nearly linear in the number of candidate distributions.
+They prove this for data-independent list-of-points structures only.
+Their hard instances are random instances of the kind above, so the bound extends to succinct data-dependent structures, and its exact form recovers the leading constant in their algorithm (Corollary~\ref{cor:density-estimation}).
+Likewise, the bound of Andoni, Jiang and Weinstein~\cite{andoni2025framework} for partial match in dimension $c\ln n$ and space $n^{1+\gamma}$ sharpens from query time $n^{1-\Theta(\gamma/\sqrt c)}$ to $n^{1-(2+o(1))\sqrt{\gamma/c}}$, tight on random inputs (Corollary~\ref{cor:online-ov}, Proposition~\ref{prop:online-ov-upper}).
+
+\subsection{The bound is tight for independent far points}
+
+For a single close law $P$ with nonconstant $U$, consider the points~\eqref{eq:single-law-point} with $T\ll P$ and $\D{T_\U}{P_\U}>0$.
+Substitute in the half-space $\rho_q/r+\rho_u/r'\ge1/r+1/s-1$ and clear the denominator.
+This gives the entropy inequality above. For $\D{T_\U}{P_\U}=0$ that inequality holds by data processing.
+Thus the half-spaces describe the closed convex hull of the filter exponents,
 \[
    \overline{\operatorname{conv}}\,\mathcal A(P)=\mathcal L(\set{P})
 \]
@@ -105,7 +135,7 @@ For a whole family $\PcloseSet$ the filter has to work for all close laws at onc
 
 \begin{theorem}[Independent far points; informal version of Theorem~\ref{thm:compact-sharp} and Corollary~\ref{cor:adi-frontier}]
 \label{thm:informal-independent}
-If $\PfarSet=\set{P_\U\otimes P_\Q}$, then every pair in $\mathcal L(\PcloseSet)$ can be achieved by data-independent filters, and no pair outside it can be achieved by any succinct list-of-points data structure.
+With common marginals and $\PfarSet=\set{P_\U\otimes P_\Q}$, every pair in $\mathcal L(\PcloseSet)$ can be achieved by data-independent filters. In the robust regime of Section~\ref{sec:problem}, no succinct public list structure can achieve a pair outside this region.
 In particular, the best data-independent trade-off is described exactly by the hypercontractive inequalities of the close laws.
 \end{theorem}
 

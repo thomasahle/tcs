@@ -25,14 +25,14 @@ The usual solution is to arrange the filters in a tree, which only adds an $n^{o
 How do we design tests when all we know about a pair is its type?
 The key observation is almost trivial:
 \begin{quote}
-   If $i_1,\dots,i_\ell$ are uniformly random coordinates in $[d]$, then the pairs
+   If $i_1,\dots,i_\ell$ are drawn independently and uniformly from $[d]$, then the pairs
    \[(u_{i_1},q_{i_1}),\ \dots,\ (u_{i_\ell},q_{i_\ell})\]
    are i.i.d.\ samples from $\widehat P_{u,q}$.
 \end{quote}
 This holds for every fixed input, however adversarial.
 So we can treat a pair of type $P$ exactly as if it were a random sample from $P^{\otimes\ell}$, and the probability that it passes a test is a classical large-deviation question.
 
-Concretely, our tests take scores $\phi_\Q:\Q\to\R$ and $\phi_\U:\U\to\R$ and thresholds $\tau_q,\tau_u$.
+Concretely, our tests take scores $\phi_\Q:\Q\to\R\cup\{-\infty\}$ and $\phi_\U:\U\to\R\cup\{-\infty\}$ and thresholds $\tau_q,\tau_u$.
 A filter samples $\ell$ random coordinates, and the query and data tests accept when
 \[
    \frac1\ell\sum_{k=1}^{\ell}\phi_\Q(q_{i_k})\ge \tau_q
@@ -40,17 +40,16 @@ A filter samples $\ell$ random coordinates, and the query and data tests accept 
    \frac1\ell\sum_{k=1}^{\ell}\phi_\U(u_{i_k})\ge \tau_u,
 \]
 respectively.
-By Sanov's theorem, a pair of type $P$ passes both tests with probability $e^{-\ell\Rate_P(\tau_q,\tau_u)+o(\ell)}$, where
+For a fixed type $P$, the joint acceptance probability has exponential rate
 \[
    \Rate_P(\tau_q,\tau_u)
    =\inf\set{\D{R}{P}:\ \E_R[\phi_\Q]\ge\tau_q,\ \E_R[\phi_\U]\ge\tau_u}
 \]
-is the relative entropy (Kullback--Leibler divergence),
-\[
-   \D{R}{P} \;\coloneqq\; \sum_{x} R(x)\log\frac{R(x)}{P(x)}
-\]
-(finite when $\operatorname{supp}(R)\subseteq\operatorname{supp}(P)$, with $0\log 0=0$), of the cheapest way to make both averages large.
-Since all queries have the same marginal type $P_\Q$, the query test alone passes with probability $e^{-\ell\Rate_Q(\tau_q)+o(\ell)}$, where $\Rate_Q$ is defined in the same way using only the $\phi_\Q$ constraint; similarly, every data point passes its test with probability $e^{-\ell\Rate_U(\tau_u)+o(\ell)}$.
+where $\D{R}{P}=\sum_x R(x)\log(R(x)/P(x))$ is relative entropy.
+It is infinite if $R\not\ll P$, and zero-mass terms are omitted.
+Since all query types equal $P_\Q$, the query acceptance rate $\Rate_Q$ uses just the query constraint and the reference law $P_\Q$. The data rate $\Rate_U$ is analogous.
+
+Here and below rates allow vanishing threshold slack. For instance, two complementary binary scores with thresholds $1/2$ require an exact tie, impossible for odd $\ell$. Lower both thresholds by $\ell^{-1/4}$ to obtain probability $e^{-\ell\Rate_P+o(\ell)}$ for finite rate (Lemma~\ref{lem:uniform-finite-filters}).
 
 The close pair could have any type in $\PcloseSet$, and a far pair could have any type in $\PfarSet$, so we must plan for the worst case of each:
 \[
@@ -58,14 +57,16 @@ The close pair could have any type in $\PcloseSet$, and a far pair could have an
    \qquad
    \Rate_{\mathrm f}=\inf_{P\in\PfarSet}\Rate_P(\tau_q,\tau_u).
 \]
-Now we balance the costs.
-Take $K=e^{\ell\Rate_{\mathrm c}}$ filters, so that the close pair shares a filter with good probability.
-Then choose $\ell$ so that far points don't dominate the query time, $n e^{-\ell\Rate_{\mathrm f}}=e^{-\ell\Rate_Q}$, that is $\ell=\log n/(\Rate_{\mathrm f}-\Rate_Q)$.
-Plugging in, the query time is $K e^{-\ell\Rate_Q}=n^{\rho_q}$ and the space is $nKe^{-\ell\Rate_U}=n^{1+\rho_u}$ with the exponents below.
+How many filters do we need? If $\Rate_{\mathrm c}$ is finite, $K=e^{\ell\Rate_{\mathrm c}+o(\ell)}$ independent filters suffice for constant success. Now balance the two sources of query work. A probe costs one even for an empty list, and each far collision costs one further check. To make their contributions equal at exponential scale, choose
+\[
+    n e^{-\ell\Rate_{\mathrm f}}\approx e^{-\ell\Rate_Q},
+    \qquad \ell\sim\frac{\log n}{\Rate_{\mathrm f}-\Rate_Q}.
+\]
+Substituting in $Ke^{-\ell\Rate_Q}$ and $nKe^{-\ell\Rate_U}$ gives the query and space exponents below.
 
 \begin{theorem}[Score filters; informal version of Theorem~\ref{thm:score-upper}]
 \label{thm:informal-filters}
-If $\Rate_{\mathrm f}>\Rate_{\mathrm c}$ and $\Rate_{\mathrm f}>\Rate_Q$, then DNNS can be solved with exponents
+With common marginals and $\max\{\Rate_{\mathrm c},\Rate_Q\}<\Rate_{\mathrm f}<\infty$, DNNS can be solved with exponents
 \[
    \rho_q=\frac{\Rate_{\mathrm c}-\Rate_Q}{\Rate_{\mathrm f}-\Rate_Q},
    \qquad
@@ -94,7 +95,7 @@ and set the scores $\phi_\Q=\log a$ and $\phi_\U=\log b$ with the relative-entro
    \frac1\ell\sum_{k=1}^{\ell}\log\frac{dT_\U}{dP_\U}(u_{i_k})\ge \D{T_\U}{P_\U}.
 \]
 In words: each side runs a Neyman--Pearson log-likelihood test against its KL pivot, accepting a point when its sampled coordinates look more like the tilted hypothesis than the background.
-Then $\Rate_Q=d_q$ and $\Rate_U=d_u$ by Sanov's theorem, and writing $J_{\mathrm c}(a,b)$, $J_{\mathrm f}(a,b)$ for the close and far rates, the exponents become
+Then $\Rate_Q=d_q$ and $\Rate_U=d_u$ by the variational formula for relative entropy. For close and far rates $J_{\mathrm c}(a,b),J_{\mathrm f}(a,b)$ satisfying Theorem~\ref{thm:informal-filters}, the exponents become
 \[
    \rho_q=\frac{J_{\mathrm c}(a,b)-d_q}{J_{\mathrm f}(a,b)-d_q},
    \qquad
@@ -103,35 +104,32 @@ Then $\Rate_Q=d_q$ and $\Rate_U=d_u$ by Sanov's theorem, and writing $J_{\mathrm
 
 \paragraph{Independent far points.}
 The simplest case is when the far type is the independent law, $\PfarSet=\set{P_\U\otimes P_\Q}$: far points carry no information about the query.
-Then the cheapest way for a far pair to pass both tests is to tilt each side independently, so $J_{\mathrm f}=d_q+d_u$, and
+Tilting each side independently gives $J_{\mathrm f}=d_q+d_u$. For $d_u>0$ and $J_{\mathrm c}<\infty$ this yields
 \[
    \rho_q=\frac{J_{\mathrm c}-d_q}{d_u},
    \qquad
    \rho_u=\frac{J_{\mathrm c}-d_u}{d_u}.
 \]
 If moreover there is a single close law $P$, there is an even more concrete recipe.
-Pick any joint distribution $T\ll P$, and tilt towards its marginals $T_\Q$, $T_\U$.
+Pick $T\ll P$ with $T_\U\ne P_\U$, so $d_u>0$, and use its marginal tilts.
 Since $T$ itself satisfies both constraints, $J_{\mathrm c}\le\D{T}{P}$, which gives the exponents
 \begin{equation}\label{eq:single-law-point}
    \left(\frac{\D{T}{P}-\D{T_\Q}{P_\Q}}{\D{T_\U}{P_\U}},\;
          \frac{\D{T}{P}-\D{T_\U}{P_\U}}{\D{T_\U}{P_\U}}\right).
 \end{equation}
-Think of $T$ as what the planted pair ``looks like'' inside a filter.
-The planted pair looks like $T$ with probability about $e^{-\ell\D{T}{P}}$, while a random data point or query looks like the corresponding marginal of $T$ with probability $e^{-\ell d_u}$ or $e^{-\ell d_q}$.
-The more $T$ concentrates the dependence of $P$, the better the exponents.
-We write $\mathcal A(P)$ for the set of points~\eqref{eq:single-law-point} (and everything above and to the right of them), over all $T$ with $\D{T_\U}{P_\U}>0$.
-It will play a central role.
+The planted pair looks like $T$ with probability about $e^{-\ell\D{T}{P}}$, while one side alone looks like the corresponding marginal with probability about $e^{-\ell d_u}$ or $e^{-\ell d_q}$. If the first exponent in~\eqref{eq:single-law-point} is at least one, a scan suffices.
+Write $\mathcal A(P)$ for these points and everything above and to their right, including limits. The two coordinates may favor very different tilts. Section~\ref{sec:hc} shows how to combine them.
 
 \paragraph{Example, Gaussian correlations:}
-Let $P_\kappa$ be the standard bivariate Gaussian with correlation $\kappa$.
-Take $\PcloseSet=\set{P_\alpha}$ and $\PfarSet=\set{P_\kappa:-1<\kappa\le\beta}$ with $\beta<\alpha$, and use the linear scores $\phi_\Q(q)=q$ and $\phi_\U(u)=u$ (these are the log-likelihood ratios for shifting the means).
-The marginal rates are $\Rate_Q=\tau_q^2/2$ and $\Rate_U=\tau_u^2/2$, and the cheapest way to shift the mean of $P_\kappa$ to $(\tau_q,\tau_u)$ costs
+Consider the ideal Gaussian calculation with standard bivariate laws $P_\kappa$.
+Take close correlation $\alpha$ and far correlations $-1<\kappa\le\beta$, where $0\le\beta<\alpha<1$.
+Use linear scores $q,u$ and positive thresholds with $x=\tau_q/\tau_u\in[\alpha,1/\alpha]$.
+The marginal rates are $\tau_q^2/2,\tau_u^2/2$. Both mean constraints bind at every correlation under consideration (Lemma~\ref{lem:gaussian-rate}), giving
 \[
    J_\kappa(\tau_q,\tau_u)=\frac{\tau_q^2+\tau_u^2-2\kappa\tau_q\tau_u}{2(1-\kappa^2)}
 \]
-(Lemma~\ref{lem:gaussian-rate}, when $\tau_q/\tau_u$ is between $\kappa$ and $1/\kappa$).
-This is decreasing in $\kappa$, so the worst far law is $P_\beta$.
-With $x=\tau_q/\tau_u$, Theorem~\ref{thm:informal-filters} gives
+The rate decreases with $\kappa$ on $(-1,\beta]$, so the worst far law is $P_\beta$.
+Substituting in the score-filter formulas gives
 \[
    \rho_q=\frac{(1-\alpha x)^2}{1-\alpha^2}\bigg/\frac{(1-\beta x)^2}{1-\beta^2},
    \qquad
@@ -159,4 +157,8 @@ Then the filters keep sets in which an unusually large fraction of the sampled e
 The exponents of Theorem~\ref{thm:informal-filters} are exactly those of the Supermajorities algorithm of~\cite{ahle2020subsets} (Corollary~\ref{cor:supermajorities}).
 That paper also showed these exponents are optimal among data-independent algorithms when far sets are independent of the query.
 The next section explains this optimality in general.
-(When $\PfarSet$ contains \emph{correlated} laws, single-coordinate score filters are no longer optimal among data-independent algorithms: Appendix~\ref{sec:di-correlated} gives a uniform binary example where every single-coordinate filter is trivial yet a $2$-coordinate XOR filter achieves arbitrarily small exponent $\rho\to 0$, and characterizes the exact data-independent correlated-far frontier via a multi-letter hierarchy that collapses to $k=1$ when far points are independent.)
+For \emph{correlated} far laws, a uniform binary example in
+Appendix~\ref{sec:di-correlated} makes every single-coordinate filter
+trivial while a two-coordinate XOR filter achieves $\rho\to0$.
+That appendix also characterizes the data-independent frontier under
+the full-scan convention of Theorem~\ref{thm:di-multiletter}.

@@ -1,0 +1,993 @@
+% Non-list models. All coin tapes are independent of the input.
+\clearpage
+\section{Adaptive cell probes}\label{sec:adaptive-probes}
+
+A probe can read an arbitrary function of the database. Its value can
+decide the next address. How much of our lower bound survives?
+Here the required output is the \emph{index} $I$. This convention
+matters when writing out the answer would itself take several words.
+Write $u_0=\min\{u:(0,u)\in\mathcal A_{\mathrm{DD}}\}$. Under
+\eqref{eq:robust-size}, if a hard mixture exists, $k$ adaptive probes
+to cells of $n^{o(1)}$ bits require
+\[
+                       S\ge n^{1+u_0/k-o(1)}
+\]
+cells for any fixed $k\ge1$. This holds even with $o(n\log n)$ bits
+available without probing. For one probe we give exact formulas
+with $o(n)$ free bits and with none. The former gives exponent
+$1+u_0$ for convex families. The latter can be arbitrarily larger,
+even for one pair of laws. Neither direction requires a list representation.
+With near-linear space and vanishing error, one read saves
+$n\log_2 n$ directory bits to leading order for every convex promise
+with a hard mixture. Theorem~\ref{thm:transposition} gives the precise
+saving at any constant expected read budget.
+
+We use cell sampling as in~\cite{panigrahy2010lower}. The main step
+is to add each probed cell to the sample and bound the resulting
+change in the likelihood of one row. For comparison,
+\cite[Theorems 1.3 and 1.4]{andoni2017optimal} give the sharp
+one-probe exponent for random Hamming search and the same exponent
+for two probes in the decision problem with $o(\log n)$-bit words.
+Our bound for two probes is weaker in that regime.
+
+\subsection{What can the next cell reveal?}
+
+Use the planted experiment of Theorem~\ref{thm:succinct-product-lower}.
+Thus $M=(X_1,\ldots,X_n)$ has independent rows of law $\mu=P_X$,
+$I$ is an independent uniform index and $Y$ comes from $X_I$ through
+the channel of $P$, with marginal $\nu$. Before choosing $I$, prepare
+$S$ cells $Z_a$ of $w$ bits each and public information $G$ including
+all query coins. Write $W=w\log 2$ and $B=I(M;G)$ in nats. The query
+sees $Y,G$, computes freely, and probes only this array. It may
+combine all returned bits. A free directory of $b_0$ bits, together
+with independent coins, gives $B\le b_0\log 2$. Use $\theta=1/r,\phi=1/s$,
+$\alpha=\theta+\phi-1>0$, $\beta=1-\phi$ and $\gamma=1-\theta$
+as in Appendix~\ref{sec:lower-bounds}.
+
+\begin{theorem}[Adaptive cell sampling]\label{thm:adaptive-sampling}
+Let $p$ be the probability of returning $I$ within $k\ge1$ probes.
+For every $(r,s)\in\HC(P)$ as above, $b>0$ and $0<\lambda\le1$, put
+$R_b=(e^b-1)/b$. Then
+\begin{equation}\label{eq:adaptive-cells}
+ p\le \frac{R_b}{n}+\frac{B+\lambda SW}{nb}
+       + k R_b^\beta\left(\frac{W}{nb}\right)^\phi
+                          \left(\frac S{\lambda^{k-1}}\right)^\gamma .
+\end{equation}
+At $\lambda=1$ omit the last term, even without a norm pair.
+For up to $m$ candidate indices replace the first term by $R_bm/n$.
+For predicting a fair bit attached independently to each row and ignored
+by the channel, use $R_b/2$.
+\end{theorem}
+
+\begin{proof}
+Truncate at $k$ and cache repeated addresses. In a reference experiment
+generate the same build, but feed the channel a fresh $X\sim\mu$
+independent of $M,G,Z,I$. In the planted experiment $X=X_I$.
+At a fixed set of addresses $A$ let $h=(G,A,Z_A)$ and
+\[
+  r_h(i,x)=\frac{\Pr[X_i=x\mid X_{<i},G,Z_A]}{\mu(x)},\qquad
+  H_b(r)=\frac1b\int_0^b\min(r,e^t)\,dt .
+\]
+On observing $h,I,X_{<I},X,Y$ the likelihood ratio of planted to
+reference is $r_h(I,X)$. The preceding database rows are used only
+in the proof. The function $H_b$ is concave, $H_b(1)=1$ and
+$0\le H_b(r)\le\min(r,R_b)$. Also $r\log r+bH_b(r)$ is convex.
+Indeed $H_b''=-1/(br)$ on $(1,e^b)$ and zero elsewhere, with
+continuous first derivative for $r>0$.
+
+\paragraph{Initial sample.}
+Include each address in $A$ independently with probability $\lambda$,
+independently of both experiments. With reference expectation $\E_\circ$,
+convexity and the chain rule in row order give
+\[
+  1-\E_\circ H_b(r_h(I,X))
+  \le \frac1b\E_\circ[r_h(I,X)\log r_h(I,X)]
+  =\frac{I(M;G,A,Z_A)}{nb}\le\frac{B+\lambda SW}{nb}.
+\]
+
+\paragraph{One cell.}
+Given a fixed state $h$, adjoin cell $a$ to form $h^+$ and put
+\[
+ f_{h,a}(i,x)=\E[H_b(r_h(i,x))-H_b(r_{h^+}(i,x))\mid h].
+\]
+This averages over the preceding rows and the new word in the build.
+For $\tau=\mathrm{Unif}([n])\otimes\mu$ we have
+\begin{equation}\label{eq:adaptive-loss}
+    0\le f_{h,a}\le R_b,\qquad
+    \E_\tau f_{h,a}\le\frac{I(M;Z_a\mid h)}{nb}\le\frac W{nb}.
+\end{equation}
+Indeed, first fix $i,x$ and the preceding rows. The new ratio has
+conditional mean equal to the old one. Thus the loss is nonnegative
+and bounded by the increase in expected $r\log r$ divided by $b$.
+Averaging the increase over $x\sim\mu$ and the preceding rows gives
+$I(X_i;Z_a\mid X_{<i},h)$. Sum in $i$.
+
+\paragraph{The path.}
+Let $P_j$ be the first $j$ addresses on the actual lookup. At step $j$
+evaluate the ratio at the state for $A\cup P_j$ using the formula
+for a \emph{fixed} set. This remains the likelihood ratio including
+the sample and the path, since for fixed $Y$ the path condition is
+determined by the observed words and $G$ and occurs in both laws.
+In the reference experiment, given the state, the path so far and
+$Y=y$, the build therefore has its law given just the fixed state.
+Independently, $(I,X)$ has its reference law given $y$. The conditional
+expected loss at the next probe $a$ is
+$F_{h,a}(y)=\E_\circ[f_{h,a}(I,X)\mid Y=y]$ with $h,a$ held fixed.
+By~\eqref{eq:adaptive-loss} and Lemma~\ref{lem:hc-tensorization},
+\[
+   \int_C F_{h,a}\,d\nu\le R_b^\beta(W/(nb))^\phi\nu(C)^\theta .
+\]
+
+To evaluate the loss at step $j$, fix the build and the query.
+Adjoining the first $j-1$ distinct addresses to the sample has the
+same law as conditioning the sample to contain them. For an independent
+sample state $h$ let $C_a(h)$ consist of queries reaching probe $j$
+with all earlier probes in the sample and next address $a$. One can
+determine these sets from $h$ by simulation. Write $\E_*$ for expectation
+over the build and independent sample multiplied by $\lambda^{-(j-1)}$.
+Then $\E_*\sum_a\nu(C_a(h))\le1$ by the containment probability.
+By the same identity and H\"older, the expected loss at step $j$,
+counting zero after stopping, is
+\[
+   \E_*\sum_a\int_{C_a(h)}F_{h,a}\,d\nu
+     \le R_b^\beta(W/(nb))^\phi(S\lambda^{-(j-1)})^\gamma .
+\]
+At termination the reference expectation of $H_b$ is at most
+$1-p+R_b/n$. On failure use $H_b(r)\le r$, and on success use
+$H_b(r)\le R_b$ and independence of the reference index.
+For the two variants the reference success bounds are $m/n$ and
+$1/2$, respectively, using the label in the channel input $X$.
+Sum the losses. If $\lambda=1$ the state never changes.
+\end{proof}
+
+\begin{corollary}\label{cor:adaptive-dnns}
+Assume the hypotheses on the families and dimension in
+Theorem~\ref{thm:dd-lower} and $\mathcal W\ne\varnothing$.
+Suppose $B=o(n\log n)$ on its block experiments, $w=n^{a+o(1)}$
+with $0\le a<1$, and the probability of a correct index within
+$k$ probes is bounded below on valid inputs. For fixed $k\ge1$,
+\[
+                S\ge n^{(1-a)(1+u_0/k)-o(1)} .
+\]
+For $w=n^{o(1)}$ and $D_n=SW/(n\log n)$, a growing cap satisfies
+$k=\Omega(\log n)$ if $D_n=O(1)$ and $u_0>0$, and
+$\liminf k\log D_n/\log n\ge u_0$ if $D_n\to\infty$.
+\end{corollary}
+\begin{proof}
+On each block experiment take a common norm pair. The promise holds
+with probability $1-o(1)$, and $u_0$ is the supremum of $\alpha/\gamma$
+over these choices, with empty supremum zero, by
+Proposition~\ref{prop:dd-halfspace}. For fixed $k$ take
+$\lambda=\min(1,n/(SW))$ and $b\to\infty$ with $B/n=o(b)$,
+$b=o(\log n)$. The first two terms in~\eqref{eq:adaptive-cells}
+vanish, so $\lambda<1$ eventually. The remaining term is
+$n^{-\alpha(1-a)+o(1)}(SW/n)^{k\gamma}$. This proves the claim,
+including $u_0=0$ by the full-memory bound.
+
+For both remaining claims it suffices to consider subsequences with
+$k=o(\log n)$. Use $b=\eta\log n$ for any small $\eta>0$, then
+$\lambda=\min(1,\delta/D_n)$ with $\delta>0$ small compared with
+$\eta$ and the success probability. The last term must be bounded
+below, hence
+\[
+     (\alpha-\beta\eta)\log n
+              \le k\gamma\log\max(1,D_n)+o(\log n).
+\]
+Let $\eta\downarrow0$. In particular a sublogarithmic expectation
+in linear space with logarithmic words and $u_0>0$ is impossible
+by Markov's inequality.
+\end{proof}
+
+\subsection{An exact one-probe formula}\label{sec:one-probe}
+
+With one probe the address can depend only on the query and the
+free directory. The difficulty is to learn from a short description
+which coordinates are informative, before reading a single word.
+
+For a joint law $P$ put $s(P)=s^*(Q;U)$ as in
+Proposition~\ref{prop:sdpi-endpoints}, with value zero on products.
+For a compact family $\mathcal C$ write
+$[\mathcal C]_m=\operatorname{conv}\{P^{\otimes m}:P\in\mathcal C\}$.
+Use the convention $1$ for an empty infimum in
+\[
+   s_m=\inf_{W\in\mathcal W([\PcloseSet]_m,[\PfarSet]_m)}
+                                  \max_w s(P_w) .
+\]
+The lifted families are disjoint for all large $m$, since empirical
+laws of their draws concentrate near the respective original families.
+Dropping a position projects a mixture and cannot increase $s(P)$.
+Indeed use the same tilt on the retained query letters and project
+the row output. Thus $s_\infty=\lim_m s_m$ exists by monotonicity.
+
+For a fair sign paired with itself or its negative versus independent
+fair signs, $s_1=0$ by equal mixing, but $s_2=1$. Indeed $U_1U_2=Q_1Q_2$
+in each atom. This bit must vary in some atom, or equality would persist
+under the far mixture. Tilting the common bit gives contraction one.
+\pagebreak[3]
+
+\begin{theorem}[One probe]\label{thm:one-probe}
+Under the family and dimension assumptions of
+Corollary~\ref{cor:adaptive-dnns}, with $o(n)$ free directory bits,
+shared coins and success $1-o(1)$, the optimal exponent of the
+number of cells for one probe and a choice of $w=n^{a+o(1)}$ bits
+per cell, $0\le a<1$, is
+\[
+                         (1-a)/s_\infty .
+\]
+For convex families this equals $(1-a)(1+u_0)$, even at constant
+success. Computing the address can cost polynomial time. We charge only probes.
+\end{theorem}
+
+\begin{proof}
+\emph{Lower bound.}
+Use $m=d$. A lifted mixture exists by taking products of an original
+one, with independent labels in each position. Take one with
+$s(P_w)\le s_d+o(1)$ for every atom. Choose a single atom at random
+and run the planted experiment with that law on whole words.
+Averaged over the atom, the close law is a mixture of $d$th powers
+of close laws and each other pair has the analogous far law.
+The original Hoeffding bound therefore gives validity with probability
+$1-o(1)$. Fix an atom $P$ achieving this.
+
+Use the empty initial sample and $b\downarrow0$ slowly with
+$B/(nb)=o(1)$ and $1/b=n^{o(1)}$. Let $J=J(G,Y)$ be the one address,
+adding a dummy probe if needed. By the proof of
+Theorem~\ref{thm:adaptive-sampling} before applying hypercontractivity,
+\[
+         1-o(1)\le R_b/n+B/(nb)+\E_\circ f_{G,J}(I,X).
+\]
+Thus the randomized test $f_{G,J}(I,X)/R_b$ accepts with probability
+$1-o(1)$ in the reference experiment. Resample $J$ independently
+given $G$. By~\eqref{eq:adaptive-loss} the test now accepts with
+probability at most $W/(nbR_b)=n^{a-1+o(1)}$. Binary data processing
+gives
+\[
+  (1-a-o(1))\log n\le I_\circ(I,X;J\mid G)=I_\circ(X;J\mid G)
+       \le s(P)I_\circ(Y;J\mid G)\le(s_\infty+o(1))\log S .
+\]
+Indeed the test costs at least $(1-a-o(1))\log n$ in divergence
+between the two laws. The coefficient applies to each posterior of
+$Y$ given $G,J$ since the fresh pair is independent of $G$.
+
+\paragraph{Upper bound for convex families.}
+Put $s_*=\inf_{W\in\mathcal W}\max_w s(P_w)=1/(1+u_0)>0$.
+Indeed the slope proof in Proposition~\ref{prop:sdpi-endpoints}
+uses $\theta=1-\eta\phi$ for all small enough $\phi>0$ when
+$\eta>\max_w s(P_w)$ and $\eta<1$, simultaneously for finitely
+many atoms. Conversely $\phi s(P_w)\le1-\theta$ for every common
+norm pair. Positivity follows by compactness. The coefficient is
+lower semicontinuous since one can use strictly positive fixed tilts
+of the query marginal and both divergences are continuous where
+the denominator is positive. Such tilts suffice by smoothing. A
+sequence of mixtures with maximum tending to zero, reduced by
+Carath\'eodory, would give a mixture of products.
+
+Fix $0<g<s_*$. We first choose finitely many strictly positive
+continuous tests $A_j(p,y),F_j(p,x)$ on a probability vector $p$
+of row letters and the respective symbols. Require $\E_p F_j=1$.
+With a suitable fixed distribution of $j$, for some $c>0$,
+\begin{equation}\label{eq:one-probe-tests}
+ \E_{T,j}\big[A_j\log F_j-g(A_j\log A_j-A_j+1)\big]\ge c
+\end{equation}
+whenever a law $T$ on $(p,x,y)$ satisfies $T_{xy}\in\PcloseSet$ and
+$\E_T[p\otimes\delta_y]\in\PfarSet$, allowing sufficiently small
+fixed TV errors.
+
+To prove this, suppose that at some feasible $T$ every single test
+has nonpositive payoff. Conditional on almost every $p$, this holds
+for every positive vector $A(y)$ and $F(x)=h(x)/\E_p h$. Otherwise
+use a violating rational vector pair on a positive-measure set of
+states and constant ones elsewhere. Approximate that indicator in
+$L^1$ by continuous functions in $[0,1]$, interpolating the vectors
+before normalization. Boundedness and positivity preserve a strict
+violation. Take countably many rational tests, then limits.
+With $A=1$, optimizing $h$ gives $T_{x\mid p}=p$. With
+$\E[A(y)\mid p]=1$, optimizing again by the variational formula for
+divergence gives $s(T_{xy\mid p})\le g$. These conditional laws
+give a forbidden mixture, using Carath\'eodory on the compact image
+$(P,P^\otimes)$ of the sublevel $s(P)\le g$.
+Thus each feasible $T$ has a positive test. Finitely many suffice
+by weak compactness. Their expectation vectors have compact convex
+image disjoint from the nonpositive orthant. Strict separation
+gives the common probabilities on tests. Compactness also gives
+the stated robustness. All fixed grids can use rational tables,
+rounding before normalizing and leaving a strict margin.
+
+\paragraph{One string per cell.}
+Shorten the words to $D=O(\log n)$ independent uniform positions
+with replacement as in Corollary~\ref{cor:public-matching}, using
+a sufficiently large constant for the fixed errors above. On a
+string of $L=O(\log n)$ position--test pairs $(i,j)$ start with
+row weights $w_v=1/n$ and cap $R=n^{-a}(\log n)^{-8}$. At each step use
+\[
+  p_i=\sum_v w_v\delta_{X_{vi}}+
+            (1-\sum_v w_v)\frac1n\sum_v\delta_{X_{vi}},\qquad
+  w_v\gets\min\left\{R,\,\frac{w_v F_j(\widehat p_i,X_{vi})}{1+\sigma}\right\}.
+\]
+Here $\sigma>0$ is small, and $\widehat p_i$ is an estimate on a
+fixed fine grid. With sufficiently accurate estimates the sum of
+the weights never exceeds one, since
+$\E_{p_i} F_j(\widehat p_i,\cdot)\le1+\sigma$.
+Save every index reaching $R$, at most $L/R$ in total, together
+with its shortened word for verification. Cap storage there even
+on failure of the estimates. The cell needs
+$O((L/R)\log n)=n^{a+o(1)}$ bits. Verify by a fixed separator
+of the two disjoint compact sets on the shortened words.
+
+The directory contains $\lceil nR(\log n)^3\rceil$ independent
+uniform shortened rows with replacement. This costs $o(n)$ bits.
+Estimate the three sums in $p_i$ by sample averages of
+$n w_v\delta_{X_{vi}}$, $n w_v$ and $\delta_{X_{vi}}$, then round
+to the closest grid point. For any fixed prefix of positions, tests
+and grid points ending with total weight at most one, $n w_v$ on a
+uniform row has second moment at most $nR$. Bernstein bounds the
+probability of any fixed constant error by $\exp(-\Omega(\log^3 n))$.
+There are $\exp(O(\log n\log\log n))$ possible prefixes, so all
+estimates are accurate simultaneously with high probability.
+Induct from the empty prefix. This also shows how the query computes
+them using the directory alone.
+
+\paragraph{Choosing the string.}
+At each prefix use as base law $Q$ a uniform position $i$ and an
+independent test $j$. In the analysis bias it to $Q'=QA_j/Z$ using
+$A_j=A_j(\widehat p_i,y_i)$ and $Z=\E_Q A_j$. Write $k=\D{Q'}{Q}$.
+For the target word $x$, the empirical law of $(\widehat p_i,x_i,y_i)$
+satisfies the relaxed constraints of~\eqref{eq:one-probe-tests}.
+Indeed the unrounded far average mixes the empirical laws of the rows
+with a common set of coefficients, each at most $R+1/n$. Use convexity
+of the far family and the vanishing weight of the target.
+Since $\E_Q[A_j\log A_j-A_j+1]=Zk+Z\log Z-Z+1$, for small $\sigma$
+the expected log factor on the target is at least $gk+c'$ for a
+fixed $c'>0$.
+
+Fix $\delta>0$ and put $h=(1-a+2\delta)/g$. Use $Q'$ until cumulative
+conditional divergence reaches $h\log n$, then $Q$. Choose
+$L=C\log n$ with $Cc'>1-a+2\delta$. The sum of conditional means
+of the target log factors before switching is at least
+$(1-a+2\delta)\log n$, including when no switch occurs. Increments
+are bounded. Azuma gives a sum exceeding $\log(nR)$ with high
+probability, so the target is saved. Likewise the log density of
+this string law against $Q^{\otimes L}$ is at most $(h+\delta)\log n$
+with high probability, since its predictable sum is at most
+$h\log n+O(1)$.
+
+Prepare $\lceil n^{h+2\delta}\rceil$ independent public base strings.
+Read the first cell whose independent uniform mark is at most its
+density ratio times $n^{-h-\delta}$. The query computes the ratio
+from the directory and the string. Clipping loses an $o(1)$ fraction
+of the acceptance mass by the log density bound. Thus exhaustion is
+unlikely and the chosen law differs from the desired one by $o(1)$
+in TV. Let $\delta\downarrow0$ and $g\uparrow s_*$ slowly. This
+proves the convex result with the converse of
+Corollary~\ref{cor:adaptive-dnns}.
+
+\paragraph{Arbitrary compact families.}
+For fixed large $m$ use the convex construction on the lifted problem.
+Each shortened position now samples $m$ original positions independently
+with replacement. The law on each pair is the $m$th power of its
+empirical law, with TV error at most $m\epsd$ before sampling.
+Apply Hoeffding as before and increase $m$ sufficiently slowly.
+This gives exponent $(1-a)/s_\infty$, as required.
+\end{proof}
+
+\paragraph{Why exactly one probe matters.}
+Let a query letter have $h$ independent fair bits, for fixed $h$.
+The close law copies one of the $h$ bits to the row. Any of the $h$
+laws is allowed, and the far law is the independent product.
+With $n^{o(1)}$-bit words, $o(n)$ free bits and vanishing error the
+one-probe exponent is $h$. Indeed a lifted single atom can choose the copied field
+uniformly once for the whole word. Its reverse contraction is at
+most $1/h$. Under a query tilt the row law is the average of the
+$h$ field marginals. By convexity its divergence is at most their
+average divergence, bounded by $1/h$ of the total by independence
+in the reference law.
+
+Conversely each field alone has one-probe exponent one by the
+convex result. Take the Cartesian product of these tables, storing
+the $h$ component cells together and checking their candidates with
+independent sketches. With one table per field,
+$h$ probes suffice at space exponent one. Guessing just one field
+gives success at least $1/h-o(1)$ at that same exponent.
+
+With $o(n\log n)$ free bits even one probe suffices at exponent one.
+Choose $D=\lceil(1+\eta)\log_2 n\rceil$ uniform positions with replacement
+and send the set of occupied row signatures in $\eta n\log_2 n+O(n)$ bits.
+Read a representative at the rank of a signature within $\tau D$
+mismatches of any query field. The target qualifies with high probability.
+Each other row passes each field with probability at most
+$2^{-D(1-h_2(\tau)-o(1))}=o(1/n)$ by the binary type bound, where $h_2$
+is binary entropy in bits. Take $\tau$ small given $\eta$, then let $\eta$
+decrease slowly.
+
+In the reverse problem each row has the $h$ fields. With $o(n)$ public
+bits and vanishing error, one copy requires work exponent $1-1/h$
+by Theorem~\ref{thm:transposition} below. With $h$ copies, use one
+signature table per field, probing signatures within the same mismatch
+tolerance. The binary type bound gives $n^{o(1)}$ probes and expected
+entries as $\eta,\tau$ vanish slowly. The close family is nonconvex.
+
+\subsection{When no hard mixture exists}
+
+The assumption $\mathcal W\ne\varnothing$ has a simple computational meaning.
+
+\begin{proposition}\label{prop:bounded-targets}
+For disjoint compact families on finite alphabets, $\mathcal W$ is
+empty if and only if at some fixed positive tolerance, in every dimension, the number
+of indices in a database that can be the answer to at least one
+valid query is bounded by a constant. In that case a deterministic one-pass
+algorithm retains a constant number of rows containing all possible
+answers, in $O(nd)$ time.
+\end{proposition}
+
+\begin{proof}
+If there is a mixture, generate one query for each row as in
+Theorem~\ref{thm:dd-lower}. For growing dimension in its robust regime
+the expected fraction of possible indices tends to one.
+
+Conversely suppose there are arbitrarily large matrices of laws
+$P_{ij}=\mathcal L(X_i,Y_j)$ on a common probability space with
+the diagonal approaching $\PcloseSet$ and all other entries approaching
+$\PfarSet$. Possible rows and their respective queries give this
+by taking one uniform coordinate. Round the diagonal entries and
+color each edge $i<j$ by the pair of rounded entries $(P_{ij},P_{ji})$.
+At any fixed precision finite Ramsey and pigeonhole give arbitrarily
+large submatrices with one diagonal color and one edge color.
+Let precision increase and pass to a subsequence of sizes $2^l$.
+The diagonal converges uniformly to $C\in\PcloseSet$, the entries
+above and below it to $F^+,F^-\in\PfarSet$, respectively.
+
+These last two limits agree. For a fixed letter pair let
+$v_i=\mathbf1_{\{X_i=x\}}$ and $z_i=\mathbf1_{\{Y_i=y\}}$ in $L_2$.
+At a split of a dyadic interval into left and right halves $A,B$,
+the difference between the two cross averages is bounded by
+\[
+ |\langle\bar v_A,\bar z_B\rangle-\langle\bar v_B,\bar z_A\rangle|
+       \le\|\bar v_A-\bar v_B\|_2+\|\bar z_A-\bar z_B\|_2 .
+\]
+Here bars denote averages. Over the $l$ levels the sum of the
+level means of the first squared norm is at most four. It telescopes
+as four times the increase in mean squared norm of the dyadic
+averages. The same holds for the second, so some split has right
+side at most $4/\sqrt l$. Thus $F^+=F^-$.
+At a sample outcome form the empirical law $P$ over the retained
+diagonal pairs. Then $\E P$ is the diagonal average, whereas
+$\E P^\otimes$ averages the full matrix. Compactness of the convex
+hull of $(P,P^\otimes)$ gives a hard mixture in the limit.
+
+Hence if no mixture exists some matrix size $K+1$ is impossible
+at a fixed tolerance $\eta>0$, even for arbitrary random variables.
+Work at tolerance $\eta/4$. Whenever we have $K+1$ rows, compute
+their joint letter law and round to TV error $\eta/8$. For each index
+test whether a query letter drawn conditionally on the tuple can
+meet its constraints at tolerance $\eta/2$ on this rounded law,
+using a finite net of kernels with error $\eta/8$ at every tuple.
+Every possible index passes. If all pass, draw their kernels
+independently on the same rounded tuple, contradicting the matrix
+bound. Discard one failing row. These finite tests can be tabulated
+and each pass over a tuple costs $O(d)$. Retain the final rows
+with their indices. Even zero probes suffice with $O(\log n)$ free
+bits by keeping their indices and letters on $O(\log n)$ public
+random positions for verification.
+\end{proof}
+
+\subsection{An address computed from the query alone}\label{sec:ordinary-address}
+
+Without a directory the address can only use what the query
+reveals about the mixture label, even if the decoder learns the label
+from the cell. This changes the ratio in Theorem~\ref{thm:one-probe}.
+
+Allow a random joint law $V$ on the block alphabets
+$\U^m\times\Q^m$, with $(X,Y)$ drawn from $V$. Require
+$\E V\in[\PcloseSet]_m$ and $\E V^\otimes\in[\PfarSet]_m$.
+The distribution of $V$ need not have finite support. Put
+\[
+ c_m=\inf_V\ \sup_{J\leftarrow Y}\frac{I(J;X\mid V)}{I(J;Y)},
+ \qquad c_\infty=\lim_m c_m ,
+\]
+over finite channels from $Y$ alone with positive denominator,
+with empty supremum zero. Products give admissible laws at every
+$m$. Projection cannot increase the ratio for a channel on the
+retained positions. Merging identical projected laws has no effect.
+Thus $c_m$ is nondecreasing.
+
+\begin{theorem}[One probe without free bits]\label{thm:ordinary-address}
+Under the hypotheses of Theorem~\ref{thm:one-probe}, replacing the
+free directory by no data-dependent bits, the optimal exponent
+of the number of cells is $(1-a)/c_\infty$.
+\end{theorem}
+
+\begin{proof}
+Take $m=d$ and a mixing law within $o(1)$ of optimal. As in
+Theorem~\ref{thm:one-probe}, planting conditionally on $V$ gives
+validity with probability $1-o(1)$ on average. Fix coins with
+mean success $1-o(1)$. For cell $j$ and row $i$ write $t_{ij}(V,x)$ for the TV
+distance between the cell laws given $(V,X_i=x)$ and given $V$.
+For $f_j(V,x)=n^{-1}\sum_i t_{ij}(V,x)^2$, Pinsker and independence
+of rows give, at each $V=v$,
+\[
+ \E[f_j(V,X)\mid V=v]\le\frac1{2n}\sum_i I(X_i;Z_j\mid V=v)
+                         \le \frac{w\log 2}{2n}.
+\]
+Replacing the cell by an independent draw at the chosen address
+$J=J(Y)$ given $V$ leaves success at most $1/n$. The change is
+bounded by $\E t_{IJ}(V,X)\le\sqrt{\E f_J(V,X)}$, since $I$ is
+independent of the planted $(V,X,Y)$. Thus the randomized test
+$f_J$ accepts with probability $1-o(1)$, falling to at most $n^{a-1+o(1)}$
+upon resampling $J$ independently given $V$. Binary data
+processing yields
+\[
+       (1-a-o(1))\log n\le I(J;X\mid V)
+                    \le(c_\infty+o(1))\log S .
+\]
+
+For the upper bound use disjoint convex families first. In
+\eqref{eq:one-probe-tests} take $0<g<c_1$ and
+require $A=A(y)$ independent of $p$. We verify this restriction.
+For a positive vector $A$, put $u=\E[A\mid V,X]$, $v=\E[A\mid V]$,
+$z=\E A$. The supremum for fixed mixing law equals
+\[
+          \sup_A\frac{\E[u\log(u/v)]}{\E[A\log(A/z)]}.
+\]
+Indeed sum numerator and denominator over the output probabilities
+of a channel, smoothing zeros. Conversely a binary channel with
+one output of probability $\delta A(y)$ contributes $\delta$
+times both terms there and $O(\delta^2)$ on the complement.
+
+If every test has nonpositive payoff at a feasible $T$ in the proof
+of~\eqref{eq:one-probe-tests}, then $A=1$ gives $T_{x\mid p}=p$
+as before. Thus $V=T_{xy\mid p}$ is admissible. For fixed $A$ the
+best normalized $F(p,x)$ is $u/v$ and the reward $\E[A\log F]$
+equals the numerator above. The optimizer is bounded between
+positive constants and can be approximated in $L^1$ by continuous
+functions within those bounds, then normalized. Scale $A$ so
+$z=1$. Nonpositive payoff now contradicts $g<c_1$. The same
+argument at $g=0$ works without assuming positivity of $c_1$,
+since zero ratio forces conditional independence by taking $J=Y$,
+contradicting disjointness.
+
+As before, compactness and separation give a finite random test
+with a uniform positive margin. At $g=0$ this also proves $c_1>0$.
+Indeed at every mixing law use $p=V_X$. The reward of each test
+is at most its displayed numerator, hence at most the channel
+supremum times a fixed bound on the denominator.
+Use the same weight updates with $p_i$ computed from all rows.
+The query evaluates the string likelihood from $Y$ alone, so no
+sampled rows are needed. Lifting and diagonalizing as in
+Theorem~\ref{thm:one-probe} proves the result.
+\end{proof}
+
+\subsection{One directory word can change the exponent}
+
+A nonadaptive query specifies its addresses from the query and
+independent coins. It can stop early and decode the words jointly.
+
+\begin{theorem}\label{thm:two-read-gap}
+For every fixed integer $K\ge2$ there are singleton close and far
+laws with common marginals on a $12\times6$ alphabet for which,
+under~\eqref{eq:robust-size}, $\epsd\to0$ and $\epsd\log n\to0$,
+the following hold with $O_K(\log n)$-bit words and success $0.99$.
+\begin{itemize}
+  \item Two adaptive probes suffice in $O_K(n)$ words.
+  \item The optimal space for one probe is $n^{K+o(1)}$ words.
+  More generally, $k$ nonadaptive probes require
+  $n^{1+(K-1)/k-o(1)}$ words for fixed $k$. In linear space their
+  worst-case expected number is $\Omega(\log n)$.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+Write $p=1/K$, $r_0=2^{-K}$ and $\xi=1/K^2$.
+The query is $(V,Z)$, with $Z$ a fair sign and $V$ independently
+a fair sign with probability $r_0$, blank otherwise.
+The row is $(A,B,C)$ with a bit $A$, a sign $B$ and a possibly
+blank sign $C$. In the close law copy $Z$ to $C$ with probability
+$p$, leaving $C$ blank otherwise. Independently, if $V$ is blank,
+take $A=0$ and draw $B$ fairly. Otherwise $B=V$ and $A$ is
+Bernoulli with mean $\xi$. Call $A=1$ marked, of mass $q=r_0\xi$.
+In the far law redraw each marked $B$ and each nonblank $C$ as
+independent fair signs.
+
+\paragraph{The first read.}
+Let $H$ be the marked positions of the first row, whether or not
+it is the target. Its density is $q\pm\epsd$. Discard a row if
+more than $2\epsd d$ of its marked positions outside $H$ disagree
+in $B$ with the first row. The target survives. Indeed its marked
+positions require $B=V$ with $V$ nonblank, and the first row
+off $H$ requires $B=V$ whenever $V$ is nonblank, each with at most
+$\epsd d$ exceptions by the promise.
+
+On $H$ replace blank $V$ by a fixed sign. The target disagrees
+with the query there in a fraction at most $2\epsd/(q-\epsd)$,
+since $H$ has at most $\epsd d$ blank queries and the target
+agrees on nonblanks up to $\epsd d$ errors. A surviving far row
+has at least $(q/2-\epsd)d$ marked disagreements with nonblank $V$,
+at most $3\epsd d$ of them off $H$. Its mismatch fraction on $H$
+is thus at least $(q/2-4\epsd)/(q+\epsd)$.
+
+The first word stores membership in $H$ at $C_K\log n$ public
+uniform positions drawn independently with replacement.
+Use the first $D=\lceil\log_2 n\rceil+9$ members. For large
+enough $C_K$ exhaustion is unlikely. These are independent uniform
+draws from $H$ conditional on the membership pattern. Store one
+surviving index per $D$-bit $B$ signature, breaking ties arbitrarily.
+The second probe reads the entry for the query's $V$ signature.
+The target matches with probability $1-o(1)$ and each surviving
+far row matches with probability at most
+$(1/2+O_K(\epsd))^D\le (1+o(1))/(512n)$. Thus the union bound
+gives success above $0.99$. Replacing the nine extra bits by
+$\lceil\log_2\log n\rceil$ gives vanishing error in $n^{1+o(1)}$
+words, still with one directory word.
+
+\paragraph{One read.}
+Without the mask, use the query's $Z$ signs at
+$D=\lceil(1+\delta)K\log_2 n\rceil$ independent uniform positions.
+Store one row per address having at least $(p-\tau)D$ nonblank
+$C$ signs there, all agreeing with that address. The target qualifies
+with high probability. Conditional on the nonblank pattern of a far
+row, each such sign agrees independently with probability
+$1/2+O_K(\epsd)$. For sufficiently small $\tau>0$ the collision
+probability per row is $o(1/n)$. Let $\delta\downarrow0$ slowly.
+
+\paragraph{Why a fixed probe order is expensive.}
+Use the hard mixture whose label records $A$, the value of $B$
+if unmarked, and whether $C$ is blank. The label is a function of
+the row. Taking the product of the conditional marginals yields
+exactly the far law. Draw the labels independently over positions,
+then independent rows conditionally on the label word, and plant a
+query as usual. The original concentration bound applies.
+
+For this experiment \eqref{eq:adaptive-cells} holds with $G$ just
+the coins, using the norm pair of the \emph{unconditional} close
+law, and replacing $R_b^\beta$ by one. To see this, fix all coins
+and condition the likelihood calculation on the label word. Ignore
+early stops when adjoining prescribed cells, while retaining the
+actual output. For fixed sample $A'$ and next cell $j$ the query
+set in the containment calculation depends only on $A',j$ and the
+probe number. Thus before applying the norm inequality average
+$f_{h,j}$ in~\eqref{eq:adaptive-loss} over the build given the
+label word. The conditional mean bound persists and the averaged
+function is at most one pointwise, since $H_b(r_h)\le r_h$ and
+the posterior density averages to one. As the label is determined
+by the row, the function now depends only on the row and the
+independent index. Apply the unconditional norm bound, then the
+same containment identity and H\"older.
+
+\paragraph{The contraction coefficient.}
+The reverse entropy contraction from the query to the row is $p$. The erasure $Z\to C$ has coefficient $p$. For $V\to B$
+identify a blank with zero and put $m=K+1$. Then
+\[
+    \E e^{mtV}=1-r_0+r_0\cosh(mt)\le(\cosh t)^m ,
+\]
+since the two extremes of a sum of $m$ fair signs have mass
+$r_0$ in total and the rest is symmetric. Under a tilt $R$ of $V$,
+the output bias is $b=\E_R V$. Thus $\D{R}{P_V}\ge
+m\sup_t\{tb-\log\cosh t\}$, which is $m$ times the divergence
+of the output sign from fair. To include $A$, reveal an
+independent coin of mean $\xi$. On heads also reveal whether $V$
+is blank, on tails set $A=0$. Forgetting the coin gives the desired
+channel, with coefficient at most $\xi+(1-\xi)/m=p$. The two
+components tensorize by the entropy chain rule.
+
+By Proposition~\ref{prop:sdpi-endpoints} the supremum of
+$\alpha/\gamma$ for the unconditional law is $1/p-1=K-1$.
+The calculation of Corollary~\ref{cor:adaptive-dnns} with these
+norm pairs proves both lower bounds. More precisely, for
+$Sw/(n\log_2 n)\to D<\infty$ and $k/\log n\to t\in(0,\infty)$
+the limiting upper bound on success within $k$ probes is
+$D\exp(-(K-1)/t)$. Indeed put $b=\log n$ in the improved
+\eqref{eq:adaptive-cells}. For fixed $\lambda>\exp(-\alpha/(\gamma t))$
+the last term is at most $n^{-\alpha+\gamma t\log(1/\lambda)+o(1)}$,
+so the limit superior is at most $\lambda D$. Optimize the
+norm pair and let $\lambda$ decrease to the threshold.
+\end{proof}
+
+\subsection{Turning one probe into one copy}\label{sec:transposition}
+
+Exchange the roles of data and queries. The address read by a query
+in this \emph{reverse} problem can serve as the name of a row in
+the original problem. This gives an exact relation between the space
+for one probe and the work with one copy per row.
+
+Use the hypotheses of Theorem~\ref{thm:one-probe}. Let $h$ be its
+optimal one-probe space exponent in the reverse problem with
+$n^{o(1)}$-bit words and $o(n)$ free bits. Thus $1/h$ is $s_\infty$
+computed with the alphabets exchanged. Write
+\[
+   c=\inf_{W\in\mathcal W}\max_w s^*_{P_w}(U;Q).
+\]
+The contraction goes from row to query, with value zero on products.
+We have $0<1/h\le c$,
+with equality for convex families. Indeed products of hard mixtures
+give lifted mixtures with the same maximum contraction by tensorization.
+For convex families, projection to one letter gives the opposite
+inequality. These are the two operations in Theorem~\ref{thm:one-probe}.
+
+\begin{theorem}[One copy and the price of a directory]\label{thm:transposition}
+Allow $(\lambda+o(1))n\log_2 n$ public bits, $\lambda\ge0$,
+and require success at least $p-o(1)$, $0<p\le1$. Write
+$[x]_+=\max(0,x)$.
+\begin{enumerate}
+  \item With at most $n+o(n)$ expected references and $p=1$,
+  the optimal exponent of expected list work is
+  \[
+                         [1-(1+\lambda)/h]_+ .
+  \]
+  \item If $c=1/h$, with $n^{1+o(1)}$ expected references the
+  optimum for any $p$ is $[1-c(1+\lambda/p)]_+$.
+  Both list bounds allow private lists as in
+  Theorem~\ref{thm:private-prefix}. Public insertion with at
+  most one copy per row suffices, using $o(n)$ public bits at $\lambda=0$.
+  \item With no reads and at most $\lfloor n^\ell\rfloor$ guesses,
+  $0\le\ell<1$, the least $\lambda$ is $p(1-\ell)h$.
+  If $c=1/h$, allowing $r_0+o(1)$ expected adaptive reads,
+  $r_0\ge0$, from an arbitrary array of $n^{1+o(1)}$ bits with
+  $n^{o(1)}$-bit words changes this price to
+  \[
+                 p(1-\ell)h-\min(p,r_0)[1-\ell h]_+ .
+  \]
+  At most one read per path from $O(n\log n)$ bits suffices.
+\end{enumerate}
+Computation on the public bits is free. In particular these are
+bounds on list work and reads, even when computing the order takes longer.
+\end{theorem}
+
+\begin{proof}
+\emph{Naming a row.}
+Fix $0<g<1$, $a>gh$ and $N=\lfloor n^g\rfloor$.
+The reverse construction in Theorem~\ref{thm:one-probe} on $N$
+words has at most $n^a$ addresses and at most $L=O((\log N)^9)$
+saved positions per cell, capped even on invalid inputs.
+The address depends only on the reverse query, public seed and
+a pilot of $O(N/(\log N)^5)$ positions sampled before seeing the words.
+This is immediate from its sample size and weight cap at word
+exponent zero. For fixed exponent slack it works at some fixed
+small positive TV tolerance. Indeed fix the lifted block size $m$
+first and make $m$ times the tolerance smaller than the slack in
+the tests.
+
+Shorten the original words to $D=C\log n$ independent uniform
+positions with replacement on the tape. Given a fixed valid input,
+all comparisons remain valid at this small tolerance except with
+probability $n^{-3}$ by Hoeffding for large enough $C$.
+For the shortened database let $\mathcal V$ be the finite set of
+valid shortened queries. One can use finite separators between
+two nested tolerance levels as in Corollary~\ref{cor:public-matching}.
+If $\mathcal V$ is empty fail immediately.
+
+Report a tuple $z$ of $N-1$ members of $\mathcal V$, chosen below,
+and the indices and shortened values of all their distinct answers.
+This costs $O(N\log n)=o(n)$ bits. Call these answers exceptional.
+Using fresh public coins insert a blank in a uniform slot $J\in[N]$
+of the tuple. Draw an independent reverse seed. If the pilot contains
+$J$, reject all ordinary names. Otherwise name each ordinary row
+by its reverse address. The pilot avoids the blank, so the name is
+known without the actual query.
+
+For a query $y$, fill the blank with $y$ and recompute the reverse
+cells from the resulting tuple $Z$ and seed. A name passes if its
+cell contains $J$. Test exceptional rows directly. For an ordinary
+target every other slot is far from it, even if some sampled queries
+have the same answer. Hence it passes with probability $1-o(1)$
+for \emph{every} fixed tuple and valid query. Apply reverse success
+for each fixed $J$ and subtract the $o(1)$ chance of hitting the pilot.
+
+\paragraph{Choosing the tuple.}
+Against any law $\nu$ on $\mathcal V$, take the tuple and the real
+query independently with all entries of law $\nu$. After replacement
+$J$ is uniform given $Z$ and the reverse seed. An ordinary row
+passing implies that the cell at its address computed on the
+\emph{complete} $Z$ lists $J$. For each fixed row this last event
+has probability at most $L/N$, just by the cap. The reverse index
+is never told $J$. Dropping the ordinary-row condition here is
+essential for uniformity of the slot.
+
+Thus against any query law there is a tuple giving at most $nL/N$
+expected ordinary proposals. By finite minimax on tuples versus
+queries, with payoffs averaged over the fresh coins, there is a
+distribution on tuples meeting this bound for every query.
+Preprocessing sends just the realized tuple and exceptions.
+At most one exceptional row passes on a valid shortened query.
+Even counting $n$ proposals on shortening failure, the expected
+total is $O(1+n^{1-g}(\log n)^9)$.
+
+\paragraph{Paying for names.}
+Select $\lfloor pn\rfloor$ rows by an independent public permutation.
+Only index these rows, keeping the name construction on the full
+database. Give each selected exception its own singleton list.
+For ordinary rows report the \emph{set} of occupied names and store
+one list per such name. With $a<1$ a bitmap takes $o(n)$ bits.
+Otherwise a subset of size at most $pn$ from $\lceil n^a\rceil$
+names takes at most $(p(a-1)+o(1))n\log_2 n$ bits by the binomial
+bound. Probe only passing occupied names and passing singleton lists.
+Full work is at most twice the number of proposals. Take
+$a\uparrow1+\lambda/p$ and $g\uparrow\min(1,(1+\lambda/p)/h)$
+with $g<a/h$, by slow diagonalization. This proves both list
+upper bounds.
+
+With no reads, send the name of each selected row in index order,
+at rate $pa$. For $\ell>0$ take $g>1-\ell$ and truncate the passing
+rows to $\lfloor n^\ell\rfloor$. Overflow has probability $o(1)$ by
+Markov. Let $a$ decrease to $(1-\ell)h$.
+For $\ell=0$ take $g=1-\delta$ and $a>h$. Append to each name
+the row's letters at $C'\delta\log n$ fresh independent coordinates.
+Require this sketch to pass a fixed separator too. For large $C'$
+the chance of a wrong test per pair is at most $n^{-3\delta}$ by
+Hoeffding. By independence the expected number of passing nontargets
+is $o(1)$, including the exceptional tests. The extra exponent is
+$O(\delta)$. Let $\delta\downarrow0$ and $a\downarrow h$ slowly.
+
+For the read option take $p_1=\min(p,r_0)$ if $\ell h<1$ and zero
+otherwise. Use the last, uniquely passing construction on a uniform
+group of $\lfloor p_1n\rfloor$ rows, reporting only occupied names
+at rate $p_1(h-1)$. A unique passing name's rank addresses a word
+holding any assigned index. With probability $1-o(1)$ this returns
+the target if in the group, and makes no read and gives no answer
+if outside it. Exceptions can be answered directly.
+On a disjoint group of $\lfloor(p-p_1)n\rfloor$ rows use the no-read
+option when the first procedure gives no answer. The rates add to
+the claimed price and the expected reads are at most $p_1+o(1)$.
+
+
+\paragraph{The converse for no reads and one copy.}
+Reverse the whole-word experiment in the lower bound of
+Theorem~\ref{thm:one-probe} for the exchanged problem. More explicitly,
+at $m=d$ take a lifted mixture with all forward contractions at most
+$1/h+o(1)$. The same averaging argument fixes an atom $P$ whose planted
+experiment in the original direction is valid with probability $1-o(1)$.
+Write $X=X_I$ and let $G$ include coins and directory. By independence,
+\[
+  I(X;G,I)=n^{-1}\sum_i I(X_i;G)\le I(M;G)/n
+       \le(\lambda+o(1))\log n .
+\]
+With no reads a flag and the rank of $I$ in the output on a hit,
+or its full index otherwise, give
+\[
+ (p-o(1))(1-\ell)\log n\le I(I;Y\mid G)
+   \le I(G,I;Y)\le (1/h+o(1))I(G,I;X).
+\]
+
+With $n+o(n)$ expected references and vanishing failure a uniform row
+has a unique copy with probability $1-o(1)$. Indeed the expected
+numbers of missing rows and hence of excess copies are $o(n)$.
+If the storage bound applies only on valid inputs, first discard
+builds above $n a_n$ entries for $a_n\to\infty$ slowly enough that
+$a_n\Pr[\text{invalid}]\to0$, $a_n\le n$. This retains the expected
+bound unconditionally and loses $o(1)$ success.
+
+Discard builds above $n^2$ references. Choose a canonical slot
+(name and rank) for each row, with distinct dummy slots for missing rows. Independently hash slots into
+$[n\lceil\log n\rceil]$ and let $V$ be the color of the target's
+slot. Include the hash in $G$. Even given the build the index is
+uniform. The expected number of other canonical slots sharing this
+color is at most $1/\lceil\log n\rceil$, so Jensen gives
+$H(V\mid G)\ge\log n-o(1)$.
+
+For $t=\rho_q<1$, cap work at $T=n^{t+o(1)}$ large enough to lose
+$o(1)$ hits by Markov. Add to $G$ the headers, lengths and independent hashes into $[n^6]$
+of the names of lists of length at least $L=n^{o(1)}$, where
+$L/(\log n+b_{\rm loc})\to\infty$. This costs $o(n)$ expected bits.
+A collision involving another reported or probed name has probability
+$o(1)$ by a union bound, since the actual lookup ignores these hashes.
+The color entropy estimate still holds.
+
+From $G,Y$ take the first $T$ prescribed probes. Offer the colors of
+the first $L$ slots of every unreported list. At reported names simulate
+the header decision and offer the selected slots up to a cumulative
+budget of $T$ entries in reported lists. These $(L+1)T$ guesses cover
+the actual hit even on stopping partway through a list, up to the
+$o(1)$ exceptions. Thus $H(V\mid G,Y)\le(t+o(1))\log n$, whence
+\[
+ (1-t-o(1))\log n\le I(Y;G,V)
+ \le (1/h+o(1))I(X;G,V)
+ \le ((1+\lambda)/h+o(1))\log n .
+\]
+
+\paragraph{Near-linear replication.}
+Fix an original hard mixture and write $c_*=\max_w s^*_{P_w}(U;Q)$.
+Use its block experiment from Theorem~\ref{thm:dd-lower}.
+If $c_*<1$, for $c_*<c'<1$ we may take $\phi=1-c'\theta$ with
+$\theta>0$ sufficiently small for every atom, by the slope proof
+of Proposition~\ref{prop:sdpi-endpoints} (automatic for products). The lower-bound proof of
+Theorem~\ref{thm:description-price} up to
+$\theta\rho_q\ge\alpha-\beta\lambda/p$ uses only this common norm
+bound on the product and validity with probability $1-o(1)$.
+It gives $\rho_q\ge1-c'(1+\lambda/p)$. Take $c'\downarrow c_*$
+and optimize over mixtures. At $c=1$ this bound is trivial.
+
+\paragraph{Zero reads versus positive reads.}
+Keep the block experiment. For $c_*<1$ use the same norm pair.
+Sample each address independently with probability
+$\kappa=\min(1/\log n,n/(Sw))=n^{-o(1)}$ as in
+Theorem~\ref{thm:adaptive-sampling}. Truncate at $q\to\infty$ distinct
+reads growing slowly enough that $\kappa^{-q}=n^{o(1)}$.
+Let $p_0,p_1$ be the probabilities of valid hits by this cap with
+zero and positive reads respectively. Then $p_0+p_1\ge p-o(1)$
+and $p_1\le r_0+o(1)$ by Markov and the read budget.
+Choose constants
+\[
+    0<b_0<\theta(1-\ell)/\beta,\qquad
+    0<b_1<\min(\theta(1-\ell),\alpha)/\beta .
+\]
+In the reference experiment of Theorem~\ref{thm:adaptive-sampling}
+the branch $e\in\{0,1\}$ is known from $G,Y$ before any read.
+Use $H_{B_e}$ there with $B_e=b_e\log n$.
+For the initial and terminal ratios $r_{\rm in},r_{\rm end}$ we have
+$\E_\circ b_e r_{\rm in}=\E_\circ b_e r_{\rm end}$, since the branch
+is determined initially. The two branches share one initial charge,
+\[
+ \E_\circ B_e(r_{\rm in}-H_{B_e}(r_{\rm in}))
+ \le\E_\circ r_{\rm in}\log^+r_{\rm in}
+ \le (I(M;G)+\kappa Sw\log 2)/n+1/\mathrm e
+ \le(\lambda+o(1))\log n .
+\]
+Here $1/\mathrm e$ denotes the maximum of $-v\log v$ and the first inequality
+follows from the defining integral.
+
+There is no capped loss on branch zero. At each positive read the
+expected loss of $H_{B_1}$ is at most $n^{\beta b_1-\alpha+o(1)}$
+by the one-cell estimate in the proof of~\eqref{eq:adaptive-cells}, since
+$w=n^{o(1)}$, $Sw\le n^{1+o(1)}$ and the containment cost is at most
+$\kappa^{-q}$. For a terminal length $j$ on branch $e$, let $C_i$
+at an independent sample state be the queries simulable from the
+sample up to this stop that include $i$ among the guesses.
+The mean over preceding rows of the capped ratio at index $i$ is
+at most $R_{B_e}$ with input mean at most one. Thus the same
+containment calculation for all $j$ addresses and the norm bound
+give terminal capped hit mass at most
+\[
+  \kappa^{-j} R_{B_e}^{\beta}\frac1n\E\sum_i \nu(C_i)^\theta
+     \le n^{\beta b_e-\theta(1-\ell)+o(1)}
+\]
+after averaging, since $\sum_i\nu(C_i)\le n^\ell$ at each state.
+All these terms sum to $o(1)$. On a hit bound the terminal density by
+its excess over the cap plus the capped density, charging the
+nonnegative excess on all paths. Telescoping therefore gives
+$b_0p_0+b_1p_1\le\lambda+o(1)$.
+Take both levels to their limits and $c'\downarrow c_*$. Minimize
+under the two hit constraints and take $c_*\downarrow c=1/h$.
+For $c=1$ just simulate until the first read request, obtaining
+no-read success at least $p-r_0-o(1)$. This proves the last claim.
+\end{proof}
+
+\paragraph{How many indices can a word suggest?}
+For either convention of Theorem~\ref{thm:encoded-lists} with
+$n^{1+o(1)}$ stored words, success $p-o(1)$ and $n^{a+o(1)}$ free
+suggestions per word, the optimal expected work exponent when
+$c=1/h$ is
+\[
+                    t=[1-\max\{a,c\}-c\lambda/p]_+ .
+\]
+Indeed take $k=w=t$, $u=0$ in that theorem. With the norm pair from
+the near-linear replication proof, division by $\theta$ gives
+$c'\lambda/p\ge1-t-\max\{a,c'\}$. Take the same limits.
+For $a\le c$ simply suggest each index read in the ordinary list
+construction. For $a>c$ use the no-read construction with $\ell=t+a$
+at rate $p(1-\ell)h\le\lambda$, taking all indices if $\ell=1$.
+One list of $\lceil n^t\rceil$ dummy words, with public count given
+by the predicate $i\le\lceil n^t\rceil$, emits this shortlist in
+groups of $\lceil n^a\rceil$. Only the list work is charged.
+
+\paragraph{Hamming and the sphere.}
+For sign agreement scores $\E[UQ]\ge A$ versus $\E[UQ]\le B$,
+$-1<B<A<1$, $0<\rho=(A-B)/(1-|B|)<1$, the formulas use
+$c=1/h=\rho^2$ by Corollary~\ref{cor:hamming-dd} and
+Proposition~\ref{prop:sdpi-endpoints} at $\rho_u=0$.
+They hold also for unit vectors with these one-sided inner-product
+thresholds, in both cases at zero or vanishing tolerance when
+$d/\log n\to\infty$. For the lower bounds use sign vectors divided
+by $\sqrt d$, tightening $A$ upward and $B$ downward slightly before
+applying the robust bounds, then take limits.
+
+For the upper bounds project onto $C_\eta\log n$ independent standard
+Gaussian vectors and round each letter using a bounded finite-valued
+function approximating the identity in Gaussian $L_2$. By Cauchy--Schwarz
+the errors in expected second moments and products are uniformly small.
+By Hoeffding and a union bound, except with probability $n^{-3}$ the
+finite problem has second moments at most $1+\eta$ and thresholds
+$A-\eta,B+\eta$. Use these convex constraints and include $\pm1$ in
+the alphabet, so a hard sign mixture remains available. By
+Proposition~\ref{prop:correlation-floor} at $\rho_u=0$, the resulting $c$ is at least
+$((A-B-2\eta)/(1+\eta-|B+\eta|))^2$ for small $\eta$.
+The upper constructions require only vanishing tolerance, and here
+the projected constraints hold exactly on the good event. The remaining
+event costs at most $2n$ list work or one read. Let $\eta$ vanish slowly.

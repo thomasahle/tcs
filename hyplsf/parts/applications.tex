@@ -24,7 +24,7 @@ there is a data structure for the problem above with space $m\cdot n^{1+\rho_u+o
 The trade-off is the one of~\cite{andoni2017optimal}, with balanced exponent $\rho_q=\rho_u=\frac1{2c^2-1}$.
 With a fixed number of bins $B$ the quantized reduction loses a small constant in the exponents, which vanishes as $B\to\infty$; letting $B$ grow slowly with $n$ makes the loss only $n^{o(1)}$ (Corollary~\ref{cor:alrw-quantized-diagonal}).
 Alternatively, the peeling tree can run directly in $\R^m$ with no quantization at all, since Lemma~\ref{lem:hilbert-peeling} works in any Hilbert space.
-This gives an explicit overhead of $n^{O((\log\log n/\log n)^{1/7})}$ (Theorem~\ref{thm:alrw-continuous}).
+This gives an explicit overhead of $n^{O((\log\log n/\log n)^{1/3})}$ (Theorem~\ref{thm:alrw-continuous}).
 If close and far are defined only through correlations, as in the inner-product example of the introduction, then $\mathcal A_{\mathrm{DD}}$ is exactly $\mathcal L_{\mathrm{Gauss}}(1-1/c^2)$, the ALRW region (Theorem~\ref{thm:exact-gaussian-dd}).
 Figure~\ref{fig:gaussian-frontier} compares the data-independent trade-offs~\eqref{eq:gauss-di} with the data-dependent one.
 
@@ -36,8 +36,8 @@ Let $\PcloseSet=\set{P:P(U\ne Q)\le r}$ and $\PfarSet=\set{P:P(U\ne Q)\ge cr}$, 
 For $cr\le\frac12$, $\mathcal A_{\mathrm{DD}}$ is exactly $\mathcal L_{\mathrm{Gauss}}(1-1/c)=\set{(\rho_q,\rho_u):c\sqrt{\rho_q}+(c-1)\sqrt{\rho_u}\ge\sqrt{2c-1}}$ (Corollary~\ref{cor:hamming-dd}).
 This is the optimal Hamming trade-off of~\cite{andoni2017optimal}, with balanced exponent $\frac1{2c-1}$.
 It looks like the sphere with $c^2$ replaced by $c$, because Hamming distance behaves like squared Euclidean distance.
-(For $\frac12<cr<1$ and $(2c-1)r<1$, Corollary~\ref{cor:hamming-dd} likewise gives the exact frontier $\mathcal A_{\mathrm{DD}}=\mathcal L_{\mathrm{Gauss}}(\frac{(c-1)r}{1-cr})$, whose balanced exponent $\frac{1-(2c-1)r}{1-r}$ strictly beats $\frac1{2c-1}$ and reaches $0$ once $(2c-1)r\ge 1$.)
-Here the tilt constants can be computed explicitly across all $(2c-1)r<1$, giving a fully constructive overhead of $n^{O((\log\log n/\log n)^{1/43})}$ (Corollary~\ref{cor:constructive-rates}).
+(Corollary~\ref{cor:hamming-dd} also records the exact frontier across the remaining range $\frac12<cr\le 1$, where far points are anti-correlated with the query.)
+The continuous spherical tree runs directly on the $\pm1$ vectors, with $\alpha=1-2r$ and $\beta=1-2cr$, and it also handles $\beta<0$: there it achieves $\frac{\alpha-\beta}{1-|\beta|}=\frac{(c-1)r}{1-cr}$, the exact frontier of Corollary~\ref{cor:hamming-dd}. So across all $(2c-1)r<1$ the overhead is $n^{O((\log\log n/\log n)^{1/3})}$ (Theorem~\ref{thm:alrw-continuous}).
 
 \subsection{Set similarity search}\label{sec:app-sets}
 
@@ -64,16 +64,17 @@ Then (Theorem~\ref{thm:gapss-strict-separation}) the pair $(\rho_q,\rho_u)=(\fra
 \]
 while every pair in the convex hull of the ALRW region and all data-independent score filters has $\frac35\rho_q+\frac25\rho_u\ge\frac{26}{65}=0.4$.
 Figure~\ref{fig:gapss-separation} shows the picture.
-The separation is proved analytically, for a whole family of instances.
+The separation is proved analytically, for a whole family of instances, and it is tight: for supporting lines with $\theta\in[\frac5{12},\frac34]$ the boundary of $\mathcal A_{\mathrm{DD}}$ is that of $\mathcal L_{\mathrm{Gauss}}(1/\sqrt5)$, so the balanced exponent is exactly $\frac{3-\sqrt5}{2}\approx0.382$, against $0.423$ for ALRW and $0.484$ for Supermajorities (Proposition~\ref{prop:subset-exact-arc}).
+For all set sizes, $\mathcal A_{\mathrm{DD}}$ contains the Gaussian region with correlation $\kappa_*=(w_1-w_2)/\sqrt{(w_q-w_2)(w_u-w_2)}$, which exceeds the ALRW correlation whenever the set sizes differ and $w_2>w_qw_u$, and when far sets overlap enough its balanced exponent is exactly $\frac{1-\kappa_*}{1+\kappa_*}$ (Proposition~\ref{prop:gapss-gauss-floor}).
 
 \input{figures/pdp/gapss_separation}
 
 \paragraph{Benchmarks.}
 Figure~\ref{fig:gapss-tradeoff} compares the methods across the full time--space trade-off on the two benchmark instances of~\cite[Figure~2]{ahle2020subsets}, with correlated far sets (exact numerical values for all methods, including MinHash, SimHash, and Chosen Path, are collected in Table~\ref{tab:gapss-summary} in the appendix).
 The DNNS curves in the figure are numerical: we solved the half-space linear program of Section~\ref{sec:datadep} over a fine grid of candidate laws, testing hypercontractivity on a finite set of functions, so they are estimates.
-For the balanced exponents we also have rigorous upper bounds, from a computer-assisted certificate (Appendix~\ref{sec:certificates}): at most $0.0985$ for the sparse instance and at most $0.267$ for subset search.
-In the sparse instance, DNNS improves the balanced exponent from $0.1103$ (ALRW) and $0.1134$ (Supermajorities) to about $0.0969$.
-In the subset search instance, Supermajorities and ALRW each win in a different regime, and DNNS beats both everywhere, reducing the balanced exponent from $0.2858$ to about $0.2634$ while keeping the optimal endpoints $\rho_u(0)=1$ and $\rho_q(0)=\log(9/8)/\log(6/5)\approx 0.6460$ of Supermajorities.
+The balanced exponents are known to four decimal places, from a hard mixture and a matching dual certificate (Appendix~\ref{sec:certificates}): $0.0970$ for the sparse instance and $0.2634$ for subset search.
+In the sparse instance, DNNS improves the balanced exponent from $0.1102$ (ALRW) and $0.1135$ (Supermajorities) to $0.0970$.
+In the subset search instance, Supermajorities and ALRW each win in a different regime, and DNNS beats both everywhere, reducing the balanced exponent from $0.2857$ to $0.2634$ while keeping the optimal endpoints $\rho_u(0)=1$ and $\rho_q(0)=\log(9/8)/\log(6/5)\approx 0.6460$ of Supermajorities.
 
 \input{figures/pdp/gapss_tradeoff}
 
@@ -81,25 +82,25 @@ In the subset search instance, Supermajorities and ALRW each win in a different 
 The same happens for the most common set similarity measure.
 For sets of equal size, Jaccard similarity at least $j_1$ against at most $j_2$ is the \textsc{GapSS} instance with $w_q=w_u=w$ and $w_i=\frac{2wj_i}{1+j_i}$.
 Ahle and Knudsen asked whether data-dependent methods can beat Chosen Path and Supermajorities on such instances~\cite{ahle2020subsets}, and Andoni, Jiang and Zharkov repeat the question~\cite{andoni2026approximate}.
-Figure~\ref{fig:jaccard-win} shows that DNNS beats the best earlier method across all 14 certified instances, by up to $9.6\%$ of the exponent (full table in Appendix~\ref{sec:certificates}, Table~\ref{tab:jaccard}).
-Unlike the benchmark estimates, these are certified upper bounds, and they hold for every set size, since a certificate depends only on the ratios $w_q:w_u:w_1:w_2$.
-Numerically the gain disappears once $j_2\ge\frac13$.
+Figure~\ref{fig:jaccard-win}(a) shows that DNNS beats the best earlier method on all 14 equal-size instances of Table~\ref{tab:jaccard} (Appendix~\ref{sec:certificates}), by up to $11.3\%$ of the exponent; each exponent is known to four decimal places, and the upper bounds hold for every set size.
+Proposition~\ref{prop:jaccard-regimes} explains why equal-size gains remain modest and where much larger gains appear.
+First, for equal-size sets with $j_2\ge\frac13$ (and $w\le\frac{1+j_2}{3-j_2}$), $\mathcal A_{\mathrm{DD}}$ equals the ALRW region $\mathcal L_{\mathrm{Gauss}}(\alpha_{\mathrm{ALRW}})$ identically across the entire trade-off (strengthening Proposition~\ref{prop:gapss-gauss-floor}(iv)), so no data-dependent gain over ALRW is possible at all.
+For $j_2<\frac13$, the two-point logarithmic Sobolev inequality~\cite{diaconis1996logarithmic,gross1975logarithmic} on a single condensed atom forces $\mathcal A_{\mathrm{DD}}\subseteq\mathcal L_{\mathrm{Gauss}}\bigl(\alpha_{\mathrm{ALRW}}^{\gamma_{\mathrm{LS}}(b_2)}\bigr)$ with $\gamma_{\mathrm{LS}}(b_2)=\frac{2(1-2b_2)}{\log((1-b_2)/b_2)}$, imposing a hard asymptotic ceiling of $13.12\%$ over $\min(\text{ALRW},\text{Chosen Path})$ as $j_1\uparrow 1$ (peaking at $j_2\approx 0.113$); the $11.3\%$ at $(0.9,0.1)$ already reaches most of that ceiling.
+Second, once sets have \emph{unequal} sizes---such as containment Jaccard with $|u|=k|q|$ ($k>1$, close $j_1=\frac1k$, far $j_2=\frac{1-\varepsilon}{k+\varepsilon}$ from overlap $w_2=(1-\varepsilon)w_q$)---the separation becomes analytic and far larger (Proposition~\ref{prop:jaccard-regimes}(iii) and Figure~\ref{fig:jaccard-win}(b)--(c)).
+On the exact arc of Proposition~\ref{prop:subset-exact-arc} ($\varepsilon\le\frac{1}{k+1}$), the balanced exponent is exactly $\rho_{\mathrm{DD}}=\frac{1-\sqrt{c_*}}{1+\sqrt{c_*}}$ with $c_*=\frac{\varepsilon}{k-1+\varepsilon}$: this reduces the balanced exponent by up to an exact $25\%$ over ALRW ($\frac12$ vs.\ $\frac23$ as $k=1+\delta$, $\varepsilon=\delta/8$), separates the savings $1-\rho$ by an unbounded $\Omega_k(1/\sqrt\varepsilon)$ factor from ALRW, MinHash, and every single-coordinate score filter ($1-\rho_{\mathrm{DD}}=\Theta_k(\sqrt\varepsilon)$ vs.\ $O_k(\varepsilon)$), and drops the off-balance space exponent $\rho_u$ by a $\Theta_k(1/\varepsilon)$ factor ($2.2\times$--$5.3\times$ over ALRW and $3.6\times$--$23\times$ over Supermajorities for $|u|=1.2|q|$, $J\colon 0.83\to 0.76$).
 
 \input{figures/pdp/jaccard_win}
 
 \paragraph{Skewed data.}
-In real data some elements are much more common than others.
-McCauley, Mikkelsen and Pagh model this by random sets in which element $i$ is present independently with its own known probability $p_i$, and a query that copies each $x_i$ with probability $\alpha$ and redraws it otherwise~\cite{mccauley2018set}.
+McCauley, Mikkelsen and Pagh model the skew of real data by random sets in which element $i$ is present independently with its own known probability $p_i$, and a query that copies each $x_i$ with probability $\alpha$ and redraws it otherwise~\cite{mccauley2018set}.
 With finitely many frequencies this is a hidden-label instance of Section~\ref{sec:datadep} whose labels are known: the label of an element is its frequency.
 On the elements of frequency $p$ the planted pair has overlap $p\hat p$, where $\hat p=\alpha+(1-\alpha)p$, and far sets are independent of the query.
-That is \textsc{GapSS} with $w_2=w_qw_u$, for which Supermajorities is optimal, and filters that sample from two frequencies give the convex hull of these regions, as in~\eqref{eq:add}.
+That is \textsc{GapSS} with $w_2=w_qw_u$, for which Supermajorities is optimal, and the region of the whole problem is exactly the convex hull of these regions (Corollary~\ref{cor:skewed-data}): the peeling tree achieves it and no succinct list-of-points structure does better, also on random instances of their model.
 Their data structure has exponent $\rho$ given by $\sum_ip_i^{1+\rho}/\hat p_i=\sum_ip_i$.
 In their example with $\alpha=\frac23$, where half of the elements have frequency $p$ and half $p/8$, this is $0.144$ at $p=0.1$ and $0.213$ at $p=0.4$, while the hull has balanced exponent $0.090$ and $0.124$.
 Most of the difference comes from filtering on the rare elements only, for which their own bound is $0.091$ and $0.127$; the rest is the gain of Supermajorities over Chosen Path.
-The comparison has limits.
-Our numbers are for constant frequencies with many elements of each, and we have not written out the step from random set sizes to fixed ones.
-Their main interest is in elements of frequency $n^{-\Omega(1)}$, which a fixed alphabet does not model, and as $p\to0$ the gain over Chosen Path on one frequency disappears.
-Also, the peeling tree is only guaranteed the worst-case region $\mathcal A_{\mathrm{DD}}$; here the labels are given to the algorithm.
+The comparison is for constant frequencies, each on a constant fraction of the elements; their main interest is in elements of frequency $n^{-\Omega(1)}$, which a fixed alphabet does not model, and as $p\to0$ the gain over Chosen Path on one frequency disappears.
+Decoding Tardos fingerprinting codes of length $\omega(\log n)$ is the same model when $c$ colluders interleave their codewords ($\alpha=\frac1c$): at the biases $\frac12\pm\frac1{2\sqrt3}$ the balanced exponent is $0.451$ for $c=3$ and $0.549$ for $c=4$, against $0.50$ and $0.60$ for spherical search on score vectors~\cite{laarhoven2019nearest}.
 
 \subsection{Approximate orthogonal vectors and furthest neighbours}\label{sec:app-ov}
 
@@ -113,19 +114,18 @@ Unusually, the answer is anti-correlated with the query, while the points to avo
 
 \begin{proposition}[Approximate orthogonal vectors; informal version of Proposition~\ref{prop:approx-ov}]
 \label{prop:informal-ov}
-Let $1<c<2$.
+Let $1<c<2$ and put $a_u\coloneqq t/v$, $a_q\coloneqq t/w$.
 \begin{enumerate}[label=(\roman*)]
-   \item For all weights, $\mathcal A_{\mathrm{DD}}\supseteq\mathcal L_{\mathrm{Gauss}}(c-1)$, with balanced exponent $\frac2c-1$.
-   The region is larger still when $w\ne v$, and everything is possible (exponents $0$) once $c>\frac{(w+v)^2}{w^2+v^2}$.
-   \item For equal weights $w=v\le1-\frac1c$, the balanced exponent is exactly $\frac2c-1$: no succinct list-of-points structure does better.
-   \item For equal weights $w=v\le1-\frac1c$, near-linear space ($\rho_u=0$) has exact query exponent $\rho_q=\log\frac1{c-1}\big/\log\frac c{c-1}$, and query time $n^{o(1)}$ ($\rho_q=0$) has exact space exponent $\rho_u=\log\frac1{c-1}\big/\log c$: both are achieved by the peeling tree and unbeatable by any aggregate-succinct list-of-points structure.
+   \item For all weights, $\mathcal A_{\mathrm{DD}}\supseteq\mathcal L(\set{D(a_u,a_q)})\supseteq\mathcal L_{\mathrm{Gauss}}(c-1)$ (with balanced exponent at most $\frac2c-1$), and everything is possible (exponents $0$) once $c>\frac{(w+v)^2}{w^2+v^2}$.
+   \item Whenever $\frac{2wv}{w+v}\le 1-\frac1c$ (in particular equal weights $w=v\le 1-\frac1c$) and $a_u+a_q<1$, the region is \emph{exact across the entire trade-off}:
+   $\mathcal A_{\mathrm{DD}}=\mathcal L(\set{D(a_u,a_q)})$, where $D(a_u,a_q)$ is the binary disjointness law with marginals $(a_u,a_q)$.
+   \item For equal weights $w=v\le 1-\frac1c$, the exact balanced exponent is $\frac2c-1$, near-linear space ($\rho_u=0$) has exact query exponent $\rho_q=\log\frac1{c-1}\big/\log\frac c{c-1}$, and query time $n^{o(1)}$ ($\rho_q=0$) has exact space exponent $\rho_u=\log\frac1{c-1}\big/\log c$: all achieved by the peeling tree and unbeatable by any succinct list-of-points structure.
 \end{enumerate}
 \end{proposition}
 
-For $c=2-\delta$, part~(iii) gives query time $n^{(1/\ln2+o(1))\delta}\approx n^{1.44\delta}$ with near-linear space, an explicit form of the $n^{O(\delta)}$ bound of~\cite{andoni2026approximate}, and parts~(ii)--(iii) answer their question about lower bounds within the aggregate-succinct list-of-points model.
-The proof of~(ii) needs one new hypercontractive inequality, for the two-point law of a pair of disjoint sets, and it reduces to Bernoulli's inequality (Lemma~\ref{lem:disjointness-hc}).
-The matching lower bounds in~(iii) follow from a general information-theoretic characterization of the two endpoints of any single-law region $\mathcal L(\set P)$ in terms of its directed strong data-processing constants, $\rho_q(0)=1-s^*(U;Q)$ and $\rho_u(0)=\frac1{s^*(Q;U)}-1$ (Proposition~\ref{prop:sdpi-endpoints}, recovering $1-\kappa^2$ and $\frac{1-\kappa^2}{\kappa^2}$ for Gaussians and the exact subset-search endpoints of Figure~\ref{fig:gapss-tradeoff} and Table~\ref{tab:gapss-summary} in Remark~\ref{rem:subset-endpoints}), together with the closed-form strong data-processing constant of disjointness laws (Lemma~\ref{lem:disjointness-sdpi}).
-Figure~\ref{fig:approx-ov} shows the whole trade-off.
+For $c=2-\delta$, part~(iii) gives query time $n^{(1/\ln2+o(1))\delta}\approx n^{1.44\delta}$ with near-linear space, an explicit form of the $n^{O(\delta)}$ bound of~\cite{andoni2026approximate}, and part~(ii) settles their question about optimal exponents and lower bounds across the entire trade-off within the succinct list-of-points model.
+The full-curve exactness in~(ii) follows from a reciprocal-convexity lemma for disjointness hypercontractivity (Lemma~\ref{lem:disjointness-reciprocal-convexity}, reducing to Bernoulli's inequality), together with Lemma~\ref{lem:disjointness-hc} at the balanced point and the directed strong data-processing characterization of endpoints $\rho_q(0)=1-s^*(U;Q)$, $\rho_u(0)=\frac1{s^*(Q;U)}-1$ (Proposition~\ref{prop:sdpi-endpoints}, Lemma~\ref{lem:disjointness-sdpi}, which also recover the exact subset-search endpoints of Table~\ref{tab:gapss-summary} in Remark~\ref{rem:subset-endpoints}).
+Figure~\ref{fig:approx-ov} shows the exact trade-off.
 
 Furthest-neighbour search behaves the same way.
 In Hamming $c$-FNS the promise is a data point at distance at least $Rd$ from the query, and every data point at distance at most $Rd/c$ must be avoided.
@@ -143,11 +143,9 @@ This does not contradict Corollary~\ref{cor:fns}.
 The filters are those of the curve, but the lists of points are not stored: they are recovered by function inversion, as in McCauley's improvement of the ALRW trade-off~\cite{mccauley2024improved}, and such a structure is not a list of points.
 The gain is confined to space exponents $\rho_u<0.03$, so the balanced exponent is not affected.
 
-Whether function inversion can be combined with the peeling tree is open (Section~\ref{sec:discussion}), and what it would give depends on the accounting.
-Compressing a list-of-points structure with exponents $(\rho_q,\rho_u)$ to near-linear space costs query exponent $\rho_q+4\rho_u$ in McCauley's analysis of the data-dependent ALRW tree, and $(\rho_q+3\rho_u)/(1+\rho_u)$ in the analysis of~\cite{hajiaghayi2026farthest}, which is for data-independent product filters.
-Minimized over $\mathcal L_{\mathrm{Gauss}}(c-1)$ these are $\frac{4c(2-c)}{4+(c-1)^2}$ and $\chi$, that is, $0.706$ and $0.677$ at $c=\frac32$.
-For $c$-FNS the first accounting would thus leave a gap to~\cite{hajiaghayi2026farthest}, and the second would close it but could not do better, since the curve that is compressed is the same.
-For $c$-OV with sparse equal weights the exponent of part~(iii), with explicit lists, is already below both, and compression would lower it only a little (numerically to $0.630$ and $0.625$ at $c=\frac32$), because the boundary of $\mathcal L(\set{D(1-\frac1c)})$ is much less steep near $\rho_u=0$ than a Gaussian curve.
+Truncating the KL-peeling tree and applying Fiat--Naor function inversion~\cite{fiat1999rigorous} extends McCauley's sharpest lemma accounting~\cite{mccauley2024improved} to \emph{every} compact DNNS problem (Corollary~\ref{cor:kl-peeling-fiat-naor}): any $(\rho_q,\rho_u)\in\mathcal A_{\mathrm{DD}}$ with $\rho_u(1-\sigma_u)\le 1+3\sigma_u$ compresses to space $O(dn)+n^{1+\sigma_u+o(1)}$ and query exponent $\frac{\rho_q+4\rho_u-\sigma_u(4-\rho_q)}{1+\rho_u}$ (i.e.\ $\frac{\rho_q+4\rho_u}{1+\rho_u}$ at near-linear space $\sigma_u=0$, strictly beating the list-of-points endpoint whenever $-\rho_q'(0^+)>4-\rho_q(0)$).
+On $\mathcal L_{\mathrm{Gauss}}(c-1)$ this gives $\frac12\bigl(5-\sqrt{9+16(c-1)^2}\bigr)$ ($0.697$ at $c=\frac32$), leaving a small gap to the data-independent product-filter accounting $(\rho_q+3\rho_u)/(1+\rho_u)$ of~\cite{hajiaghayi2026farthest} ($\chi=0.677$), whereas for sparse equal-weight $c$-OV explicit lists already achieve $0.631$ (and compression lowers it slightly to $0.629$).
+More strikingly, on the \textsc{GapSS} benchmarks of Section~\ref{sec:app-sets}, Corollary~\ref{cor:kl-peeling-fiat-naor} converts the interior data-dependent advantage into a new best near-linear-space query exponent on both panels: numerically $0.2646$ on the sparse benchmark (vs.\ $0.3174$ uncompressed, $0.2940$ for Supermajorities with the sharper $3\rho_u$ compression, and $0.3048$ for compressed ALRW) and $0.6066$ on subset search (vs.\ $0.6460$ uncompressed, $0.6333$ for compressed ALRW, and $0.6411$ for compressed Supermajorities).
 
 \input{figures/pdp/approx_ov}
 
@@ -164,12 +162,12 @@ For such problems the half-space description of $\mathcal A_{\mathrm{DD}}$ becom
 is at most $r_1$, where the $P_k$ range over laws with $(1/\theta,\,1/(1-\theta+V))\in\HC(P_k)$ (Corollary~\ref{cor:additive-cost}).
 In words: the adversary looks for a mixture of laws, each at least as dependent as the hypercontractive constraint allows, whose average cost is small, while the average cost of their independent versions is large.
 This covers $\ell_p^p$ distances for vectors with entries in a finite set, KL-like and Bregman costs~\cite{abdullah2015directed}, Jaccard similarity with variable set sizes, and wildcard matching.
-Appendix~\ref{sec:further-corollaries} works out wildcard search and maximum inner product search, two problems where DNNS matches the known methods but does not beat them.
+Appendix~\ref{sec:further-corollaries} works out one-sided wildcard search and maximum inner product search, two problems where DNNS matches the known methods but does not beat them.
 
 \paragraph{KL divergence, cross-entropy, and asymmetric Bregman cubes.}
 As a concrete non-metric, asymmetric worked example, consider generalized KL divergence $D_{\mathrm{KL}}(u\|q)=\frac1d\sum_{i=1}^d\bigl(u_i\log(u_i/q_i)-u_i+q_i\bigr)$---or any Bregman divergence $D_\phi(u\|q)$---on the binary cube $\{a,b\}^d$ ($0<a<b$, dynamic range $M=b/a$, the benchmark space of~\cite{abdullah2015directed}).
 On $\{a,b\}^d$, $D_\phi(u\|q)=c_{10}P(b,a)+c_{01}P(a,b)$ with directional asymmetry $\gamma\coloneqq c_{10}/c_{01}\ge 1$; for KL divergence, $\gamma_{\mathrm{KL}}(M)=\frac{M\log M-M+1}{M-1-\log M}\sim\log M$.
-Every symmetric metric embedding (Hellinger, $\ell_1$, $\ell_2$, or Jensen--Shannon) suffers distortion $\gamma$ between $(b,a)$ and $(a,b)$ mismatches and therefore fails completely ($\rho=1$) whenever $1<c\le\gamma$.
+Every coordinate-wise symmetric metric embedding (Hellinger, $\ell_1$, $\ell_2$, or Jensen--Shannon) assigns the same per-coordinate distance to $(b,a)$ and $(a,b)$ mismatches and therefore fails completely ($\rho=1$) whenever $1<c\le\gamma$: a close pair made of $r/c_{01}$ mismatches of type $(a,b)$ has at least as many coordinate mismatches as a far pair made of $cr/c_{10}$ mismatches of type $(b,a)$ once $c\le c_{10}/c_{01}=\gamma$.
 By contrast, Proposition~\ref{prop:bregman-kl-cube} gives the Gaussian-form trade-off $\mathcal L_{\mathrm{Gauss}}(\kappa_*)$ for every $c>1$ and $\gamma\ge 1$, with exactness under the radius conditions stated there:
 \[
    \sqrt{\rho_q}+\kappa_*\sqrt{\rho_u}\ge\sqrt{1-\kappa_*^2},
@@ -198,29 +196,54 @@ So if every such pair is also a (close, far) pair of one of several simpler prob
 For example, an AND of a few conditions (close for all of them, far for at least one) and an OR (close for at least one, far for all) are each no harder than the intersection of their individual trade-offs.
 The two sets need not be convex or come from a cost.
 Data-independent filters have no such property, since one filter family must separate the close law from all far laws at once.
-Immediate one-line corollaries (Proposition~\ref{prop:pairwise-corollaries}) include \emph{annulus search}, \emph{point-to-hyperplane search} (finding an orthogonal unit vector $|\innerprod{u}{q}|\le a_1$ against $|\innerprod{u}{q}|\ge a_2$, where DNNS achieves balanced exponent $\frac{1-2a_2+a_1}{1-a_1}$, i.e.\ $1-2a_2$ for $a_1=0$ and $0$ once $a_2\ge\frac12$, improving substantially on the data-independent bound $\frac{1-a_2^2}{1+a_2^2}$ of~\cite{aumuller2018distance}, e.g.\ $0.400$ vs.\ $0.835$ at $a_2=0.3$), and \emph{contrastive queries} (``close to $q_1$ and far from $q_2$''), where AND composition cannot be emulated by issuing independent queries.
+Immediate one-line corollaries (Proposition~\ref{prop:pairwise-corollaries}) include \emph{annulus search}, \emph{point-to-hyperplane search} (finding an orthogonal unit vector $|\innerprod{u}{q}|\le a_1$ against $|\innerprod{u}{q}|\ge a_2$, where DNNS achieves balanced exponent $\frac{1-2a_2+a_1}{1-a_1}$, i.e.\ $1-2a_2$ for $a_1=0$ and $0$ once $a_2\ge\frac12$, which is exact in Hamming space and in the Gaussian correlation model and improves substantially on the data-independent bound $\frac{1-a_2^2}{1+a_2^2}$ of~\cite{aumuller2018distance}, e.g.\ $0.400$ vs.\ $0.835$ at $a_2=0.3$), and \emph{contrastive queries} (``close to $q_1$ and far from $q_2$''), where AND composition cannot be emulated by issuing independent queries.
 
 \paragraph{Aggregates of a few distances.}
-Here is a deeper application.
-A data point is a tuple of $k_\U=O(1)$ binary strings $x_1,\dots,x_{k_\U}$ (or unit vectors on $S^{m-1}$), and the query is a tuple of $k_\Q=O(1)$ strings $y_1,\dots,y_{k_\Q}$.
-Let $d_{ij}$ be the distance between $x_i$ and $y_j$, and let the combined distance be $N\bigl((d_{ij})_{i,j}\bigr)$ for a fixed function $N$ that is continuous, non-decreasing in every entry, and positively homogeneous.
-With $k_\U=k_\Q=k$, examples include $\max_id_{ii}$ (the $\ell_\infty$-product of $k$ spaces), $\ell_p$-products, the discrete Fr\'echet distance between curves with $k$ vertices (a minimum over monotone traversals of a maximum), dynamic time warping, and the Hausdorff and bottleneck distances between sets of $k$ points; with $k_\U=1$ and $k_\Q=k$, this also covers \emph{group nearest-neighbor queries} (such as finding a single data point minimizing $\max_j d(u,q_j)$ over $k$ query points), where the data alphabet remains binary ($\U=\{0,1\}\ne\Q=\{0,1\}^k$) so the interior $o(1)$ rate exponent $1/9$ of Theorem~\ref{thm:kl-peeling}(iii) is independent of $k$.
-Close means combined distance at most $r$ and far means at least $cr$.
+A data point is a tuple $(x_1,\ldots,x_a)$ and a query is a tuple
+$(y_1,\ldots,y_b)$ of strings or vectors. Apply a continuous,
+entrywise non-decreasing, positively homogeneous function $N$ to
+the cross distances $d_{ij}=d(x_i,y_j)$. Close means $N(d)\le r$ and
+far means $N(d)\ge cr$, with $r>0$ and $c>1$.
 
-\begin{proposition}[Aggregates of distances; informal version of Proposition~\ref{prop:aggregates} and Theorem~\ref{thm:spherical-aggregates}]
-\label{prop:informal-aggregates}
-For every such $N$ and every $c>1$:
+For $a=b=k$ this includes $\ell_q$-products of the diagonal distances,
+discrete Fr\'echet distance (the least maximum over monotone traversals),
+dynamic time warping, Hausdorff distance and bottleneck matching.
+With $a=1$ it covers group queries such as $\max_j d(x_1,y_j)$.
+For binary strings the data alphabet then stays binary, so the
+overhead exponent of Theorem~\ref{thm:kl-peeling}(iii) is independent of $b$.
+
+\begin{proposition}[Aggregates of distances]\label{prop:informal-aggregates}
+Fix $a,b$ and $N(\mathbf 1)>0$. The following bounds hold in every
+dimension and are sharp where indicated for succinct public lists
+in dimensions growing faster than $\log n$.
 \begin{enumerate}[label=(\roman*)]
-   \item For $O(1)$ Hamming strings, $\mathcal A_{\mathrm{DD}}\supseteq\mathcal L_{\mathrm{Gauss}}(1-\frac1c)$, the trade-off of a single Hamming cube with balanced exponent $\frac1{2c-1}$; when $cr\le\frac12N(\mathbf 1)$ this is exact.
-   \item For $O(1)$ unit vectors on $S^{m-1}$, shared quantized Gaussian projection with slow diagonalization achieves the full spherical ALRW trade-off $\mathcal L_{\mathrm{Gauss}}(1-\frac1{c^2})$ (balanced exponent $\frac1{2c^2-1}$), with space $O(mn+m\,n^{1+\rho_u+o(1)})$ and expected query time $O(m\,n^{\rho_q+o(1)})$.
+   \item Hamming strings admit $\mathcal L_{\mathrm{Gauss}}(1-1/c)$,
+   sharp for $cr\le N(\mathbf 1)/2$.
+   \item Unit vectors admit $\mathcal L_{\mathrm{Gauss}}(1-1/c^2)$,
+   sharp for $cr\le\sqrt2 N(\mathbf 1)$.
+   \item For all the examples above, arbitrary vectors in $\R^m$ with
+   $\ell_p$ distances, $0<p\le2$, have sharp trade-off
+   $\mathcal L_{\mathrm{Gauss}}(1-1/c^p)$ at \emph{every} radius.
 \end{enumerate}
 \end{proposition}
 
-The proof takes ten lines in Hamming space and lifts cleanly to $S^{m-1}$ via a shared Gaussian projection onto $[B]^{k_\U}\times[B]^{k_\Q}$: because $N$ is continuous, monotone, and homogeneous, in every valid mixture some pair $(i,j)$ carries essentially the whole factor $c$ (with a uniform distance floor), and the correlation-floor argument applies directly to that pair.
-For comparison, the natural route for the $\ell_\infty$-product sums the $k$ distances, which loses a factor $k$ in Hamming space (needing $c>k$, exponent $\frac1{2c/k-1}$) or $\sqrt k$ in Euclidean space (needing $c>\sqrt k$, exponent $\frac1{2c^2/k-1}$).
+For (iii), repeating one rescaled binary word at every vertex gives
+the lower bound. For the upper bound, use the same random Fourier
+feature~\cite{christiani2017framework} at every vertex. This keeps
+all cross distances in the same empirical law. In the robust regime
+Theorem~\ref{thm:gram-search} gives the sharp trade-off even for
+general constraints on the joint Gram matrix. For (ii) and (iii) space
+is $O(mn+n^{1+\rho_u+o(1)})$ and expected query time is
+$m n^{o(1)}+n^{\rho_q+o(1)}$ in the real arithmetic model of Corollary~\ref{cor:unbounded-aggregates}.
+See Proposition~\ref{prop:aggregates}, Theorem~\ref{thm:spherical-aggregates}
+and Corollary~\ref{cor:unbounded-aggregates} for the proofs and larger radii.
+
+For the $\ell_\infty$-product, concatenation loses a factor $k$ in
+Hamming space or $\sqrt k$ in Euclidean space. Discrete
+Fr\'echet in $\R^m$ has balanced exponent $1/(2c^2-1)$ for every $c>1$.
+
 For high-dimensional Euclidean curves, Emiris and Psarros~\cite{emiris2018products} give $(1+\epsilon)$-approximate structures for $\ell_\infty$-products and discrete Fr\'echet with polylogarithmic query time but space $n^{O(k/\epsilon^2)}$, and hashing-regime trade-offs with balanced exponent $\frac1{2c^p-1}$ for $\ell_p$-products ($p\in[1,2]$) and $\frac1{2c-1}$ for dynamic time warping (for any number of vertices in $\R^m$), whereas Indyk~\cite{indyk2002approximate} handles $\ell_\infty$-products at approximation $O(\log\log n)$.
 (The tight Fr\'echet bounds of Bringmann, Driemel, Nusser, and Psarros~\cite{bringmann2022tight} address the complementary regime of one-dimensional time series with growing curve complexity rather than high ambient dimension $m$ with $O(1)$ vertices.)
-On products of unit spheres with $k=O(1)$ vertices, Proposition~\ref{prop:informal-aggregates}(ii) achieves space $n^{1+\rho+o(1)}$ and query time $n^{\rho+o(1)}$ with $\rho=\frac1{2c^2-1}$ for every $c>1$.
 Figure~\ref{fig:beyond-wins} plots the performance gains across all three problems in this subsection: asymmetric KL cubes, point-to-hyperplane search, and spherical $\ell_\infty$-products / discrete Fr\'echet distance.
 
 \input{figures/pdp/beyond_wins}

@@ -12,10 +12,12 @@ In \emph{distributional near-neighbor search} (DNNS) we preprocess $n$ points to
 The input is otherwise arbitrary: ``distributional'' refers to how closeness is specified, not to random data.
 Hamming distance, inner products on the sphere, set similarity, and any additive cost, even an asymmetric one, all fit this mould.
 
-Our data structure mixes two steps: it splits off dense clusters of the data, and it filters the remaining points with Neyman--Pearson tests on randomly sampled coordinates.
-It achieves query time $n^{\rho_q+o(1)}$ and space $n^{1+\rho_u+o(1)}$ for every pair $(\rho_q,\rho_u)$ allowed by a minimax formula in relative entropies (Theorem~\ref{thm:intro-main}).
-No \emph{succinct} data structure, whose rule for where to store and look for points takes $n^{o(1)}$ bits to describe, can beat this formula; ours is not succinct, and whether that can help further is open.
-The formula recovers the optimal trade-offs of Andoni et al.\ for the sphere and Hamming space, and strictly improves on the best previous algorithms for set similarity search.
+We build a tree on a sample, peeling off dense clusters and filtering the remaining points with likelihood tests, then route all $n$ points through the tree.
+For finite alphabets and $d=n^{o(1)}$, a minimax formula in relative entropies gives the optimal trade-off between query time $n^{\rho_q+o(1)}$ and space $n^{1+\rho_u+o(1)}$ in the robust regime (Theorem~\ref{thm:intro-main}).
+The tree uses $o(n)$ bits to specify its routing rules.
+A hidden-permutation argument proves a matching lower bound for public list-of-points structures with $o(n\log n)$ description bits, even with early stopping.
+The formula recovers the ALRW trade-offs for the sphere and Hamming space and improves the best previous exponents for set similarity search.
+
 \end{abstract}
 
 % Figure 1 sits on page 1, below the abstract ([H] keeps it from floating away).
@@ -43,10 +45,12 @@ The formula recovers the optimal trade-offs of Andoni et al.\ for the sphere and
 \input{parts/applications}
 \input{parts/discussion}
 
+\clearpage
 \appendix
 % Formal statements and proofs (maintained by hand).
 \input{figures/pdp/roadmap}
 \input{parts/appendix_technical}
+\input{parts/adaptive_probes}
 
 % Keep the bibliography after the appendix so citations in technical proofs
 % are resolved in the same way as citations in the main text.

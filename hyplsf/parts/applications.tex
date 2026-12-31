@@ -12,7 +12,7 @@ To turn this into a DNNS instance, project onto many random Gaussian directions 
 Quantizing each coordinate into $B$ equally likely bins gives a finite alphabet, at the cost of a slight loss in correlation that vanishes as $B$ grows.
 By the centre argument of Section~\ref{sec:datadep}, the resulting $\mathcal A_{\mathrm{DD}}$ contains $\mathcal L_{\mathrm{Gauss}}(1-1/c^2)$, up to this loss.
 
-\begin{theorem}[ALRW from DNNS; informal version of Theorems~\ref{thm:alrw-unconditional} and~\ref{thm:alrw-continuous}]
+\begin{theorem}[ALRW from DNNS; informal version of Theorem~\ref{thm:alrw-continuous}]
 \label{thm:informal-alrw}
 For every $(\rho_q,\rho_u)$ with
 \[
@@ -22,8 +22,8 @@ there is a data structure for the problem above with space $m\cdot n^{1+\rho_u+o
 \end{theorem}
 
 The trade-off is the one of~\cite{andoni2017optimal}, with balanced exponent $\rho_q=\rho_u=\frac1{2c^2-1}$.
-With a fixed number of bins $B$ the quantized reduction loses a small constant in the exponents, which vanishes as $B\to\infty$; letting $B$ grow slowly with $n$ makes the loss only $n^{o(1)}$ (Corollary~\ref{cor:alrw-quantized-diagonal}).
-Alternatively, the peeling tree can run directly in $\R^m$ with no quantization at all, since Lemma~\ref{lem:hilbert-peeling} works in any Hilbert space.
+With a fixed number of bins $B$ the quantized reduction loses a small constant in the exponents.
+The peeling tree avoids this loss: it can run directly in $\R^m$ with no quantization at all, since Lemma~\ref{lem:hilbert-peeling} works in any Hilbert space.
 This gives an explicit overhead of $n^{O((\log\log n/\log n)^{1/3})}$ (Theorem~\ref{thm:alrw-continuous}).
 If close and far are defined only through correlations, as in the inner-product example of the introduction, then $\mathcal A_{\mathrm{DD}}$ is exactly $\mathcal L_{\mathrm{Gauss}}(1-1/c^2)$, the ALRW region (Theorem~\ref{thm:exact-gaussian-dd}).
 Figure~\ref{fig:gaussian-frontier} compares the data-independent trade-offs~\eqref{eq:gauss-di} with the data-dependent one.
@@ -82,14 +82,15 @@ In the subset search instance, Supermajorities and ALRW each win in a different 
 The same happens for the most common set similarity measure.
 For sets of equal size, Jaccard similarity at least $j_1$ against at most $j_2$ is the \textsc{GapSS} instance with $w_q=w_u=w$ and $w_i=\frac{2wj_i}{1+j_i}$.
 Ahle and Knudsen asked whether data-dependent methods can beat Chosen Path and Supermajorities on such instances~\cite{ahle2020subsets}, and Andoni, Jiang and Zharkov repeat the question~\cite{andoni2026approximate}.
-Figure~\ref{fig:jaccard-win}(a) shows that DNNS beats the best earlier method on all 14 equal-size instances of Table~\ref{tab:jaccard} (Appendix~\ref{sec:certificates}), by up to $11.3\%$ of the exponent; each exponent is known to four decimal places, and the upper bounds hold for every set size.
+Figure~\ref{fig:jaccard-map} shows the computed balanced exponents for all thresholds $j_1>j_2$: DNNS is below Supermajorities and ALRW whenever $j_2<\frac13$, and furthest below where those two tie.
+On the 18 instances of Table~\ref{tab:jaccard} (Appendix~\ref{sec:certificates}) the gain is up to $12.9\%$ of the exponent; each exponent is known to four decimal places, and the upper bounds hold for every set size.
 Proposition~\ref{prop:jaccard-regimes} explains why equal-size gains remain modest and where much larger gains appear.
 First, for equal-size sets with $j_2\ge\frac13$ (and $w\le\frac{1+j_2}{3-j_2}$), $\mathcal A_{\mathrm{DD}}$ equals the ALRW region $\mathcal L_{\mathrm{Gauss}}(\alpha_{\mathrm{ALRW}})$ identically across the entire trade-off (strengthening Proposition~\ref{prop:gapss-gauss-floor}(iv)), so no data-dependent gain over ALRW is possible at all.
-For $j_2<\frac13$, the two-point logarithmic Sobolev inequality~\cite{diaconis1996logarithmic,gross1975logarithmic} on a single condensed atom forces $\mathcal A_{\mathrm{DD}}\subseteq\mathcal L_{\mathrm{Gauss}}\bigl(\alpha_{\mathrm{ALRW}}^{\gamma_{\mathrm{LS}}(b_2)}\bigr)$ with $\gamma_{\mathrm{LS}}(b_2)=\frac{2(1-2b_2)}{\log((1-b_2)/b_2)}$, imposing a hard asymptotic ceiling of $13.12\%$ over $\min(\text{ALRW},\text{Chosen Path})$ as $j_1\uparrow 1$ (peaking at $j_2\approx 0.113$); the $11.3\%$ at $(0.9,0.1)$ already reaches most of that ceiling.
-Second, once sets have \emph{unequal} sizes---such as containment Jaccard with $|u|=k|q|$ ($k>1$, close $j_1=\frac1k$, far $j_2=\frac{1-\varepsilon}{k+\varepsilon}$ from overlap $w_2=(1-\varepsilon)w_q$)---the separation becomes analytic and far larger (Proposition~\ref{prop:jaccard-regimes}(iii) and Figure~\ref{fig:jaccard-win}(b)--(c)).
+For $j_2<\frac13$, the two-point logarithmic Sobolev inequality~\cite{diaconis1996logarithmic,gross1975logarithmic} on a single condensed atom forces $\mathcal A_{\mathrm{DD}}\subseteq\mathcal L_{\mathrm{Gauss}}\bigl(\alpha_{\mathrm{ALRW}}^{\gamma_{\mathrm{LS}}(b_2)}\bigr)$ with $\gamma_{\mathrm{LS}}(b_2)=\frac{2(1-2b_2)}{\log((1-b_2)/b_2)}$, imposing a hard asymptotic ceiling of $13.12\%$ over $\min(\text{ALRW},\text{Chosen Path})$ as $j_1\uparrow 1$ (peaking at $j_2\approx 0.113$); the $12.9\%$ at $(0.97,0.114)$ nearly reaches that ceiling.
+Second, once sets have \emph{unequal} sizes---such as containment Jaccard with $|u|=k|q|$ ($k>1$, close $j_1=\frac1k$, far $j_2=\frac{1-\varepsilon}{k+\varepsilon}$ from overlap $w_2=(1-\varepsilon)w_q$)---the separation becomes analytic and far larger (Proposition~\ref{prop:jaccard-regimes}(iii) and Figure~\ref{fig:jaccard-win} in the appendix).
 On the exact arc of Proposition~\ref{prop:subset-exact-arc} ($\varepsilon\le\frac{1}{k+1}$), the balanced exponent is exactly $\rho_{\mathrm{DD}}=\frac{1-\sqrt{c_*}}{1+\sqrt{c_*}}$ with $c_*=\frac{\varepsilon}{k-1+\varepsilon}$: this reduces the balanced exponent by up to an exact $25\%$ over ALRW ($\frac12$ vs.\ $\frac23$ as $k=1+\delta$, $\varepsilon=\delta/8$), separates the savings $1-\rho$ by an unbounded $\Omega_k(1/\sqrt\varepsilon)$ factor from ALRW, MinHash, and every single-coordinate score filter ($1-\rho_{\mathrm{DD}}=\Theta_k(\sqrt\varepsilon)$ vs.\ $O_k(\varepsilon)$), and drops the off-balance space exponent $\rho_u$ by a $\Theta_k(1/\varepsilon)$ factor ($2.2\times$--$5.3\times$ over ALRW and $3.6\times$--$23\times$ over Supermajorities for $|u|=1.2|q|$, $J\colon 0.83\to 0.76$).
 
-\input{figures/pdp/jaccard_win}
+\input{figures/pdp/jaccard_map}
 
 \paragraph{Skewed data.}
 McCauley, Mikkelsen and Pagh model the skew of real data by random sets in which element $i$ is present independently with its own known probability $p_i$, and a query that copies each $x_i$ with probability $\alpha$ and redraws it otherwise~\cite{mccauley2018set}.
@@ -162,7 +163,6 @@ For such problems the half-space description of $\mathcal A_{\mathrm{DD}}$ becom
 is at most $r_1$, where the $P_k$ range over laws with $(1/\theta,\,1/(1-\theta+V))\in\HC(P_k)$ (Corollary~\ref{cor:additive-cost}).
 In words: the adversary looks for a mixture of laws, each at least as dependent as the hypercontractive constraint allows, whose average cost is small, while the average cost of their independent versions is large.
 This covers $\ell_p^p$ distances for vectors with entries in a finite set, KL-like and Bregman costs~\cite{abdullah2015directed}, Jaccard similarity with variable set sizes, and wildcard matching.
-Appendix~\ref{sec:further-corollaries} works out one-sided wildcard search and maximum inner product search, two problems where DNNS matches the known methods but does not beat them.
 
 \paragraph{KL divergence, cross-entropy, and asymmetric Bregman cubes.}
 As a concrete non-metric, asymmetric worked example, consider generalized KL divergence $D_{\mathrm{KL}}(u\|q)=\frac1d\sum_{i=1}^d\bigl(u_i\log(u_i/q_i)-u_i+q_i\bigr)$---or any Bregman divergence $D_\phi(u\|q)$---on the binary cube $\{a,b\}^d$ ($0<a<b$, dynamic range $M=b/a$, the benchmark space of~\cite{abdullah2015directed}).

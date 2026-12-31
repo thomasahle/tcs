@@ -1,7 +1,6 @@
-% Three-panel Jaccard similarity figure for Section 6.2 (Proposition prop:jaccard-regimes):
-%   Left:   Equal-size Jaccard relative gain vs. j_2: the 14 instances of Table tab:jaccard,
-%           asymptotic log-Sobolev ceiling (13.1%), and exact ALRW-optimality wall at j_2 >= 1/3.
-%   Middle: Unequal-size containment Jaccard (|u| = 1.2|q|, j_1 = 5/6) balanced exponent rho vs. j_2:
+% Jaccard similarity with sets of unequal size (Proposition prop:jaccard-regimes(iii)), input by
+% parts/appendix_technical.tex.  Equal sizes are in jaccard_map.tex.
+%   Left:   Containment Jaccard (|u| = 1.2|q|, j_1 = 5/6) balanced exponent rho vs. j_2:
 %           exact DNNS (Prop. prop:subset-exact-arc) vs. ALRW, Supermajorities, and MinHash.
 %   Right:  Full (rho_q, rho_u) trade-off for |u| = 1.2|q|, J: 0.83 -> 0.76 (beta = 0.95):
 %           exact DNNS curve vs. ALRW, Supermajorities, and MinHash.
@@ -18,46 +17,12 @@
    jpanel/.style={smallpanel, width=3.45cm, height=3.55cm, clip=true,
       ylabel style={yshift=-2pt}},
 }
-% ------------------------------------------------------------------ Left: Equal-size ceiling & wall
-\begin{axis}[jpanel, name=eq,
-   xmin=0, xmax=0.44, xtick={0,0.1,0.2,0.3333}, xticklabels={0,0.1,0.2,$\tfrac13$},
-   ymin=0, ymax=15.5, ytick={0,5,10,15}, yticklabels={0\%,5\%,10\%,15\%},
-   xlabel={far Jaccard $j_2$}, ylabel={reduction of $\rho$},
-   title={(a) Equal sizes},
-]
-% Exact ALRW-optimality region j_2 >= 1/3
-\fill[black!7] (axis cs:0.3333,0) rectangle (axis cs:0.44,15.5);
-% Asymptotic log-Sobolev ceiling (j_1 -> 1)
-\addplot[black!70, densely dashed, line width=0.95pt] coordinates {
-   (0.0000,0.00) (0.0050,0.79) (0.0100,1.52) (0.0200,2.88) (0.0300,4.16)
-   (0.0400,5.38) (0.0500,6.55) (0.0600,7.67) (0.0700,8.76) (0.0800,9.82)
-   (0.0900,10.85) (0.1000,11.85) (0.1131,13.11) (0.1200,12.04) (0.1400,9.32)
-   (0.1600,7.10) (0.1800,5.29) (0.2000,3.82) (0.2200,2.64) (0.2500,1.35)
-   (0.2800,0.52) (0.3000,0.20) (0.3200,0.03) (0.3333,0.00) (0.4400,0.00)
-};
-% All 14 instances (other j_1 lighter, peak per j_2 dark blue)
-\addplot[only marks, mark=*, mark size=1.3pt, figblue!45] coordinates {
-   (0.02,1.6) (0.02,2.1)
-   (0.05,3.4) (0.05,4.7)
-   (0.10,5.3) (0.10,8.1) (0.10,9.1) (0.10,10.0) (0.10,10.7)
-   (0.20,3.4)
-};
-\addplot[only marks, mark=*, mark size=1.8pt, figblue] coordinates {
-   (0.02,2.5) (0.05,5.6) (0.10,11.3) (0.20,3.7)
-};
-\begin{scope}[font=\scriptsize, inner sep=2pt]
-\node[anchor=west, text=black!75, inner sep=0pt] at (axis cs:0.12,14.2) {bound, $j_1{\to}1$};
-\node[anchor=west, text=figblue, align=left] (best) at (axis cs:0.162,10.9) {$11.3\%$ at\\[-1pt] $j_1{=}0.9$};
-\draw[figblue!70, line width=0.5pt] (axis cs:0.108,11.3) -- (best.west |- {axis cs:0,11.3});
-\node[rotate=90, text=black!60] at (axis cs:0.387,6.6) {no gain over ALRW};
-\end{scope}
-\end{axis}
-% ------------------------------------------------------------------ Middle: Unequal sets balanced
-\begin{axis}[jpanel, name=uneq, at={(eq.east)}, anchor=west, xshift=1.35cm,
+% ------------------------------------------------------------------ Left: Unequal sets balanced
+\begin{axis}[jpanel, name=uneq,
    xmin=0.36, xmax=0.86, xtick={0.4,0.6,0.8333}, xticklabels={0.4,0.6,$j_1$},
    ymin=0, ymax=1.05, ytick={0,0.2,0.4,0.6,0.8,1},
    xlabel={far Jaccard $j_2$}, ylabel={balanced exponent $\rho$},
-   title={(b) Sizes $|u|=1.2\,|q|$},
+   title={(a) Balanced exponent},
 ]
 \draw[black!35, densely dotted, line width=0.6pt] (axis cs:0.8333,0) -- (axis cs:0.8333,1.05);
 % MinHash
@@ -88,7 +53,7 @@
    (0.7187,0.3033) (0.7460,0.3510) (0.7600,0.3820) (0.7742,0.4202) (0.7886,0.4693)
    (0.8033,0.5367) (0.8152,0.6156) (0.8242,0.7084) (0.8303,0.8190) (0.8333,1.0000)
 };
-% The slice j_2 = 0.76 of panel (c): 0.382 against 0.488, 22% lower
+% The slice j_2 = 0.76 of panel (b): 0.382 against 0.488, 22% lower
 \draw[black!70, line width=0.8pt] (axis cs:0.76,0.382) -- (axis cs:0.76,0.488);
 \addplot[only marks, mark=*, mark size=1.5pt, figgreen] coordinates {(0.76,0.4883)};
 \addplot[only marks, mark=*, mark size=1.5pt, figblue] coordinates {(0.76,0.3820)};
@@ -102,7 +67,7 @@
    xmin=0, xmax=1, xtick={0,0.2,0.4,0.6,0.8},
    ymin=0, ymax=1.55, ytick={0,0.5,1,1.5},
    xlabel={query exponent $\rho_q$}, ylabel={space exponent $\rho_u$},
-   title={(c) As (b), at $j_2=0.76$},
+   title={(b) Trade-off at $j_2=0.76$},
 ]
 \addplot[balanced] coordinates {(0,0) (1,1)};
 % Supermajorities
@@ -127,11 +92,9 @@
 \end{scope}
 \end{axis}
 \end{tikzpicture}
-\caption{Jaccard similarity at least $j_1$ against at most $j_2$ (Proposition~\ref{prop:jaccard-regimes}).
-(a)~For sets of equal size, the reduction of the balanced exponent below the best earlier method on the 14 instances of Table~\ref{tab:jaccard} (dark: the largest at each $j_2$).
-The dashed curve is a proved upper bound on the reduction as $j_1\to1$, at most $13.1\%$; for $j_2\ge\frac13$ DNNS equals ALRW.
-(b)~For sets of different sizes the gain is larger: exact balanced exponents for containment ($j_1=\frac56$, $w_q=10^{-4}$), up to $23.8\%$ below ALRW.
-(c)~The whole trade-off on the instance marked in~(b).
+\caption{Jaccard similarity for sets of different sizes: containment with $|u|=1.2\,|q|$, so $j_1=\frac56$, and $w_q=10^{-4}$ (Proposition~\ref{prop:jaccard-regimes}(iii)).
+(a)~The exact balanced exponents as a function of the far similarity $j_2$: DNNS is up to $23.8\%$ below ALRW.
+(b)~The whole trade-off on the instance marked in~(a).
 At $\rho_q=0.4$, DNNS needs $\rho_u=0.34$ and ALRW $0.80$.}
 \label{fig:jaccard-win}
 \end{figure}

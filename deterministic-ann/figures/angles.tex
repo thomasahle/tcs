@@ -1,0 +1,27 @@
+\begin{diagram}
+\begin{scope}[shift={(.48,.5)}]
+  \draw[draw=wire] (0:2.55) arc (0:88:2.55);
+  \draw[flow] (0,0)--(2.55,0)node[below]{$v$};
+  \draw[draw=iris,->,line width=1.15pt] (0,0)--(63:2.55)node[above]{$w$};
+  \draw[axis] (63:2.55)--(2.55,0)node[midway,right]{$v-w$};
+  \draw[slate] (0:.54) arc (0:63:.54);
+  \node[note] at (.23,2.93) {input};
+\end{scope}
+\draw[axis] (4.33,1.75)--(5.38,1.75) node[midway,above]{$A$};
+\begin{scope}[shift={(5.91,.54)}]
+  \draw[draw=wire] (0:2.55) arc (0:88:2.55);
+  \draw[flow] (0,0)--(6:2.70)node[right]{$Av$};
+  \draw[draw=iris,->,line width=1.15pt] (0,0)--(71:2.36)node[left]{$Aw$};
+  \draw[draw=slate,dashed] (71:2.36)--(6:2.70);
+  \node[kept] at (6:2.55) {};
+  \node[point,fill=iris] at (71:2.55) {};
+  \draw[draw=iris,dotted] (71:2.36)--(71:2.55);
+  \node[note] at (1.64,2.93) {project and normalize};
+\end{scope}
+\draw[edge] (10.05,.05)--(10.05,3.66);
+\node[smallhead] at (13.14,3.16) {Three squared norms};
+\node at (13.14,2.29) {$2\ip vw=\norm v^2+\norm w^2-\norm{v-w}^2$};
+\node[note] at (13.14,1.43) {Raw inner-product error $\le 3\delta$};
+\node[good] at (13.14,.59) {After normalization $\le 5\delta$};
+\end{diagram}
+\figcaption{Three length tests control one angle}{The chord between the endpoints supplies the cross term by polarization. The dots on the second arc show the normalized images.}

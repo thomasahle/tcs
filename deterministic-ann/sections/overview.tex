@@ -1,0 +1,155 @@
+\section{Problem and results}\label{sec:overview}
+
+Let $P$ consist of $n$ points in $\{0,1\}^D$ and let $q$ be a query
+in the same cube. If $\HH(x,q)\le r$ for some $x\in P$, the query must
+return a member $y\in P$ with $\HH(y,q)\le cr$. A query may report
+failure outside this promise. Every returned point is verified.
+All running-time bounds are worst-case bounds. We charge bit operations
+with random access, including the bits in addresses. The parameter
+encoding is specified in Section~\ref{sec:encoding}.
+
+Locality-sensitive hashing~\cite{IM} and data-dependent hashing~\cite{AR}
+give ways to reduce this search to short lists. We use the tradeoff of
+Andoni, Laarhoven, Razenshteyn and Waingarten~\cite{ALRW} as our
+benchmark. The issue we address is how to choose the lists deterministically
+and charge the full traversal for every query. We take $c>1$ fixed and
+consider nonnegative exponents $\eu,\eqry$ satisfying
+\begin{equation}\label{eq:curve}
+       c\sqrt{\eqry}+(c-1)\sqrt{\eu}\ \ge\ \sqrt{2c-1}.
+\end{equation}
+
+\begin{theorem}[Hamming space]\label{thm:main}
+For $D=n^{o(1)}$, there is a uniform deterministic static data structure
+for the above problem with preprocessing time and space
+$n^{1+\eu+o(1)}$ and query time $n^{\eqry+o(1)}$. This includes both
+endpoints of~\eqref{eq:curve}. The same bounds hold for returning a
+$c$-approximate nearest neighbour without a supplied radius.
+\end{theorem}
+
+For Boolean vectors $\HH(x,q)=\norm{x-q}^2$, with $\norm{\cdot}$ the
+Euclidean norm. We first prove the following statement. It suffices in
+particular when $D=\Theta(\log n\log\log n)$, for every radius.
+
+\begin{theorem}[Bounded grid]\label{thm:grid}
+Let $D,U\le(\log n)^{O(1)}$. For data and queries in
+$[-U,U]^D\cap\Z^D$, replace Hamming distance by squared Euclidean
+distance, with the same thresholds $r,cr$. Then the bounds of
+Theorem~\ref{thm:main} hold. A single stored tree works for every $r$.
+\end{theorem}
+
+For ordinary Euclidean distance this grid theorem gives approximation
+factor $\sqrt c$. The parameter $c$ always refers to the squared distance
+in the geometric arguments. The proof of Theorem~\ref{thm:grid}
+is in Sections~\ref{sec:project}--\ref{sec:tree}.
+Section~\ref{sec:subpoly} proves Theorem~\ref{thm:main} using groups of
+filter levels and a rule for routing to overlapping balls.
+
+\begin{theorem}[Explicit dimension dependence]\label{thm:large}
+For arbitrary Boolean dimension $D$ and integer $1\le r\le D$,
+deterministic preprocessing polynomial in $n,D$ suffices for space
+and query bounds, respectively,
+\[
+ (nD+r\,n^{1+\eu})(nD)^{o(1)},\qquad
+ (D+r\,n^{\eqry})(nD)^{o(1)} .
+\]
+For $D$ polynomial in $n$ and $r=n^{o(1)}$ the space can be written as
+$O(nD)+n^{1+\eu+o(1)}$ words and the query time as
+$Dn^{o(1)}+n^{\eqry+o(1)}$.
+\end{theorem}
+
+Sections~\ref{sec:dimension} and~\ref{sec:radius} give this reduction.
+For large $D$ and $r$ its search term retains a factor of $r$.
+The case $r=0$ uses exact lookup. We can return any data point if the
+acceptable threshold covers the entire domain.
+
+\pagefigure{promise}
+
+\subsection{How a filter level pays for itself}
+
+All logarithms are natural unless indicated otherwise. Write
+\begin{equation}\label{eq:parameters}
+ a=1-\frac1c,\qquad
+ a\le\gamma\le 1/a,\qquad
+ J=\frac{1+\gamma^2-2a\gamma}{1-a^2}.
+\end{equation}
+We will use
+\begin{equation}\label{eq:exps}
+ \eu=J-1=\frac{(\gamma-a)^2}{1-a^2},\qquad
+ \eqry=J-\gamma^2=\frac{(1-a\gamma)^2}{1-a^2}.
+\end{equation}
+For $\alpha=(\gamma-a)/(1/a-a)$ we have
+$\sqrt{\eu}=\alpha\sqrt{1-a^2}/a$ and
+$\sqrt{\eqry}=(1-\alpha)\sqrt{1-a^2}$. These identities give
+equality in~\eqref{eq:curve} and trace the whole boundary for
+$0\le\alpha\le1$. Larger budgets follow by monotonicity.
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Regime & $\gamma$ & $\eu$ & $\eqry$\\
+\midrule
+Near-linear space & $a$ & $0$ & $(2c-1)/c^2$\\[.25em]
+Balanced & $1$ & $1/(2c-1)$ & $1/(2c-1)$\\[.25em]
+Subpolynomial query time & $1/a$ & $(2c-1)/(c-1)^2$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At an ordinary filter level the data are on one sphere. A separate
+geometric step takes care of dense groups. In the remainder the fraction
+of pairs with positive correlation above a small threshold is exponentially
+small. Testing a few representatives ensures that every unresolved near pair
+has correlation at least $a-o(1)$. Choose a scale $h$ tending to infinity
+slowly. The logarithms of the single-data and single-query hit probabilities
+are bounded above by $-h+o(h)$ and $-\gamma^2h+o(h)$. A near pair has
+joint probability at least $\exp(-Jh-o(h))$.
+
+\pagefigure{frontier}
+
+We delete all filters with more than an $\exp(-h+o(h))$ fraction of
+the data. The essential estimate is Lemma~\ref{lem:delete}.
+Each deleted filter must contain many tuples with small pairwise inner
+products. If a filter contains a tuple, its centre has large dot product
+with the sum of the tuple. This gives a bound on the mass of all deleted
+filters small enough to preserve the joint probability of every near pair.
+Selecting $\exp(Jh+o(h))$ filters now yields degrees at most
+$\exp((\eu+o(1))h)$ and $\exp((\eqry+o(1))h)$.
+The original points pass to the children. Repeating for about
+$\log(n)/h$ ordinary levels gives the exponents in~\eqref{eq:exps}.
+
+For deterministic selection we must also control the number of possible
+queries at one level. A family of projections gives two different
+guarantees. For every query direction most maps preserve its squared
+norm. For each fixed map the fraction of seriously distorted data pairs
+is exponentially small. The first guarantee gives a good map for any
+near pair. The second allows us to delete large filters on each map.
+The projected directions form a list of cardinality $n^{o(1)}$, even
+when the original query domain has superpolynomial size.
+
+\subsection{Uniform parameters}\label{sec:encoding}
+
+The algorithms work with rational parameters. Estimates are uniform for
+$a$ in compact subintervals of $(0,1)$ and $\gamma\in[a,1/a]$.
+For the radius-free problem one can supply $c$ and $\gamma$ of
+polylogarithmic bit length, or rational approximations tending to
+them with the approximation to $c$ from below. The relative position
+$\alpha$ may be specified on the mesh $1/N$ for
+$N=\ceil{\log_2(n+2)}$. At the balanced point one simply sets $\gamma=1$.
+
+For the threshold version it suffices to supply the integer thresholds
+$r_0=\floor r$, $r_1=\floor{cr}$. For $r_0\ge1$ run the algorithm with
+near threshold $r_0$ and factor $(r_1+1-1/N)/r_0$. Every allowed output
+has integer squared distance at most $r_1$. This factor lies between
+$c-1/N$ and $2c+1$. For fixed $\alpha$ both exponents in~\eqref{eq:exps}
+are decreasing in $c$, as is the balanced exponent.
+Thus the stated upper bounds apply even when $r_0$ stays bounded.
+At $r_0=0$ exact lookup suffices.
+
+Every subproblem uses the original $n$ in the parameters, including a
+subproblem with repeated coordinates after rounding. We keep indices
+when counting multiplicities. All choices over finite sets can break
+ties in lexicographic order. The estimates are asymptotic. The
+constructions specify finite checks at which one can use a scan if
+the parameter inequalities fail at small sizes.
+
+\pagefigure{overview}

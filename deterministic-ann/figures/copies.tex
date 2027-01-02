@@ -1,0 +1,15 @@
+\begin{diagram}
+\node[smallhead] at (3.04,3.13) {Overlapping children};
+\node[tile] (root) at (.81,1.46) {$100$};
+\node[tile,draw=jade,fill=mint] (first) at (4.39,2.27) {$60$};
+\node[tile] (other) at (4.39,.59) {$50$};
+\node[tile,draw=jade,fill=mint] (end) at (7.14,2.27) {$12$};
+\draw[flow] (root)--(first)node[midway,above=1pt]{$60/100$};
+\draw[axis] (root)--(other)node[midway,below=1pt]{$50/100$};
+\draw[flow] (first)--(end)node[midway,above]{$12/60$};
+\draw[edge] (8.09,.29)--(8.09,3.27);
+\node[smallhead] at (12.02,3.13) {Products telescope};
+\node at (12.02,2.14) {$\displaystyle \frac{60}{100}\cdot\frac{12}{60}=\frac{12}{100}$};
+\node[note] at (12.02,.91) {The first two weights sum to $1.1$.\\Dividing both by $1.1$ gives total weight one.};
+\end{diagram}
+\figcaption{Counting with overlap}{The example shows the population weights for one word. The proof divides by a uniform upper bound for the sum at each node, then restores the largest product of those bounds.}

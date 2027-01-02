@@ -1,0 +1,46 @@
+\begin{diagram}
+\foreach \x/\title in {1.6/Project,5.75/Limit list size,9.9/Select a cover,14.05/Follow matches}
+  \node[smallhead] at (\x,2.4) {\title};
+\foreach \x in {3.15,7.3,11.45}
+  \draw[axis] (\x,1.04)--++(.82,0);
+\begin{scope}[shift={(1.6,1.02)}]
+  \fill[mist] (0,0) circle (.96);
+  \draw[faint] (0,0) circle (.96);
+  \draw[draw=jade,dashed] (-1.32,-.53)--(1.32,.53);
+  \foreach \x/\y in {-.6/.47,-.74/-.19,-.32/-.7,.45/-.53,-.11/.3,.38/.68,.7/.4}
+    \node[point] at (\x,\y) {};
+  \node[querypoint] at (.62,.6) {};
+  \node[kept] at (.7,.4) {};
+\end{scope}
+\begin{scope}[shift={(4.62,.12)}]
+  \foreach[count=\j from 0] \n in {2,3,7,1,3,2}
+    \foreach \i in {1,...,\n}{
+      \ifnum\j=2 \def\col{rust}\else\def\col{jade}\fi
+      \fill[\col] (.42*\j,.26*\i-.26) rectangle ++(.32,.215);
+    }
+  \draw[slate,dashed] (-.12,.88)--(2.58,.88);
+  \draw[draw=rust,line width=1.1pt] (.75,1.31)--(1.26,1.82) (.75,1.82)--(1.26,1.31);
+\end{scope}
+\begin{scope}[shift={(8.88,.18)}]
+  \foreach \i in {0,...,4} {
+    \foreach \j in {0,...,3} \fill[mist] (.44*\i,.44*\j) rectangle ++(.385,.385);
+  }
+  \foreach \i/\j in {0/3,1/3,2/2,4/2,1/1,3/1,2/0,4/0}
+    \fill[jade] (.44*\i,.44*\j) rectangle ++(.385,.385);
+  \draw[draw=iris,line width=1pt] (-.05,.82) rectangle (2.21,1.32);
+\end{scope}
+\begin{scope}[shift={(14.05,.16)}]
+  \foreach \x in {-1,0,1} {
+    \draw[edge] (0,1.72)--(\x,.9)--++(-.32,-.81) (\x,.9)--++(.32,-.81);
+    \node[point,fill=wire] at (\x,.9) {};
+    \foreach \a in {-.32,.32} \node[point,fill=wire] at (\x+\a,.09) {};
+  }
+  \draw[accent] (0,1.72)--(1,.9)--(.68,.09);
+  \draw[draw=iris,line width=1.1pt] (0,1.72)--(0,.9)--(-.32,.09);
+  \node[querypoint] at (0,1.72) {};
+  \node[kept] at (1,.9) {};
+  \node[kept] at (.68,.09) {};
+  \node[point,fill=iris] at (0,.9) {};
+\end{scope}
+\end{diagram}
+\figcaption{One level of the search}{First discard filters whose lists are too long. Then cover every required pair using the surviving filters. A query follows the matching children.}

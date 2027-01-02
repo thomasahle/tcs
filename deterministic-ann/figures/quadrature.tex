@@ -1,0 +1,23 @@
+\begin{diagram}
+\node[heading] at (7.94,5.75) {Fix the first of four independent fair bits};
+\node[tile,fill=lilac,draw=iris,minimum width=6.9cm] (a) at (7.94,4.87)
+   {$f(x)=x_1x_4+x_2x_3\qquad d=2$};
+\draw[axis] (6.14,4.46)--(2.51,3.54);
+\draw[axis] (7.94,4.46)--(7.94,3.54);
+\draw[axis] (9.74,4.46)--(13.37,3.54);
+\foreach \x/\head/\v/\ans/\co in {
+2.51/{Q_2(f_0)}/{x_2 x_3}/{1/4}/mist,
+7.94/{Q_1(f_1)}/{x_4+x_2 x_3}/{1/2}/mint,
+13.37/{Q_1(f_0)}/{x_2 x_3}/{0}/peach}{
+  \fill[\co,rounded corners=3pt] (\x-2.27,1.58) rectangle ++(4.54,1.85);
+  \node[smallhead] at (\x,3.09) {$\head$};
+  \node at (\x,2.52) {$\v$};
+  \node at (\x,1.93) {returns $\ans$};}
+\node[text=jade] at (5.23,2.5) {$+\,\tfrac12$};
+\node[text=rust] at (10.66,2.5) {$-\,\tfrac12$};
+\draw[decorate,decoration={brace,mirror,amplitude=4pt},draw=slate]
+ (5.67,1.44)--(15.64,1.44)node[midway,below=5pt,note]
+ {Both order-one calls miss the same term $x_2x_3$.};
+\node[good] at (7.94,.18) {Exact mean $\quad\tfrac14 + \tfrac12(\tfrac12-0)=\tfrac12$};
+\end{diagram}
+\figcaption{Cancellation saves a degree}{The difference of the two restrictions is just $x_4$. An order-two average on 32 bits uses $2{,}049$ leaves instead of $2^{32}$ assignments.}

@@ -1,0 +1,13 @@
+\begin{diagram}
+\foreach \x/\tag/\col in {2.32/1/mist,7.86/2/mist,13.4/3/mint}{
+  \fill[\col,rounded corners=3pt] (\x-2.06,0) rectangle ++(4.12,2.1);
+  \node[smallhead] at (\x,1.67) {Batch \tag};
+  \foreach \j in {1,2,3,4}{
+    \filldraw[fill=white,draw=slate] (\x-2.435+.85*\j,.3) rectangle ++(.62,.85);
+    \node at (\x-2.125+.85*\j,.72) {$A_{\j}$};}}
+\draw[flow] (4.52,1.54)--(5.67,1.54);
+\draw[flow] (10.08,1.54)--(11.19,1.54);
+\draw[draw=jade,->] (2.32,2.18)--(2.32,2.64)--(13.4,2.64)--(13.4,2.18);
+\node[good,fill=white,inner sep=2pt] at (7.86,2.64) {Earlier errors $B_i z'$ are fixed constraints.};
+\end{diagram}
+\figcaption{Build the batches in order}{Within a batch the four local rows are orthogonal. Between batches each new map must also control its inner products against all earlier error vectors.}

@@ -1,0 +1,11 @@
+\begin{diagram}
+\node[tile,minimum width=4.05cm] at (7.94,3.8) {Node with budget $W_i(F,C)$};
+\draw[draw=iris,->,line width=1.1pt] (7.0,3.39)--(4.05,2.4)
+ node[pos=.8,above left=1pt,text=iris] {$A$ radius slots};
+\draw[flow] (8.88,3.39)--(11.83,2.4)node[pos=.8,above right=1pt,good]{$G_i$ size branches};
+\node[tile,draw=iris,fill=lilac,minimum width=5.1cm] at (4.05,1.98) {$W_i(F,C-1)$};
+\node[tile,draw=jade,fill=mint,minimum width=5.1cm] at (11.83,1.98) {$W_i(F-1,C)$};
+\draw[edge] (.63,1.22)--(15.27,1.22);
+\node[smallhead] at (7.94,.61) {$\displaystyle (l+1)+A\,W_i(F,C-1)+G_i\,W_i(F-1,C)\ \le\ W_i(F,C)$};
+\end{diagram}
+\figcaption{The induction in the kernel proof}{When both budgets are positive, the two types of child draw on different factors. The extra term $l+1$ pays for this node and its tests.}

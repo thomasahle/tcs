@@ -1,0 +1,43 @@
+\begin{diagram}
+\node[heading] at (4.11,7.89) {Choose one path for a fixed pair};
+\node[heading] at (12.31,7.89) {Dimension along a path};
+\draw[edge] (8.22,.47)--(8.22,8.06);
+\begin{scope}[shift={(.87,1.46)},x=2.12cm,y=.69cm]
+  \foreach \i in {0,...,7}{
+    \draw[edge] (3,\i)--(2,{2*floor(\i/2)+.5});
+    \node[point,fill=wire] at (3,\i) {};}
+  \foreach \i in {0,...,3}{
+    \draw[edge] (2,{2*\i+.5})--(1,{4*floor(\i/2)+1.5});
+    \node[point,fill=wire] at (2,{2*\i+.5}) {};}
+  \foreach \i in {0,1}{
+    \draw[edge] (1,{4*\i+1.5})--(0,3.5);
+    \node[point,fill=wire] at (1,{4*\i+1.5}) {};}
+  \draw[accent] (0,3.5)--(1,5.5)--(2,4.5)--(3,5);
+  \foreach \x/\y in {0/3.5,1/5.5,2/4.5,3/5}
+    \node[kept] at (\x,\y) {};
+  \node[good,anchor=east] at (2.74,7.77) {both survive};
+  \draw[draw=jade,->] (2.85,7.35)--(2.94,5.21);
+  \node[bad] at (.67,.48) {omission};
+  \draw[draw=rust,->] (1.1,.48)--(1.86,.48);
+  \node[extra] at (2,.5) {};
+  \foreach \i/\d in {0/D,1/d_1,2/d_2,3/d_*}
+    \node[note] at (\i,-1.13) {$\d$};
+\end{scope}
+\begin{scope}[shift={(9.13,3.05)},x=1.86cm,y=.64cm]
+  \draw[axis] (0,0)--(3.45,0);
+  \draw[axis] (0,0)--(0,5.62);
+  \node[note,anchor=west] at (-.19,6.09) {$\log(d/H)$};
+  \draw[draw=rust,dashed] (0,.94)--(3.38,.94);
+  \node[bad,anchor=west] at (.14,.47) {$256\log s$};
+  \draw[accent] (0,5.32)--(1,2.66)--(2,1.33)--(3,.665);
+  \foreach \i/\h in {0/5.32,1/2.66,2/1.33,3/.665}{
+    \node[kept] at (\i,\h) {};
+    \node[note,below=2pt] at (\i,0) {$\i$};}
+  \node[note] at (2.26,4.35) {$d_{\rm next}\approx\sqrt{dH}$};
+  \node[good] at (2.62,2.65) {stop below line};
+\end{scope}
+\node[note] at (12.15,2.02) {projection stage};
+\draw[edge] (8.81,1.58)--(15.62,1.58);
+\node[good] at (12.21,.87) {Total angle error $\le 5\sum\eta$};
+\end{diagram}
+\figcaption{Why staging works}{The green path needs just three good length tests at each stage. The drawing shows two branches per stage and ignores integer rounding in the dimension plot. The algorithm tries every path.}

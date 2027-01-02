@@ -1,0 +1,26 @@
+\begin{diagram}
+\node[smallhead] at (1.94,5.93) {Pivot correlation};
+\foreach \x/\tag in {5.14/{b_i-2\zeta},8.64/{b_i-\zeta},12.14/{b_i}}{
+  \draw[draw=slate,dashed] (\x,.3)--(\x,5.57);
+  \node at (\x,5.94) {$\tag$};}
+\fill[mint] (5.14,4.64) rectangle (15.48,5.32);
+\fill[peach] (12.14,3.65) rectangle (15.48,4.33);
+\draw[accent] (5.14,4.64)--(5.14,5.32);
+\draw[warm] (12.14,3.65)--(12.14,4.33);
+\node[good] at (10.31,4.98) {copied to this child};
+\node[bad] at (13.81,3.99) {removed};
+\node[note,anchor=west] at (.6,4.97) {Stored data};
+\node[note,anchor=west] at (.6,3.97) {Remaining shell};
+\draw[axis] (3.27,3.27)--(15.65,3.27);
+\foreach \y/\x/\tag in {2.35/9.81/{success},.85/7.56/{failure}}{
+  \node[smallhead,anchor=west] at (.6,\y) {Query \tag};
+  \draw[draw=iris,line width=1.35pt] (\x-3.5,\y)--(\x+3.5,\y);
+  \foreach \dx in {-3.5,3.5}
+    \draw[draw=iris,line width=1.35pt] (\x+\dx,\y-.12)--(\x+\dx,\y+.12);
+  \node[querypoint] at (\x,\y) {};}
+\node[text=iris] at (11.54,2.75) {$\zeta$};
+\node[text=iris] at (5.81,1.25) {$\zeta$};
+\node[good,anchor=east] at (8.22,1.82) {all copied};
+\node[bad,anchor=west] at (12.26,.85) {none removed};
+\end{diagram}
+\figcaption{The overlap makes one decision safe}{The diamond is the query score. Every still present near point has correlation in the purple interval. A successful test covers the entire interval, and a failed test leaves every near point available.}

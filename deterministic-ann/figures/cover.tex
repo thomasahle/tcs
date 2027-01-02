@@ -1,0 +1,35 @@
+\begin{diagram}
+\begin{scope}[shift={(1.1,.22)}]
+  \foreach \j in {1,...,6}{
+    \pgfmathsetmacro{\xx}{1.05*\j}
+    \node[smallhead] at (\xx,4.67) {$\j$};
+    \foreach \i in {1,...,7}{
+      \pgfmathsetmacro{\yy}{4.65-.555*\i-(\i>4)*.21}
+      \fill[mist] (\xx-.47,\yy-.235) rectangle ++(.94,.47);
+    }
+  }
+  \foreach \j in {1,4,5} \draw[draw=jade,rounded corners=1.5pt,line width=.95pt]
+    (1.05*\j-.5,.29) rectangle ++(1,4.08);
+  \foreach \i/\j in {1/1,4/1,1/2,2/2,3/2,4/2,1/3,3/3,2/4,1/5,3/5,4/6}{
+    \node[kept] at (1.05*\j,4.65-.555*\i) {};}
+  \foreach \i/\j in {2/1,1/2,2/2,1/3,1/4,3/4,3/5,3/6}{
+    \node[querypoint] at (1.05*\j,2.22-.555*\i) {};}
+  \foreach \i in {1,...,4} \node at (0,4.65-.555*\i) {$x_{\i}$};
+  \foreach \i in {1,...,3} \node at (0,2.22-.555*\i) {$q_{\i}$};
+  \draw[edge] (-.23,2.05)--(6.86,2.05);
+  \draw[draw=rust,line width=1.25pt] (1.7,.32)--(2.5,4.28) (1.7,4.28)--(2.5,.32);
+  \node[bad] at (2.1,-.03) {deleted};
+\end{scope}
+\draw[edge] (8.64,.15)--(8.64,5.11);
+\node[heading] at (12.50,4.81) {Required pairs};
+\foreach \y/\x/\q/\i in {4.02/1/2/1,3.28/2/1/4,2.54/3/3/5,1.80/4/2/1}{
+  \node[kept] at (10.13,\y) {};
+  \node at (10.61,\y) {$x_\x$};
+  \draw[draw=slate] (11.13,\y)--(11.93,\y);
+  \node[querypoint] at (12.17,\y) {};
+  \node at (12.61,\y) {$q_\q$};
+  \node[good,anchor=west] at (13.47,\y) {filter $\i$};
+}
+\node[note] at (12.50,.69) {Keep $1,4,5$. Both maximum degrees are two.};
+\end{diagram}
+\figcaption{A small cover by surviving columns}{The dots indicate data hits and the diamonds query hits. Each required pair shares a kept column. Degrees count only the outlined columns.}

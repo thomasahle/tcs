@@ -1,0 +1,132 @@
+\section{Replacing the search dimension by the radius}\label{sec:radius}
+
+We prove Theorem~\ref{thm:large}. A parity sketch is enough if we
+protect each data difference against collisions with any single
+outside coordinate. We will again allow a common shift in the distances.
+
+\subsection{A parity sketch}
+
+Let $\epsilon=1/N$ and set
+\[
+ K=\ceil{(c+2)r},\qquad B=\ceil{8K/\epsilon},\qquad
+ T=10^4\epsilon^{-4}\ceil{\log_2(nD+2)}.
+\]
+Use maps $h_j:[D]\to[B]$ for $1\le j\le T$. For each map compute
+the parity of the input bits in each bucket and concatenate all $T$
+outputs. Call this binary linear map $\phi$. Identify a set with its
+characteristic vector and write
+$w(E)=\norm{\phi(E)}_0/T$, where $\norm{\cdot}_0$ counts nonzero
+coordinates. Then $w(E)\le |E|$ and $w$ satisfies the triangle
+inequality for symmetric difference.
+
+\begin{lemma}\label{lem:sketch}
+In deterministic polynomial time one can choose the maps so that,
+for every difference support $F$ of two data points,
+\begin{enumerate}
+\item $w(F)\ge\min(|F|,K)-\epsilon K$,
+\item if $|F|\le K$, then for each $i\notin F$ at most
+$\epsilon T$ maps have $h_j(i)\in h_j(F)$.
+\end{enumerate}
+Here $h_j(F)$ includes all occupied buckets regardless of parity.
+\end{lemma}
+\begin{proof}
+Start with independent uniform bucket assignments across maps and
+coordinates. For $f=|F|$ the expected odd count in one map is
+\[
+ \frac B2\big(1-(1-2/B)^f\big).
+\]
+Indeed the parity sign of a fixed bucket has mean $(1-2/B)^f$.
+The expectation is increasing in $f$. At $s=\min(f,K)$ it is at
+least $s-s(s-1)/B\ge s-\epsilon K/8$, since the loss from $s$
+is at most twice the number of colliding unordered pairs. The
+odd count divided by $B$ lies in $[0,1]$ and its expected value
+exceeds the scaled target by at least $7\epsilon K/(8B)\ge
+\epsilon^2/16$. For the second test the single-map collision
+probability is at most $K/B\le\epsilon/8$. The bounded-variable
+deviation estimate from Lemma~\ref{lem:dense} bounds the sum
+of failure probabilities by
+\[
+ n^2(1+D)\exp\big(-2T(\epsilon^2/16)^2\big)<1 .
+\]
+
+\pagefigure{parity}
+
+All conditional failure probabilities are polynomial-time computable.
+For the first test, start each partially assigned map at its current
+number $u$ of odd buckets on $F$. The next unassigned coordinate
+of $F$ raises $u$ by one with probability $(B-u)/B$ and lowers it
+by one with probability $u/B$. Iterate this finite chain and convolve
+the independent final counts across maps. For the second test, let
+$J$ be the set of buckets already occupied by assigned coordinates
+of $F$, and let $s$ count unassigned coordinates of $F$. If the
+bucket of $i$ is fixed, the conditional noncollision probability is
+$\ind{h_j(i)\notin J}(1-1/B)^s$. If it is free, the probability is
+$(1-|J|/B)(1-1/B)^s$. Convolve the Bernoulli indicators across
+maps. For each assignment try every bucket, choosing one that
+minimizes the sum of conditional failure probabilities. The final
+sum is an integer below one. The state spaces, trial count and
+bit lengths of the probabilities are polynomial in $n,D$.
+\end{proof}
+
+\subsection{Simultaneous separation}
+
+Fix a near point $x$ for $q$ and put $E=x\triangle q$ and
+$\Delta=w(E)-|E|\in[-r,0]$, with $\triangle$ denoting symmetric
+difference of supports. For another data point $y$ put
+$F=x\triangle y$.
+
+If $|F|\le K$, the number of buckets odd for both $E$ and $F$ in
+a map is at most
+\[
+  |E\cap F|+|\{i\in E\setminus F:h_j(i)\in h_j(F)\}|.
+\]
+To see this, choose one coordinate of $E$ in each such bucket.
+Distinct buckets give distinct coordinates. The second test of
+Lemma~\ref{lem:sketch} bounds the average of the second term by
+$\epsilon r$. By linearity over the binary field,
+\begin{align*}
+ w(F\triangle E)
+  &\ge w(F)+w(E)-2|E\cap F|-2\epsilon r\\
+  &\ge \HH(y,q)+\Delta-\epsilon K-2\epsilon r .
+\end{align*}
+If $|F|>K$, the triangle inequality gives
+$w(F\triangle E)\ge(1-\epsilon)K-r$. Since
+$(c+2)r\le K\le(c+3)r$, both cases imply
+\[
+ \HH(y,q)>cr\quad\Longrightarrow\quad
+ w(y\triangle q)>(c-(c+5)\epsilon)r+\Delta .
+\]
+The near point has $w(x\triangle q)\le r+\Delta$.
+
+\pagefigure{collision}
+
+Build a structure on the sketch for every threshold $T r'$ and
+factor $c'$ given by
+\[
+ r'=i\epsilon r,\qquad 1\le i\le N,\qquad c'=c-(2c+6)\epsilon .
+\]
+Use a scan for small $n$ if $c'\le1$. For some guess,
+$r+\Delta\le r'\le r+\Delta+\epsilon r$, including when
+$r+\Delta=0$. Since $\Delta\le0$ and $c'>1$,
+\[
+ c'r'\le c'(r+\Delta+\epsilon r)
+          \le(c-(c+5)\epsilon)r+\Delta .
+\]
+Thus on this guess a near point exists and every allowed answer
+is valid in the original metric. Query all guesses and check the
+returned indices on the original words. Colliding sketches may keep
+arbitrary representatives.
+
+\subsection{Costs}
+
+The sketch dimension is $BT=O_c(rN^5\log(nD+2))$. Computing it
+takes $O((D+B)T)$ operations, and checking one answer per guess
+takes $O(DN)$ operations. Store the original data, the $DT$ hash
+values and the indexes on the sketch. Apply Proposition~\ref{prop:linear}
+to each guess, or Theorem~\ref{thm:grid} directly for
+polylogarithmic sketch dimension. Following the same relative
+position on the curve as $c'\to c$ proves the two bounds in
+Theorem~\ref{thm:large}. For polynomial $D$ the hash tables use
+$o(nD)$ words. If also $r=n^{o(1)}$, the space for the sketch
+indexes is $n^{1+\eu+o(1)}$ words. This completes the proof.
+\pagefigure{guesses}

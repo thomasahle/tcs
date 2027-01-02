@@ -1,0 +1,21 @@
+\begin{diagram}
+\begin{scope}[shift={(.48,.06)}]
+  \clip (0,0) rectangle (2.31,2.31);
+  \foreach \i in {0,...,6}{
+    \foreach \j in {0,...,6}{
+      \ifnum\numexpr \i*\i+\j*\j\relax<40
+        \filldraw[fill=mint,draw=white] (.32*\i-.16,.32*\j-.16) rectangle ++(.32,.32);
+        \fill[jade] (.32*\i,.32*\j) circle (.022);
+      \fi}}
+  \draw[draw=slate,dashed] (0:1.77) arc (0:90:1.77);
+  \draw[draw=iris,dashed] (0:2.23) arc (0:90:2.23);
+  \draw[draw=ink] (0:2) arc (0:90:2);
+\end{scope}
+\foreach \x/\tag/\co/\lab in {3.57/{R_-}/slate/dashed,7.77/{\sqrt b}/ink/solid,11.97/{R_+}/iris/dashed}{
+  \draw[draw=\co,line width=.9pt,\lab] (\x,1.67)--++(.81,0);
+  \node[anchor=west] at (\x+1,1.67) {$\tag$};}
+\node[smallhead] at (4.72,.71) {Raise cap threshold};
+\node[smallhead] at (8.95,.71) {Count lattice points};
+\node[smallhead] at (13.19,.71) {Lower cap threshold};
+\end{diagram}
+\figcaption{Compare mesh cubes with two balls}{The green squares represent a coarse mesh near a circular boundary. Moving to a cube centre changes any unit projection by at most $\omega$.}

@@ -1,0 +1,19 @@
+\begin{diagram}
+\foreach \y/\word/\dist/\result/\col in
+ {1.83/q/0/query/iris,1.25/x/1/near/jade,.67/y/2/acceptable/sea,.09/z/3/too far/rust}{
+  \node at (.3,\y) {$\word$};
+  \foreach \b [count=\j] in {0,1,0,0,1,0}{
+     \pgfmathtruncatemacro{\vbit}{mod(\b+(\j==3)*(\dist==1 || \dist==3)+(\j<3)*(\dist>=2),2)}
+     \ifnum\b=\vbit \def\bg{mist}\def\fg{ink}\else\def\bg{\col}\def\fg{white}\fi
+     \fill[\bg,rounded corners=.8pt] (.77*\j+.13,\y-.243) rectangle ++(.67,.486);
+     \node[text=\fg] at (.77*\j+.465,\y) {\vbit};
+  }
+  \draw[faint] (6.38,\y)--(11.48,\y);
+  \draw[\col,line width=1.25pt] (6.38,\y)--++(1.7*\dist,0);
+  \node[point,fill=\col] at (6.38+1.7*\dist,\y) {};
+  \node[anchor=west,text=\col] at (12,\y) {$d=\dist$\quad \result};
+}
+\draw[draw=jade,dashed] (8.08,-.2)--(8.08,2.1);
+\draw[draw=sea,dashed] (9.78,-.2)--(9.78,2.1);
+\end{diagram}
+\figcaption{A six-bit query with $r=1$ and $c=2$}{The highlighted bits differ from $q$. The presence of $x$ triggers the promise. Either $x$ or $y$ is a valid answer.}

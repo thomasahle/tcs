@@ -1,0 +1,17 @@
+\begin{diagram}
+\node[smallhead] at (2.63,4.21) {Ordered terms};
+\node[smallhead] at (7.76,4.21) {One monomial};
+\node[smallhead] at (13.04,4.21) {Three uses};
+\foreach \y/\v in {3.41/{X_1 X_2 X_1 Y_2},2.52/{X_1 X_1 X_2 Y_2},1.63/{X_2 X_1 X_1 Y_2}}{
+  \node[tile,minimum width=3.43cm] at (2.63,\y) {$\v$};
+  \draw[draw=wire,->] (4.52,\y)--(5.96,2.52);}
+\node[tile,fill=mint,draw=jade,minimum width=3.22cm] at (7.76,2.52) {$X_1^2 X_2 Y_2$};
+\node[note] at (7.76,1.51) {$I=(2,1),\ J=(0,1)$};
+\foreach \y/\tag/\v in {3.41/pairs/{S_I S_J},2.52/diagonal/{S_{I+J}},1.63/fixed $x$/{(u'_x)^I S_J}}{
+  \draw[draw=jade,->] (9.54,2.52)--(10.73,\y);
+  \node[note,anchor=west] at (10.91,\y) {\tag};
+  \node at (14.24,\y) {$\v$};}
+\draw[edge] (.63,.93)--(15.48,.93);
+\node[good] at (8.05,.44) {Add the coefficients of equal monomials before summing over the data.};
+\end{diagram}
+\figcaption{What the moment table stores}{The displayed terms all have the same exponents. A single entry handles those orders and any other order of the four factors.}

@@ -1,0 +1,38 @@
+\begin{diagram}
+\node[heading] at (8,10.51) {A parity sketch with $r=20$, $c=2$, $N=20$};
+\node[tile,minimum width=4.26cm] at (2.84,9.43) {$\epsilon r=1$};
+\node[tile,minimum width=4.26cm] at (8,9.43) {$\Delta=-3.4$};
+\node[tile,minimum width=4.26cm] at (13.16,9.43) {$c'=2-10/20=1.5$};
+\begin{scope}[shift={(1.01,0)},x=.42cm,y=1cm]
+  \fill[mint] (0,6.06) rectangle (17,6.84);
+  \fill[mist] (17,6.06) rectangle (25.5,6.84);
+  \fill[peach] (25.5,6.06) rectangle (33,6.84);
+  \draw[axis] (0,6.45)--(33.54,6.45);
+  \foreach \i in {0,...,20} \draw[draw=slate,fine] (\i,6.34)--(\i,6.56);
+  \node[note,below=3pt] at (0,6.04) {$0$};
+  \node[note,below=3pt] at (10,6.04) {$10$};
+  \node[note,below=3pt] at (20,6.04) {$20$};
+  \draw[draw=jade,line width=1pt] (17,5.78)--(17,7.29);
+  \draw[draw=rust,line width=1pt] (25.5,5.79)--(25.5,7.29);
+  \node[kept] at (16.6,6.45) {};
+  \node[good,anchor=east] at (15.24,7.67) {$r+\Delta=16.6$};
+  \draw[draw=jade,->] (14.3,7.4)--(16.33,6.66);
+  \node[good] at (17,5.36) {$r'=17$};
+  \node[bad] at (25.5,7.69) {$c'r'=25.5$};
+  \draw[draw=rust,dashed] (29.6,7.22)--(29.6,5.65);
+  \draw[warm,->] (29.6,6.45)--(32.9,6.45);
+  \node[bad] at (29.6,5.2) {far points $>29.6$};
+  \node[note,anchor=west] at (-.14,8.35) {Odd count divided by $T$};
+\end{scope}
+\draw[edge] (.63,4.45)--(15.37,4.45);
+\node[heading] at (7.99,3.77) {Where the dimension enters};
+\node[tile,minimum width=3.49cm,minimum height=1.03cm] at (2.36,2.48) {Read the query\\$D$ bits};
+\draw[flow] (4.38,2.48)--(5.43,2.48);
+\node[tile,draw=jade,fill=mint,minimum width=4.29cm,minimum height=1.03cm] at (7.99,2.48) {Search the sketch\\$BT$ bits};
+\draw[flow] (10.53,2.48)--(11.57,2.48);
+\node[tile,minimum width=3.49cm,minimum height=1.03cm] at (13.61,2.48) {Verify results\\$D$ bits each};
+\node[note] at (2.36,1.16) {once per map};
+\node[good] at (7.99,1.16) {$BT=O_c(rN^5\log(nD+2))$};
+\node[note] at (13.61,1.16) {at most $N$ guesses};
+\end{diagram}
+\figcaption{Search at the scale of the radius}{The successful guess covers the shifted near threshold. The far lower bound is $(2-7/20)20-3.4=29.6$. Only sketch coordinates enter the recursive searches.}

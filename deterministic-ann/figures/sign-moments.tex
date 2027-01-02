@@ -1,0 +1,21 @@
+\begin{diagram}
+\foreach \offset/\title in {0/{Even multiplicities},8.25/{An unpaired sign}}{
+  \node[heading] at (\offset+3.68,3.05) {\title};
+}
+\foreach \i/\tag/\col in {1/i/jade,2/j/iris,3/i/jade,4/j/iris,5/j/iris,6/j/iris} {
+ \node[tile,draw=\col,fill=\col!9,minimum width=.75cm] at (\i+.21,1.11) {$s_{\tag}$};
+}
+\draw[draw=jade,line width=1.05pt] (1.21,1.54) to[bend left=56] (3.21,1.54);
+\draw[draw=iris,line width=1.05pt] (2.21,1.54) to[bend left=56] (4.21,1.54)
+   (5.21,1.54) to[bend left=56] (6.21,1.54);
+\draw[edge] (7.8,.12)--(7.8,3.27);
+\foreach \i/\tag/\col in {1/i/jade,2/j/iris,3/k/rust,4/i/jade,5/j/iris,6/l/rust} {
+ \node[tile,draw=\col,fill=\col!9,minimum width=.75cm] at (\i+8.45,1.11) {$s_{\tag}$};
+}
+\draw[draw=jade,line width=1.05pt] (9.45,1.54) to[bend left=44] (12.45,1.54);
+\draw[draw=iris,line width=1.05pt] (10.45,1.54) to[bend left=44] (13.45,1.54);
+\foreach \x in {11.45,14.45} \node[bad] at (\x,.53) {$\times$};
+\node[good] at (3.68,.12) {$\E[s_i^2s_j^4]=1$};
+\node[bad] at (11.94,.12) {$\E[s_i^2s_j^2s_ks_l]=0$};
+\end{diagram}
+\figcaption{A term in a sixth moment}{Pairing positions with equal indices counts every surviving monomial. Any independent sign appearing just once makes the expectation zero.}

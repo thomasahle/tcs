@@ -1,0 +1,205 @@
+\section{The bounded-grid filter tree}\label{sec:tree}
+
+Group the data by their squared norm about the origin. There are at most
+$DU^2+1$ groups. Search every nonempty group. On Boolean inputs use
+one sphere with centre $(1/2,\ldots,1/2)$ and squared radius $D/4$.
+An internal node has $m_0$ input indices on a sphere with rational
+centre $p$ and squared radius $R^2$. If $m_0\le 2^{24h}$, use a scan
+leaf. If $2R<1$, all integer points coincide and a single representative
+suffices. Skip all empty children. At an internal node put
+$z_x=(x-p)/R$.
+
+\subsection{Groups on smaller spheres}\label{sec:dense}
+
+Write $\tau=2^{-20h}$. In the list still present at this node we either
+certify that each point has fewer than $m_0\tau$ neighbours of inner
+product at least $\delta$, or find a pivot $x$ with at least
+$m_0\tau/4$ neighbours of inner product at least $\delta/2$. Counts
+include the pivot itself. The thresholds use the original node size.
+
+In the latter case remove all the neighbours of $x$ at threshold
+$\delta/2$ and repeat. Split each removed group by the integer
+$d=\norm{x-y}^2$. With
+\begin{equation}\label{eq:sphere}
+ \theta=1-d/(2R^2),\qquad p'=p+\theta(x-p),\qquad
+ (R')^2=R^2(1-\theta^2),
+\end{equation}
+all the points of that class lie on the sphere $(p',R')$. Indeed
+$\theta=\ip{z_x}{z_y}\ge\delta/2$, and the new direction before
+normalization is $z_y-\theta z_x$. In particular
+$(R')^2\le(1-\delta^2/4)R^2$. Store a child per class and search
+every such child. Their number is bounded by
+$4(4DU^2+1)2^{20h}$, since every removal takes at least $m_0\tau/4$
+indices and the distance has at most $4DU^2+1$ possible values.
+
+\pagefigure{sphere}
+
+For polynomial preprocessing it suffices to inspect all remaining pairs.
+For the sharper preprocessing bound we give a faster test.
+
+\begin{lemma}[Finding a group]\label{lem:dense}
+The test and all the removals at one node take $m_0 n^{o(1)}$ time.
+\end{lemma}
+\begin{proof}
+Put $s=\ceil{1024h/\delta^2}$ and use the polynomial
+\[
+ P(w)=\Prob\left[\Bin\left(s,\frac{1+w}{2}\right)
+                 \ge s\left(\frac12+\frac{3\delta}{8}\right)\right].
+\]
+On $[-1,1]$ its values lie in $[0,1]$. It is at least $1-\tau/16$
+for $w\ge\delta$ and at most $\tau/16$ for $w\le\delta/2$. The
+mean fraction differs from the threshold by at least $\delta/8$,
+so the error is bounded by
+$\exp(-s\delta^2/32)\le\tau/16$. We use here and below the elementary
+bound $\exp(-2s\eta^2)$ for a specified one-sided deviation by $\eta$
+in the average of $s$ independent random variables in $[0,1]$.
+For a centred variable the log moment generating function has value
+and first derivative zero at the origin. Its second derivative is
+the variance under exponential tilting, at most $1/4$. Thus at
+argument $z$ it is bounded by $z^2/8$. Markov's inequality with
+$z=4\eta$ or $-4\eta$ gives the bound.
+
+Compute $C_x=\sum_y P(\ip{z_x}{z_y})$ on the remaining list.
+If $C_x\ge m_0\tau/2$, there are at least
+$m_0\tau/2-m_0\tau/16$ neighbours at threshold $\delta/2$.
+Find them by a scan. If no such pivot exists, then for every $x$
+the count at threshold $\delta$ is below $m_0\tau$.
+For all $0\le l\le s$ form the arrays
+$\sum_y(y-p)^{\otimes l}$. Contract each with $(x-p)^{\otimes l}$
+and divide by $(R^2)^l$. This gives the sums of powers of the inner
+products needed to evaluate each $C_x$. The number of entries is
+$(D+1)^{O(s)}=\exp(O(t^{13}))=n^{o(1)}$.
+The binomial polynomial has rational coefficients of polynomial bit
+length in $s$. The test can be repeated from scratch after each
+of at most $4/\tau=n^{o(1)}$ removals.
+\end{proof}
+
+\pagefigure{pivot}
+
+\subsection{The residual and the query angle}
+
+Write $X$ for the remaining indices, $m=|X|$. If $m=0$ we are done
+at the node. If $m\le m_0 2^{-2h}$, give $X$ one unconditional
+child with unchanged sphere and search it. Otherwise each residual
+point has fewer than $m2^{-18h}$ residual neighbours at correlation
+at least $\delta$. Greedily choose $t^4$ points of pairwise inner products
+below $\delta$. At each choice fewer than $m2^{-18h}$ indices are
+excluded, including the chosen index. The mean direction of the
+chosen points has norm at most
+$\sigma=\sqrt{t^{-4}+\delta}=\sqrt 2/t^2$ by expanding its square.
+
+\begin{lemma}[Representative test]\label{lem:anglequery}
+If none of the chosen points is an acceptable answer, and $Q=\norm{q-p}$
+is positive, then every residual near point satisfies
+\[
+ \ip{z_x}{w}>a-\sigma/c,\qquad w=(q-p)/Q.
+\]
+If $Q=0$ and all chosen points fail, no residual near point exists.
+\end{lemma}
+\begin{proof}
+For $Q=0$ all residual distances coincide. Otherwise some chosen
+direction has dot product at least $-\sigma$ with $w$, by averaging.
+Failure of all representatives implies $cr<R^2+Q^2+2\sigma RQ$.
+For a residual near point,
+\[
+ \ip{z_x}{w}\ge\frac{R^2+Q^2-r}{2RQ}>
+      a\frac{R^2+Q^2}{2RQ}-\frac{\sigma}{c}\ge a-\frac{\sigma}{c}.
+\]
+\end{proof}
+
+\pagefigure{representatives}
+
+\subsection{Membership and search}
+
+Apply Lemma~\ref{lem:projection} to the vectors $x-p$ for $x\in X$.
+On each map omit zero images and normalize all others. The number of
+ordered pairs with normalized inner product greater than $8\delta$
+is at most
+\[
+ m^2(2^{-18h}+3\cdot2^{-20h})\le m^2 2^{-17h}.
+\]
+Indeed, except for originally correlated pairs, a violation requires
+a failed norm test on one endpoint or a failed pair test by
+Lemma~\ref{lem:angle}. Thus we can apply deletion on \emph{each} map.
+Select outcomes by Lemma~\ref{lem:selection} on~\eqref{eq:directions}.
+For each nonempty selected data cap make a child with the original
+sphere and original data points in that cap. At most $m\lambda$
+points enter any such child. This concludes preprocessing of the node.
+
+After testing the representatives, skip a map if $A_j(q-p)=0$.
+On every other map compute the query direction and search every
+selected child whose query threshold holds. If a residual near
+point still needs routing, there is a map good for $z_x,w,z_x-w$.
+On that map the projected pair survives with inner product at least
+\[
+   a-\sqrt 2/(ct^2)-5\delta\ \ge\ a-4/t^2.
+\]
+A selected filter therefore sends the point and the query to a
+common child. Since removed groups and small residuals are searched
+unconditionally, induction on the tree proves correctness. A different
+map may be used for the same pair at each node.
+
+\subsection{Accounting and termination}\label{sec:accounting}
+
+Call an edge to a class from~\eqref{eq:sphere} a radius step, and every
+other recursive edge a size step. Each size step multiplies population
+by at most $\lambda$, since $2^{-2h}\le\lambda$. Radius steps multiply
+squared radius by at most $1-\delta^2/4$. Neither quantity increases
+on any edge. A path has at most $F_0$ size steps and $C_0$ radius
+steps, where
+\begin{align*}
+ F_0&=\frac{\log n}{th\log(1+1/t)}=(1+o(1))\frac{\log n}{h},\\
+ C_0&=O(1+\delta^{-2}\log(2+DU^2))=O(t^9).
+\end{align*}
+The radius bound follows from the stopping threshold $R^2<1/4$
+and initial squared radius at most $DU^2$.
+
+\pagefigure{search}
+
+For a fixed stored point the number of copies it has among size
+children per visit is at most $1+M K_{\mathrm u}$. For a query the
+corresponding bound is $1+M K_{\mathrm q}$. Use the largest $K_i$
+over the maps at that node. By~\eqref{eq:degrees} and $\log M=o(h)$
+these are at most $\exp((\rho_i+o(1))h)$ for $i=\mathrm u,\mathrm q$.
+The radius branching for either count is at most $\exp(O(h))$.
+Count visits at all depths by summing over words in the two types of step.
+The total for one point or query, including the initial groups, is at most
+\[
+ (DU^2+1)2^{F_0+C_0+1}
+ \exp\big((\rho_i+o(1))hF_0+O(h)C_0\big)
+     = n^{\rho_i+o(1)}.
+\]
+Here $h C_0=O(t^{13})=o(\log n)$, and
+$F_0+C_0=o(\log n)$. The local query algorithm may inspect every
+selected cap at each visited node. Its cost is $n^{o(1)}$ per visit,
+including leaf scans. This factor multiplies the number of visits once.
+The work of constructing a node is $m_0 n^{o(1)}$. Summing $m_0$
+over all nodes equals the sum of the visit counts over the original
+data indices. This gives preprocessing and space $n^{1+\eu+o(1)}$
+and worst-case query time $n^{\eqry+o(1)}$.
+
+For bit complexity, if $R^2=A/B$ then
+$(R')^2=(4dA-d^2B)/(4A)$. The bit length increases by
+$O(\log(2+DU^2))$ per radius step. Updating
+$p'=x+(d/(2R^2))(p-x)$ preserves a common denominator of
+polylogarithmic bit length along the path. Other steps leave the
+sphere unchanged. The powers used in selection have $n^{o(1)}$
+bits because $T$ and the log of the tape count are both $n^{o(1)}$.
+The data moments have common denominators raised only to
+polylogarithmic powers, and summation adds $O(\log n)$ bits.
+No transcendental probabilities must be computed. For a finite
+small-size convention use a scan for $t<4$ or $at^2\le4$, if the initial expectation
+of~\eqref{eq:objective} is at least 1, or if any required joint hit
+count after deletion is zero. These conditions are decidable by rational
+arithmetic and disappear at all nodes for large $n$.
+
+Finally, the bounded-grid tree does not use $r$ in preprocessing.
+Keep the closest point seen and continue into the residual after
+testing representatives whenever $Q>0$. When $Q=0$ the tested
+representatives already give its common distance. In the proof set
+$r$ to the true minimum squared distance. Along a path for a minimizer
+either a tested point is already acceptable or that minimizer enters
+a searched child. The visit bound counts this full traversal.
+This proves Theorem~\ref{thm:grid}.
+
+\pagefigure{bits}

@@ -1,0 +1,154 @@
+\section{Projections with two guarantees}\label{sec:project}
+
+We now prove Theorem~\ref{thm:grid}. Use the parameters
+\begin{equation}\label{eq:base}
+ t=\ceil{\log_2(2+\log_2 n)},\quad h=t^4,\quad
+ \delta=t^{-4},\quad k=t^2,\quad b=t^{32},\quad
+ M=\ceil{10^9D^4\delta^{-4}}.
+\end{equation}
+In particular $\log M=O(t)=o(h)$ and $\exp(\poly(t))=n^{o(1)}$.
+These choices leave slack in several estimates. Appendix~\ref{sec:lattice}
+gives alternatives with a smaller explicit overhead.
+
+For a map $A$ we say a vector $z$ is distorted at tolerance $\delta$ if
+$|\norm{Az}^2-\norm z^2|>\delta\norm z^2$. The zero vector is never
+distorted. Our first guarantee will hold simultaneously for uncountably
+many directions. The stronger second guarantee uses only finite data.
+
+\begin{lemma}[Projection family]\label{lem:projection}
+Given $m$ rational vectors $u_x\in\R^D$ of common norm $R>0$,
+there is a deterministic construction of $M$ matrices
+$A_j\in\{\pm1/\sqrt b\}^{b\times D}$ with the following properties.
+\begin{enumerate}
+\item For every $z\in\R^D$ at most $M/100$ maps distort $z$.
+\item For each map at most $m2^{-20h}$ data vectors are distorted.
+For the same map at most $m^2 2^{-20h}$ ordered pairs satisfy
+\[
+  |\ip{A_j u_x}{A_j u_y}-\ip{u_x}{u_y}|>\delta R^2.
+\]
+\end{enumerate}
+If the coordinates have a common denominator and polylogarithmic
+bit lengths, the construction takes $m n^{o(1)}$ bit operations.
+\end{lemma}
+
+\pagefigure{guarantees}
+
+We use the following elementary moment bound several times.
+\begin{lemma}[Sign products]\label{lem:signmoment}
+Let $s$ be a vector of independent uniform signs, let $v,w$ be
+unit vectors and put $Y=\ip{s}{v}\ip{s}{w}-\ip vw$. Then $\E Y=0$ and
+$\E |Y|^l\le l!C^l$ for integers $l\ge2$ and an absolute $C$.
+For independent copies $Y_i$ and $l/b$ sufficiently small,
+\[
+ \E\left(\frac1b\sum_{i=1}^{b}Y_i\right)^{2l}\le (C_1 l/b)^l .
+\]
+\end{lemma}
+\begin{proof}
+The zero mean follows by independence. For every unit vector $v$,
+$\E\ip sv^{2l}\le (2l-1)!!\le (2l)^l$.
+Indeed, only even multiplicities survive in the expansion, and pairing
+the $2l$ positions counts every surviving nonnegative term at least once.
+For each fixed pairing the sum of the terms is $\norm v^{2l}=1$.
+Apply Cauchy--Schwarz to the product, use $|\ip vw|\le1$ and
+$l!\ge(l/e)^l$ to get the first bound.
+For $|z|\le 1/(2C)$ the exponential series gives
+$\E\exp(zY)\le\exp(2C^2z^2)$.
+Writing $S=\sum_i Y_i$ and taking $z=\sqrt{l/b}$, we obtain
+\[
+ \E S^{2l}\le (2l)!\,z^{-2l}\E\cosh(zS)
+   \le (2l)!(b/l)^l\exp(2C^2l)
+   \le (C_1lb)^l .
+\]
+Here the first inequality retains one nonnegative term in the series
+of $\cosh$, and the second uses independence. Divide by $b^{2l}$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:projection}]
+Begin with independent fair signs in all matrices. Set $B_j=A_j^\top A_j-I$
+and let $B$ have the same distribution. Define a fourth-order tensor
+\[
+ F=M^{-1}\sum_{j=1}^M B_j\otimes B_j-\E[B\otimes B].
+\]
+The entry of $B\otimes B$ indexed by $(i,l,p,q)$ is $B_{il}B_{pq}$.
+Its expectation equals $1/b$ for two identical unordered off-diagonal
+pairs and zero otherwise. Its absolute value is at most 1, so independence
+across maps gives $\E\norm F_F^2\le D^4/M$ for the squared Frobenius norm.
+For every unit vector $z$ we have
+\begin{equation}\label{eq:contract}
+ M^{-1}\sum_j(z^\top B_jz)^2\le 2/b+\norm F_F.
+\end{equation}
+Indeed, the variance of $\ip sz^2$ is at most 2 by the fourth moment
+bound. The centred quadratic form averages $b$ independent rows, and
+the error in its empirical second moment is the contraction of $F$
+against the unit tensor $z^{\otimes4}$.
+Consequently $10^6\delta^{-4}\norm F_F^2<1$ bounds the bad fraction
+in every direction by $2/(b\delta^2)+1/1000<1/100$ for large $n$.
+
+\pagefigure{sign-moments}
+
+For the data we use the rational penalties
+\[
+ H_j(u,w)=\left(\frac{u^\top B_j w}{\delta R^2}\right)^{2h}.
+\]
+By Lemma~\ref{lem:signmoment} the expectation of each is at most
+$(C_1 h/(b\delta^2))^h=\exp(-\omega(h))$. Consider
+\begin{equation}\label{eq:objective}
+ \Phi=10^6\delta^{-4}\norm F_F^2+
+ 2^{20h}\sum_j\left(\frac1m\sum_x H_j(u_x,u_x)
+       +\frac1{m^2}\sum_{x,y}H_j(u_x,u_y)\right).
+\end{equation}
+The first term has expectation at most $10^{-3}$. The other two
+terms together have expectation at most
+$2M2^{20h}(C_1 h/(b\delta^2))^h=o(1)$.
+Fix the signs in order, at each step choosing the value with smaller
+conditional expectation. At the end $\Phi<1$. Every violation of
+a data test pays more than one in the corresponding unscaled penalty.
+Nonnegativity and~\eqref{eq:contract} give the two guarantees.
+
+We describe the time bound, since explicit summation over the $m^2$
+pairs would only give polynomial preprocessing. For ordered coordinate
+tuples $I$ of lengths $2h$ and $4h$ compute
+$S_I=\sum_x\prod_{a\in I}(u_x)_a$, with full multiplicity in the product.
+Then
+\[
+  \sum_{x,y}(u_x^\top B_j u_y)^{2h}
+   =\sum_{I,J\in[D]^{2h}} S_I S_J
+        \prod_{\nu=1}^{2h}(B_j)_{I_\nu J_\nu}.
+\]
+For the diagonal sum use $S_{I\Vert J}$ instead of $S_I S_J$,
+where $\Vert$ denotes concatenation. Expand the products of matrix
+entries. A sign monomial has conditional expectation zero if some
+unfixed sign occurs an odd number of times. Otherwise substitute the
+fixed signs and replace the unfixed part by 1. There are at most
+$D^{4h}(b+1)^{2h}=\exp(O(t^5))$ terms per expansion. The first term
+of~\eqref{eq:objective} has degree at most eight in the signs.
+The cost of forming the moments is $m n^{o(1)}$. The number of trials
+and the cost of each trial after that are $n^{o(1)}$. All rational
+denominators can use common powers of the input denominator, $b$,
+$m$, the numerator and denominator of $R^2$, and the other displayed
+parameters. Multiplication by the signs adds no denominator. This keeps
+the bit lengths within $n^{o(1)}$.
+\end{proof}
+
+\pagefigure{tensor}
+
+\begin{lemma}[Angular error]\label{lem:angle}
+If $v,w$ are unit vectors and none of $v,w,v-w$ is distorted, then
+the normalized images have inner product within $5\delta$ of
+$\ip vw$ for $\delta\le1/5$. The same conclusion holds when the two
+norm tests and the pair test of Lemma~\ref{lem:projection} pass for
+$Rv,Rw$.
+\end{lemma}
+\begin{proof}
+The two norm tests put the product of the image norms in
+$[1-\delta,1+\delta]$. Polarization and $\norm{v-w}^2\le4$ give numerator
+error at most $3\delta$. The direct pair test gives error at most
+$\delta$ after dividing by $R^2$. Normalization costs at most
+$4\delta/(1-\delta)\le5\delta$ in total.
+\end{proof}
+
+For every pair $v,w$, the first guarantee of Lemma~\ref{lem:projection}
+applied to three directions leaves at least $97M/100$ good maps.
+The particular map may depend on the pair. All maps will be tried.
+The second guarantee will be used separately for each map.
+\paperfigure{angles}

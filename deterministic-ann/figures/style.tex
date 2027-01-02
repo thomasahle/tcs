@@ -1,0 +1,55 @@
+% All diagrams use the manuscript fonts and remain vector graphics in the PDF.
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,backgrounds,decorations.pathreplacing,shapes.geometric}
+\definecolor{ink}{HTML}{18374D}
+\definecolor{mint}{HTML}{D6EFEB}
+\definecolor{jade}{HTML}{007F79}
+\definecolor{peach}{HTML}{FAE6D6}
+\definecolor{rust}{HTML}{B54524}
+\definecolor{sand}{HTML}{FFF1C7}
+\definecolor{ocher}{HTML}{916000}
+\definecolor{mist}{HTML}{EDF2F5}
+\definecolor{wire}{HTML}{B7C8D1}
+\definecolor{slate}{HTML}{4A6578}
+\definecolor{iris}{HTML}{675297}
+\definecolor{lilac}{HTML}{ECE7F7}
+
+\tikzset{
+  ann/.style={x=1cm,y=1cm,font=\sffamily\footnotesize,text=ink,
+      draw=ink,line width=.65pt,line cap=round,line join=round,
+      every node/.style={inner sep=2pt,align=center},>={Stealth[length=2mm,width=1.5mm]}},
+  fine/.style={line width=.4pt}, edge/.style={draw=wire,line width=.7pt},
+  faint/.style={draw=wire,line width=.45pt},
+  axis/.style={draw=slate,->,line width=.65pt},
+  flow/.style={draw=jade,->,line width=1.15pt},
+  accent/.style={draw=jade,line width=1.45pt},
+  warm/.style={draw=rust,line width=1.35pt},
+  heading/.style={font=\sffamily\bfseries\small,text=ink},
+  note/.style={font=\sffamily\footnotesize,text=slate},
+  subt/.style={font=\sffamily\scriptsize,text=slate},
+  good/.style={text=sea,font=\sffamily\bfseries\footnotesize},
+  bad/.style={text=rust,font=\sffamily\bfseries\footnotesize},
+  smallhead/.style={text=ink,font=\sffamily\bfseries\footnotesize},
+  tile/.style={draw=wire,fill=mist,rounded corners=2pt,inner sep=4pt},
+  point/.style={circle,draw=white,fill=ink,line width=.6pt,inner sep=0pt,minimum size=5.5pt},
+  kept/.style={point,fill=jade,minimum size=6.4pt},
+  extra/.style={point,fill=rust,minimum size=6.4pt},
+  querypoint/.style={diamond,draw=white,fill=iris,line width=.6pt,inner sep=0pt,minimum size=8pt}
+}
+\newenvironment{diagram}{\centering\begin{tikzpicture}[ann]}{\end{tikzpicture}\par}
+\newcommand{\figcaption}[2]{%
+  \vspace{5pt}\raggedright\small
+  \noindent\textcolor{sea}{\sffamily\bfseries Figure~\thefigure}\enspace
+  \textbf{#1.}\enspace #2\par}
+\newcommand{\paperfigure}[1]{%
+  \par\addvspace{9pt}\noindent
+  \begin{minipage}{\linewidth}
+  \refstepcounter{figure}\label{fig:#1}%
+  \input{figures/#1}%
+  \end{minipage}\par\medskip}
+\newcommand{\pagefigure}[1]{%
+  \par\vskip 4pt plus 1fil\relax
+  \paperfigure{#1}\newpage}
+\newcommand{\bracebelow}[4]{%
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt},draw=slate]
+    (#1,#3)--(#2,#3)node[midway,below=5pt,note]{#4};}

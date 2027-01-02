@@ -1,0 +1,34 @@
+\begin{diagram}
+\node[heading] at (3.7,5.72) {Sum data monomials once};
+\node[heading] at (12.03,5.72) {Fix the signs one at a time};
+\draw[edge] (7.94,.08)--(7.94,5.93);
+\foreach \i/\col in {0/sea,1/iris,2/sea,3/iris,4/sea,5/sea} {
+  \foreach \j in {0,...,4}{
+    \pgfmathtruncatemacro{\shade}{15+mod(29*\j+17*\i,54)}
+    \fill[\col!\shade] (.33+.38*\i,2.68+.38*\j) rectangle ++(.33,.32);
+  }
+}
+\node[note] at (1.44,4.96) {$m$ input vectors};
+\draw[flow] (2.76,3.6)--(3.65,3.6);
+\node[tile,fill=mint,draw=jade] at (5.52,3.6) {$\displaystyle S_I=\sum_x u_x^I$};
+\draw[axis] (5.52,3.08)--(5.52,2.47)--(1.95,2.47)--(1.95,1.78);
+\draw[axis] (5.52,2.47)--(5.52,1.78);
+\node[good] at (1.95,1.43) {$S_I S_J$};
+\node[good] at (5.52,1.43) {$S_{I\Vert J}$};
+\node[note] at (1.95,.72) {all ordered pairs};
+\node[note] at (5.52,.72) {diagonal pairs};
+\begin{scope}[shift={(12.05,4.89)}]
+  \draw[edge] (0,0)--(1.42,-1.47) (-1.42,-1.47)--(-.32,-2.94);
+  \draw[accent,->] (0,0)--(-1.42,-1.47);
+  \draw[accent,->] (-1.42,-1.47)--(-2.51,-2.94);
+  \foreach \x/\y/\v/\col in {0/0/.36/ink,-1.42/-1.47/.22/jade,1.42/-1.47/.50/slate,-2.51/-2.94/.15/jade,-.32/-2.94/.29/slate}
+    \node[draw=\col,fill=white,text=\col,rounded corners=3pt,minimum width=1.09cm,minimum height=.56cm] at (\x,\y) {$0\v$};
+  \node[note] at (-1.25,-.53) {$+$};
+  \node[note] at (1.22,-.53) {$-$};
+  \node[note] at (-2.47,-2.00) {$-$};
+  \node[note] at (-.37,-2.00) {$+$};
+  \node[good] at (.02,-3.87) {Follow a cheaper child.};
+  \node[note] at (.02,-4.47) {Each parent is the average of its children.};
+\end{scope}
+\end{diagram}
+\figcaption{Evaluating the conditional objective}{For a tuple $I$, $u_x^I$ denotes the coordinate product. The example on the right gives conditional means of $\Phi$ for two successive sign choices.}

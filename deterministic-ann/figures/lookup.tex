@@ -1,0 +1,35 @@
+\begin{diagram}
+\node[heading] at (2.52,6.42) {Read the query};
+\node[heading] at (8.02,6.42) {Sum by row};
+\node[heading] at (13.38,6.42) {Read address $26$};
+\foreach \y/\name/\a/\b/\c/\co in {
+  5.51/{q}/1/0/1/lilac,
+  4.52/{s_0}/+/-/+/mist,
+  3.53/{s_1}/-/+/+/mist}{
+  \node[anchor=east] at (1.1,\y) {$\name$};
+  \foreach \x/\v in {1.88/\a,2.95/\b,4.02/\c}{
+    \fill[\co,rounded corners=1.5pt] (\x-.47,\y-.4) rectangle ++(.94,.8);
+    \node at (\x,\y) {$\v$};}}
+\draw[axis] (4.72,4.52)--(5.85,4.52);
+\draw[axis] (4.72,3.53)--(5.85,3.53);
+\node[note] at (8.02,5.51) {$1+s_{ji}q_i$};
+\node at (8.02,4.52) {$2+1+2=\textcolor{jade}{5}$};
+\node at (8.02,3.53) {$0+1+2=\textcolor{iris}{3}$};
+\node[smallhead] at (8.02,2.52) {$\textcolor{jade}{5}+7\cdot\textcolor{iris}{3}=26$};
+\draw[flow] (9.87,4.05)--(11.03,4.05);
+\foreach \x/\n/\co in {12.52/25/mist,13.58/26/sand,14.64/27/mist}{
+  \fill[\co,rounded corners=2pt] (\x-.47,3.12) rectangle ++(.94,2.8);
+  \node[subt] at (\x,5.51) {$\n$};}
+\foreach \y/\n/\v/\co in {4.52/0/1/jade,3.53/1/0/rust}{
+  \node[anchor=east,note] at (11.98,\y) {$l=\n$};
+  \foreach \x in {12.52,13.58,14.64}
+    \node[text=\co] at (\x,\y) {$\v$};}
+\node[good] at (13.55,2.52) {Follow draw $0$};
+\draw[edge] (.32,1.91)--(15.56,1.91);
+\foreach \x/\name/\v/\co in {1.86/Test/2/ink,5.57/Radius/1/iris,9.28/Cap/0/jade}{
+  \node[note] at (\x,1.39) {\name};
+  \node[text=\co] at (\x,.64) {index $\v$, distance $1$};}
+\draw[flow] (11.15,.88)--(12.32,.88);
+\node[tile,fill=mint,draw=jade,minimum width=2.8cm] at (14.02,.88) {Return index $0$};
+\end{diagram}
+\figcaption{A query with three tied candidates}{The two table rows in \file{Example.lean} test whether the first digit is at least the second and conversely. This toy table illustrates lookup and traversal. The candidate words, in visit order, are $001$, $111$ and $100$.}

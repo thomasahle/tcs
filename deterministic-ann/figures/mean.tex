@@ -1,0 +1,31 @@
+\begin{diagram}
+\node[heading] at (3.99,6.36) {Centred increments $z_x-\mu$};
+\node[heading] at (11.98,6.36) {Greedy partial sums};
+\begin{scope}[shift={(4.04,3.19)},x=2.2cm,y=2.2cm]
+  \fill[mint] (0,-1) arc(-90:-270:1)--cycle;
+  \draw[edge] (0,0) circle (2.2cm);
+  \draw[draw=slate,dashed] (0,-1.11)--(0,1.11);
+  \foreach \x/\y/\i/\pos in {1/0/1/right,-.6/.8/2/above left,-1/0/3/left,.6/-.8/4/below right}{
+    \draw[draw=slate,->] (0,0)--(\x,\y);
+    \node[\pos] at (\x,\y) {$v_\i$};}
+  \draw[flow] (0,0)--(-.6,.8);
+  \node[point] at (0,0) {};
+  \node[good] at (-.43,-.36) {allowed\\after $v_1$};
+\end{scope}
+\draw[edge] (7.92,.47)--(7.92,6.5);
+\begin{scope}[shift={(11.26,1.98)},x=3.12cm,y=3.12cm]
+  \fill[mist] (0,0)--(1,0)--(.4,.8)--(-.6,.8)--cycle;
+  \draw[draw=slate,dashed,->] (0,0)--(.4,.8);
+  \draw[flow] (0,0)--(1,0)node[midway,below=3pt]{$v_1$};
+  \draw[flow] (1,0)--(.4,.8)node[midway,right=3pt]{$v_2$};
+  \draw[flow] (.4,.8)--(-.6,.8)node[midway,above=3pt]{$v_3$};
+  \draw[flow] (-.6,.8)--(0,0)node[midway,left=3pt]{$v_4$};
+  \node[point,label={below left:$e_0=e_4$}] at (0,0) {};
+  \node[kept,label=right:$e_1$] at (1,0) {};
+  \node[kept,label=above:$e_2$] at (.4,.8) {};
+  \node[kept,label=left:$e_3$] at (-.6,.8) {};
+\end{scope}
+\node[good] at (3.96,.39) {Choose $\ip{e_t}{v_{t+1}}\le0$.};
+\node[good] at (12.07,.39) {Then $\norm{e_{t+1}}^2\le\norm{e_t}^2+4$.};
+\end{diagram}
+\figcaption{Choosing representatives without sampling}{In this example $\mu=0$ and the four increments sum to zero. In general $\norm{e_t}\le2\sqrt t$ suffices. Dividing by $t=s^4$ gives the required approximation of the mean.}

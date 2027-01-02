@@ -1,0 +1,24 @@
+\begin{diagram}
+\draw[edge] (7.94,.34)--(7.94,6.03);
+\foreach \x/\tag/\b/\n/\co in {
+  3.92/{Peel both singletons}/2/55/lilac,
+  11.96/{Split by caps}/1/109/mint}{
+  \node[heading] at (\x,5.91) {\tag};
+  \node[note] at (\x,5.21) {$B=\b$\qquad $\n$ stored cells};
+  \node[tile,fill=\co,minimum width=3.14cm] (p\b) at (\x,4.35) {indices $\{0,1\}$};}
+\foreach \x/\name in {2.03/0,5.81/1}{
+  \node[tile,fill=lilac,draw=iris,minimum width=2.74cm] (l\name) at (\x,2.38)
+    {leaf $\name$};
+  \draw[axis] (p2)--(l\name) node[midway,sloped,above,subt]{radius};}
+\node[smallhead] at (3.92,1.32) {Each query visits both leaves.};
+\node[note] at (3.92,.58) {Candidates $[0,1]$ in both cases};
+\foreach \x/\name/\co in {10.07/0/mist,13.85/1/mint}{
+  \node[tile,fill=\co,minimum width=2.72cm] (a\name) at (\x,2.53) {peel $\{\name\}$};
+  \node[tile,fill=\co,minimum width=2.72cm] (d\name) at (\x,1.4) {leaf $\name$};
+  \draw[axis] (a\name)--(d\name);}
+\draw[draw=slate,dashed,->] (p1)--(a0)node[midway,sloped,above,subt]{$q=0$};
+\draw[flow] (p1)--(a1)node[midway,sloped,above,subt]{$q=1$};
+\node[good] at (11.96,3.57) {test $0$};
+\node[note] at (11.96,.58) {Candidates $[0,0]$ for $0$, \quad $[0,1]$ for $1$};
+\end{diagram}
+\figcaption{Two builds on the words $0$ and $1$}{Each neighbourhood has size one. Eligibility requires size at least $2/B$. With $B=1$ the root instead takes one representative and chooses two caps. The toy budgets in \file{Example.lean} exercise the recursive code directly. Empty slots are counted but omitted here.}

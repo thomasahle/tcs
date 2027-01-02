@@ -1,0 +1,47 @@
+\begin{diagram}
+\node[heading] at (3.77,9.24) {Section through $p,x,y$};
+\node[heading] at (12.07,9.24) {An entire distance class};
+\draw[edge] (7.94,.39)--(7.94,9.45);
+\begin{scope}[shift={(3.72,5.25)}]
+  \fill[mist] (0,0) circle (3.12);
+  \fill[mint] (1.872,-2.496) arc (-53.13:53.13:3.12)--cycle;
+  \draw[slate] (0,0) circle (3.12);
+  \fill[white] (0,0)--(1.872,0)--(1.872,2.496)--cycle;
+  \draw[draw=slate,dashed] (-3.12,0)--(3.12,0);
+  \draw[draw=ink,line width=1.05pt] (0,0)--(1.872,2.496)
+    node[midway,above left] {$R$};
+  \draw[draw=ink,line width=1.05pt] (0,0)--(1.872,0)
+    node[midway,below=2pt] {$\theta R$};
+  \draw[accent] (1.872,-2.496)--(1.872,2.496);
+  \node[good,anchor=east] at (1.83,1.08) {$R'$};
+  \draw[draw=ink,fine] (1.56,0)--(1.56,.31)--(1.872,.31);
+  \draw[draw=rust,line width=.9pt] (1.872,2.496)--(3.12,0)
+    node[midway,right=2pt,text=rust] {$\sqrt d$};
+  \node[point,label=below left:$p$] at (0,0) {};
+  \node[point,label=below right:$p'$] at (1.872,0) {};
+  \node[extra,label=right:$x$] at (3.12,0) {};
+  \node[kept,label=above:$y$] at (1.872,2.496) {};
+  \node[kept] at (1.872,-2.496) {};
+\end{scope}
+\begin{scope}[shift={(12.04,5.25)}]
+  \filldraw[fill=mist,draw=slate] (0,0) circle (3.12);
+  \draw[faint,dashed] (0,0) ellipse (3.12 and .98);
+  \draw[edge] (-3.12,0) arc(180:360:3.12 and .98);
+  \draw[faint] (-1.71,0) ellipse (.94 and 2.5);
+  \draw[draw=wire,dashed] (0,0) ellipse (1.17 and 3.12);
+  \filldraw[fill=mint,draw=jade] (1.735,0) ellipse (.935 and 2.496);
+  \draw[draw=slate,dashed] (0,0)--(2.893,0);
+  \draw[draw=jade,->,line width=1.2pt] (1.735,0)--(1.735,2.496)
+    node[midway,left] {$R'$};
+  \foreach \a in {0,29,53,90,120,165,207,250,284,316}
+    \node[kept] at ({1.735+.935*cos(\a)},{2.496*sin(\a)}) {};
+  \node[point,label=below:$p$] at (0,0) {};
+  \node[point,label=below:$p'$] at (1.735,0) {};
+  \node[extra,label=right:$x$] at (2.893,0) {};
+\end{scope}
+\node[note] at (3.75,1.35) {Pythagoras gives $(R')^2=R^2-(\theta R)^2$.};
+\node[good] at (3.75,.65) {For $\theta=3/5$ the new radius is $4R/5$.};
+\node[note] at (12.07,1.35) {All green points have the same $d$.};
+\node[good] at (12.07,.65) {One child stores the whole class.};
+\end{diagram}
+\figcaption{A dense group moves to a smaller sphere}{The new centre lies on the line from $p$ to the pivot $x$. Intersecting the old sphere with a fixed-distance constraint gives the green slice.}

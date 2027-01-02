@@ -1,0 +1,22 @@
+\begin{diagram}
+\begin{scope}[shift={(2.22,1.68)}]
+  \filldraw[fill=mist,draw=slate] (0,0) circle (1.51);
+  \filldraw[fill=mint,draw=jade] (.48,-1.2) rectangle (.916,1.2);
+  \draw[draw=slate,->] (-1.71,0)--(2.08,0)node[right] {span};
+  \draw[axis] (0,-1.59)--(0,1.66);
+  \draw[draw=slate,dashed] (0,0)--(.916,1.2);
+  \draw[accent] (.916,0)--(.916,1.2);
+  \node[kept] at (.916,1.2) {};
+  \node[below=1pt] at (.29,0) {$W$};
+  \node[above left] at (-.19,.47) {$R_-$};
+\end{scope}
+\draw[edge] (5.45,.29)--(5.45,3.18);
+\node[smallhead] at (8.09,2.75) {Inside the span};
+\node at (8.09,1.78) {radius $1/(4u)$};
+\node[note] at (8.09,.86) {both caps hold};
+\node[heading] at (10.4,1.78) {$\times$};
+\node[smallhead] at (13.1,2.75) {Orthogonal directions};
+\node at (13.1,1.78) {radius $\sqrt{R_-^2-W^2}$};
+\node[note] at (13.1,.86) {stay inside the ball};
+\end{diagram}
+\figcaption{A product region for the lower bound}{The green rectangle is a two-dimensional section. The worst span component has length $W$, so the same orthogonal ball works throughout the region.}

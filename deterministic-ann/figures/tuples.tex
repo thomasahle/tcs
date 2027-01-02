@@ -1,0 +1,34 @@
+\begin{diagram}
+\node[heading] at (3.53,4.93) {An oversized list};
+\filldraw[fill=mist,draw=wire] (3.53,2.52) ellipse (3.15 and 1.77);
+\draw[draw=jade,line width=.9pt,fill=mint] (1.45,3.05)--(4.05,3.5)--(4.81,1.58)--cycle;
+\foreach \x/\y in {2.38/3.6,2.28/2.39,3.95/1.39,5.13/2.55,3.25/3.82,1.04/1.96,5.95/2.66}
+  \node[point] at (\x,\y) {};
+\foreach \x/\y/\a/\b in {2.1/1.65/2.99/1.12,5.19/3.55/5.9/3.06,2.23/2.99/3.1/3.39}{
+  \draw[warm] (\x,\y)--(\a,\b);
+  \node[extra] at (\x,\y) {};
+  \node[extra] at (\a,\b) {};
+}
+\foreach \x/\y/\t in {1.45/3.05/i,4.05/3.5/j,4.81/1.58/l}
+  \node[point,fill=jade,minimum size=13pt,text=white] at (\x,\y) {$\t$};
+\node[note] at (3.53,.21) {Red edges mark excessive correlation.};
+\draw[edge] (7.4,.08)--(7.4,5.12);
+\node[heading] at (11.64,4.93) {A clean tuple still pays for every hit};
+\begin{scope}[shift={(8.12,.43)}]
+  \foreach \y/\tag/\len in {3.43/i/2.24,2.76/j/2.52,2.09/l/1.98}{
+    \node[anchor=east] at (1.07,\y) {$\ip{g}{x_\tag}$};
+    \fill[jade] (1.28,\y-.17) rectangle ++(\len,.34);
+    \node[good,anchor=west] at (4.11,\y) {$\ge u$};
+  }
+  \draw[draw=slate,dashed] (3.08,1.72)--(3.08,3.84);
+  \draw[edge] (0,1.54)--(7.67,1.54);
+  \node[anchor=east] at (1.07,1.06) {sum};
+  \fill[jade] (1.28,.88) rectangle ++(2.24,.36);
+  \fill[sea] (3.52,.88) rectangle ++(2.52,.36);
+  \fill[jade] (6.04,.88) rectangle ++(1.98,.36);
+  \draw[slate,dashed] (6.68,.64)--(6.68,1.43);
+  \node[note] at (6.68,.32) {$3u$};
+\end{scope}
+\node at (11.99,.19) {$\norm{x_i+x_j+x_l}^2\le3(1+3\xi)$};
+\end{diagram}
+\figcaption{Why count tuples}{A clean triple avoids all red edges. Its vector sum has bounded norm, yet containment forces a large dot product with $g$. The construction only counts list entries.}

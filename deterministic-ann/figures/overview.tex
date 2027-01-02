@@ -1,0 +1,41 @@
+\begin{diagram}
+\node[heading] at (7.95,6.1) {One sphere of $m_0$ original points};
+\foreach \x/\y in {-.97/.12,-.84/-.09,-.65/.1,-.38/-.05,-.13/.06,.22/-.08,.37/.11,.68/-.02,.85/.14,1.05/.06}
+  \node[point] at (7.95+\x,5.56+\y) {};
+\draw[axis] (7.6,5.28)..controls (7.52,4.7) and (2.4,5.25)..(2.4,4.42);
+\draw[axis] (8.3,5.28)..controls (8.38,4.7) and (13.58,5.25)..(13.58,4.42);
+\draw[axis] (7.95,5.28)--(7.95,4.42);
+\node[note] at (3.79,5.28) {dense group};
+\node[note] at (12.08,5.28) {large remainder};
+\draw[faint] (5.12,.18)--(5.12,4.37) (10.77,.18)--(10.77,4.37);
+\begin{scope}[shift={(2.4,3.08)}]
+  \draw[draw=slate] (0,0) circle (1.14);
+  \filldraw[fill=mint,draw=jade] (.63,0) ellipse (.29 and .90);
+  \foreach \a in {10,32,55,89,118,136,208,325} \node[kept] at ({.63+.29*cos(\a)},{.90*sin(\a)}) {};
+  \draw[slate,->] (0,0)--(-.95,-.62);
+  \draw[draw=jade,->] (.63,0)--++(0,-.90);
+\end{scope}
+\begin{scope}[shift={(7.95,3.08)}]
+  \draw[draw=slate] (0,0) circle (1.14);
+  \foreach \a in {10,32,55,89,118,136,208,325} \node[point,fill=wire] at (\a:1.14) {};
+  \foreach \a in {10,136,236} \node[kept] at (\a:1.14) {};
+\end{scope}
+\begin{scope}[shift={(13.58,3.08)}]
+  \foreach \j in {0,1,2,3,4,5}{
+    \draw[edge] (-1.76,.86-.345*\j)--(.20,.86-.345*\j);
+    \node[point] at (-1.76,.86-.345*\j) {};
+  }
+  \foreach \n in {0,2,3} \draw[accent] (-1.76,.86-.345*\n) --(1.34,.66);
+  \foreach \n in {2,4} \draw[draw=iris,line width=1pt] (-1.76,.86-.345*\n)--(1.34,-.6);
+  \node[tile,draw=jade,fill=mint] at (1.34,.66) {$U_i$};
+  \node[tile,draw=iris,fill=lilac] at (1.34,-.6) {$U_j$};
+\end{scope}
+\foreach \x/\name/\text in {2.4/{Smaller sphere}/{Search each distance class.},7.95/{Small remainder}/{Enter one child directly.},13.58/{Selected filters}/{Enter the matching children.}}{
+  \node[smallhead] at (\x,1.3) {\name};
+  \node[note] at (\x,.74) {\text};
+}
+\node[good] at (2.4,.15) {radius decreases};
+\node[good] at (7.95,.15) {population decreases};
+\node[good] at (13.58,.15) {population decreases};
+\end{diagram}
+\figcaption{The three ways to descend}{Dense groups may coexist with a remainder. The middle and right alternatives depend on its size. An index can belong to several selected filters.}

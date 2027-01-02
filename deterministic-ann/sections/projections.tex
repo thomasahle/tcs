@@ -31,6 +31,8 @@ If the coordinates have a common denominator and polylogarithmic
 bit lengths, the construction takes $m n^{o(1)}$ bit operations.
 \end{lemma}
 
+\pagefigure{guarantees}
+
 We use the following elementary moment bound several times.
 \begin{lemma}[Sign products]\label{lem:signmoment}
 Let $s$ be a vector of independent uniform signs, let $v,w$ be
@@ -82,6 +84,8 @@ against the unit tensor $z^{\otimes4}$.
 Consequently $10^6\delta^{-4}\norm F_F^2<1$ bounds the bad fraction
 in every direction by $2/(b\delta^2)+1/1000<1/100$ for large $n$.
 
+\pagefigure{sign-moments}
+
 For the data we use the rational penalties
 \[
  H_j(u,w)=\left(\frac{u^\top B_j w}{\delta R^2}\right)^{2h}.
@@ -126,6 +130,8 @@ parameters. Multiplication by the signs adds no denominator. This keeps
 the bit lengths within $n^{o(1)}$.
 \end{proof}
 
+\pagefigure{tensor}
+
 \begin{lemma}[Angular error]\label{lem:angle}
 If $v,w$ are unit vectors and none of $v,w,v-w$ is distorted, then
 the normalized images have inner product within $5\delta$ of
@@ -145,3 +151,4 @@ For every pair $v,w$, the first guarantee of Lemma~\ref{lem:projection}
 applied to three directions leaves at least $97M/100$ good maps.
 The particular map may depend on the pair. All maps will be tried.
 The second guarantee will be used separately for each map.
+\paperfigure{angles}

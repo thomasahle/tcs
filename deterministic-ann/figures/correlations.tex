@@ -1,0 +1,31 @@
+\begin{diagram}
+\node[heading] at (8,10.03) {Two possible outcomes of the density test};
+\begin{scope}[shift={(2.22,1.05)},x=1.31cm,y=1cm]
+  \fill[mist] (0,0) rectangle (4,8.19);
+  \fill[mint] (4,0) rectangle (10,8.19);
+  \foreach \i in {0,2,4,6,8,10}{
+    \draw[draw=white,line width=1.5pt] (\i,0)--(\i,8.19);
+    \node[note] at (\i,-.41) {$\the\numexpr6+\i\relax$};}
+  \draw[draw=rust,dashed,line width=1.1pt] (4,0)--(4,8.19);
+  \node[bad] at (4,8.53) {pivot threshold $10$};
+  \node[smallhead,anchor=east] at (-.15,7.23) {Row A};
+  \node[smallhead,anchor=east] at (-.15,3.35) {Row B};
+  \draw[edge] (-1.24,4.18)--(10,4.18);
+  \foreach \y/\lo/\hi/\mid in {6.25/3/9/7,2.38/5/8/4}{
+    \draw[accent] (\mid-2,\y)--(\mid+2,\y);
+    \foreach \dx in {-2,2} \draw[accent] (\mid+\dx,\y-.14)--(\mid+\dx,\y+.14);
+    \node[kept] at (\mid,\y) {};
+    \node[good,above=2pt,fill=mint] at (\mid,\y) {$C_x=\the\numexpr6+\mid\relax$};
+    \node[note,below=3pt] at (\mid-2,\y) {$\the\numexpr4+\mid\relax$};
+    \node[note,below=3pt] at (\mid+2,\y) {$\the\numexpr8+\mid\relax$};
+    \node[point] at (\lo,\y+1.05) {};
+    \node[point] at (\hi,\y+1.05) {};
+    \node[above=2pt] at (\lo,\y+1.05) {$D_x(\Delta)$};
+    \node[above=2pt] at (\hi,\y+1.05) {$D_x(\Delta/2)$};}
+  \node[good,fill=mint] at (6.73,4.95) {Choose A since $13-2\ge10$.};
+  \node[smallhead,fill=mint] at (6.76,.81) {B alone gives no certificate since $10-2<10$.};
+  \node[good,fill=mist] at (1.84,5.08) {certified};
+  \node[note,fill=mist] at (1.84,.92) {inconclusive};
+\end{scope}
+\end{diagram}
+\figcaption{Subtract the uncertainty before peeling}{Here the total error allowance per row is two in illustrative units. The left end of the green interval is a lower bound for $D_x(\Delta/2)$, and the right end is an upper bound for $D_x(\Delta)$.}

@@ -62,6 +62,8 @@ For large $D$ and $r$ its search term retains a factor of $r$.
 The case $r=0$ uses exact lookup. We can return any data point if the
 acceptable threshold covers the entire domain.
 
+\pagefigure{promise}
+
 \subsection{How a filter level pays for itself}
 
 All logarithms are natural unless indicated otherwise. Write
@@ -101,6 +103,8 @@ has correlation at least $a-o(1)$. Choose a scale $h$ tending to infinity
 slowly. The logarithms of the single-data and single-query hit probabilities
 are bounded above by $-h+o(h)$ and $-\gamma^2h+o(h)$. A near pair has
 joint probability at least $\exp(-Jh-o(h))$.
+
+\pagefigure{frontier}
 
 We delete all filters with more than an $\exp(-h+o(h))$ fraction of
 the data. The essential estimate is Lemma~\ref{lem:delete}.
@@ -147,3 +151,5 @@ when counting multiplicities. All choices over finite sets can break
 ties in lexicographic order. The estimates are asymptotic. The
 constructions specify finite checks at which one can use a scan if
 the parameter inequalities fail at small sizes.
+
+\pagefigure{overview}

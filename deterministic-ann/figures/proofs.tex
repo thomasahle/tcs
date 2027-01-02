@@ -1,0 +1,26 @@
+\begin{diagram}
+\node[heading] at (7.94,9.1) {How the finite proofs fit together};
+\foreach \x/\tag/\name in {2.63/{Sign moments}/{Moments, Independent},7.94/{Cap probabilities}/{Signs, CapBounds},13.25/{Greedy choices}/{Conditioning, Selection}}{
+  \node[tile,minimum width=4.69cm,minimum height=1.28cm] at (\x,7.86) {\textbf{\tag}\\[2pt]\name};}
+\node[tile,draw=jade,fill=mint,minimum width=4.69cm,minimum height=1.34cm] at (2.63,5.51)
+  {\textbf{Projection family}\\[2pt]\texttt{projection\_family}};
+\node[tile,minimum width=4.69cm,minimum height=1.34cm] at (7.94,5.51)
+  {\textbf{Surviving hits}\\[2pt]Tradeoff, Deletion};
+\node[tile,draw=jade,fill=mint,minimum width=4.69cm,minimum height=1.34cm] at (13.25,5.51)
+  {\textbf{Cover and degrees}\\[2pt]\texttt{cap\_table}};
+\foreach \x in {2.63,7.94,13.25} \draw[axis] (\x,7.12)--(\x,6.28);
+\draw[axis] (10.36,5.51)--(10.85,5.51);
+\node[tile,draw=jade,fill=mint,minimum width=6.01cm,minimum height=1.23cm] at (7.94,3.09)
+  {\textbf{Grid level and representatives}\\[2pt]\texttt{Scale.sphere\_level}};
+\draw[flow] (2.63,4.76)--(2.63,3.09)--(4.84,3.09);
+\draw[flow] (13.25,4.76)--(13.25,3.09)--(11.04,3.09);
+\node[note] at (3.76,3.53) {angles};
+\node[note] at (12.07,3.53) {tables};
+\node[tile,draw=iris,fill=lilac,minimum width=6.01cm,minimum height=1.19cm] at (4.27,.85)
+  {\textbf{Radius children}\\[2pt]Peeling, Spheres};
+\node[tile,draw=iris,fill=lilac,minimum width=6.01cm,minimum height=1.19cm] at (11.62,.85)
+  {\textbf{Size children}\\[2pt]\texttt{Scale.size\_split}};
+\draw[flow] (9.67,2.39)--(11.62,1.55);
+\draw[axis] (7.35,.85)--(8.54,.85);
+\end{diagram}
+\figcaption{A guide to the Lean development}{The arrows show selected dependencies. Projection controls geometry, the cap table controls list sizes and degrees, and the two results meet at a sparse sphere.}

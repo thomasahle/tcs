@@ -1,11 +1,12 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=1.08in,headheight=14pt]{geometry}
+\usepackage[hmargin=1in,vmargin=0.93in,headheight=14pt]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{microtype,booktabs,xcolor}
 \definecolor{blueblack}{RGB}{19,54,79}
 \definecolor{sea}{RGB}{0,92,102}
+\input{figures/style}
 \usepackage[colorlinks=true,linkcolor=blueblack,citecolor=sea,urlcolor=sea,
   pdftitle={Deterministic Hamming near neighbours at the ALRW tradeoff}]{hyperref}
 \newtheorem{theorem}{Theorem}[section]
@@ -66,7 +67,13 @@ Euclidean distance on bounded integer grids. We give separate bounds with
 explicit dimension and radius factors for larger Boolean cubes.
 \end{abstract}
 
+\paperfigure{principle}
+\begingroup
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0pt}{1.8em}}
+\makeatother
 \tableofcontents
+\endgroup
 \bigskip
 \noindent\small\textit{Verification.}
 This research draft and its accompanying Lean development were prepared

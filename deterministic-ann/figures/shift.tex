@@ -1,0 +1,35 @@
+\begin{diagram}
+\node[heading] at (7.95,7.79) {Squared distances for $r_0=100$, $c_0=2$, $\epsilon=0.01$};
+\begin{scope}[shift={(.94,.04)},x=.064cm,y=1cm]
+  \foreach \y/\near/\far/\lab in {5.62/100/200/{Parent},2.33/88/158.4/{Child}}{
+    \fill[mint] (0,\y-.35) rectangle (\near,\y+.35);
+    \fill[mist] (\near,\y-.35) rectangle (\far,\y+.35);
+    \fill[peach] (\far,\y-.35) rectangle (219,\y+.35);
+    \draw[axis] (0,\y)--(224,\y);
+    \draw[draw=jade] (\near,\y-.49)--(\near,\y+.49);
+    \draw[draw=rust] (\far,\y-.49)--(\far,\y+.49);
+    \node[smallhead,anchor=west] at (0,\y+.85) {\lab};
+    \node[note,below=3pt] at (0,\y-.37) {$0$};}
+  \node[good] at (100,6.99) {$r_0=100$};
+  \node[bad] at (200,6.99) {$c_0 r_0=200$};
+  \node[good] at (88,1.33) {$r'=88$};
+  \node[bad] at (158.4,1.33) {$c'r'=158.4$};
+  \draw[flow] (96,5.49)--(83.7,2.48);
+  \node[kept] at (96,5.62) {};
+  \node[good,anchor=east] at (91,6.06) {$x_0$ at $96$};
+  \node[kept] at (83.7,2.33) {};
+  \node[good,anchor=east] at (80,1.86) {$83.7$};
+  \node[note,anchor=east] at (85,4) {shift $\Delta=-12.3$};
+  \fill[peach] (205,5.45)--(180.4,2.57)--(205,2.57)--cycle;
+  \draw[draw=rust,dashed] (180.4,2.57)--(205,5.49)--(205,2.57);
+  \node[extra] at (205,5.62) {};
+  \node[bad,anchor=west] at (205,6.18) {$205$};
+  \draw[warm] (180.4,2.33)--(205,2.33);
+  \node[extra] at (180.4,2.33) {};
+  \node[extra] at (205,2.33) {};
+  \node[bad] at (192.7,1.74) {$[180.4,205]$};
+  \node[note,anchor=east] at (184,4) {shift and error $\pm12.3$};
+\end{scope}
+\node[smallhead] at (7.95,.44) {Round $100-12.3=87.7$ up to the next integer guess.};
+\end{diagram}
+\figcaption{Guess the shifted radius}{These numbers illustrate the inequalities on a good map. The nearest point moves by exactly the shift. The entire error interval for the far point stays beyond the new acceptable distance.}

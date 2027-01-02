@@ -1,0 +1,11 @@
+\begin{diagram}
+\foreach \x/\contents/\cnt/\parval/\co in {
+  4.64/{1,2,4}/3/1/jade,7.53/{5,7}/2/0/slate,10.42/{\varnothing}/0/0/slate,13.31/8/1/1/jade}{
+  \node[tile,minimum width=2.51cm] at (\x,2.52) {$\contents$};
+  \draw[axis] (\x,2.06)--(\x,1.04)node[midway,right=2pt,note]{$\cnt$};
+  \node[circle,fill=\co!12,draw=\co,text=\co,minimum size=.72cm] at (\x,.56) {$\parval$};}
+\node[smallhead,anchor=west] at (.51,2.52) {In each bucket};
+\node[note,anchor=west] at (.51,1.5) {count};
+\node[smallhead,anchor=west] at (.51,.56) {Parity bit};
+\end{diagram}
+\figcaption{Six coordinates give two odd buckets}{The inputs are the indices of the set bits. The two middle buckets have identical parity, although only one of them is empty. The collision test uses occupancy.}

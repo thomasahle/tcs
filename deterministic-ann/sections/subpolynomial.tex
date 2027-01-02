@@ -46,6 +46,8 @@ $1-\Delta^2/16$ a radius step. A size step keeps the ball fixed and
 shrinks the population by at least the factor $\Lambda$, meaning
 the new population is at most $m_0\Lambda$.
 
+\pagefigure{shell}
+
 \subsection{Projecting the shell in stages}
 
 \begin{lemma}\label{lem:stages}
@@ -89,6 +91,8 @@ All active squared norms therefore lie in $[R^2/2,2R^2]$. There are
 $O(L)$ stages since $\log g$ contracts by a constant factor at each
 reduction. Summing these logarithms gives
 $\sum\log M=O(\log(D+2)+L^2)=o(H)$ along a path.
+
+\pagefigure{paths}
 
 At a stage with active vectors $u'_x$ use $B_j=A_j^\top A_j-I$ and
 replace the penalties in~\eqref{eq:objective} by
@@ -140,6 +144,8 @@ is polynomial in $d,b,l$ and the coefficient count. All sign trials
 together, including the initial and final passes over the data, cost
 $m n^{o(1)}$.
 
+\pagefigure{moments}
+
 \paragraph{The path guarantees.}
 For a fixed path put
 \[
@@ -177,6 +183,8 @@ and normalization of $Z_x/K$ increases this distance bound by at most
 a factor of two. Use the same rule for a nonzero query image. Omitted
 data may use $\bar z_x=0$ for the next test and are absent from filters.
 
+\pagefigure{charge}
+
 \subsection{Certifying a sparse remainder}
 
 Let $Y$ be the current shell of size $m$. Use one path of
@@ -212,6 +220,8 @@ $u_0=\sqrt r/R$ and $\zeta=2^j$ with $j$ the least integer for which
 $4^jR^2\ge r$. Thus $u_0\le\zeta<2u_0$. Every pivot at this node
 uses the same $\zeta$. For a pivot $x$ put
 $S(b)=\{y\in Y:\theta_{xy}\ge b\}$.
+
+\pagefigure{correlations}
 
 If $\zeta>\Delta/32$, remove $S(\Delta/2)$ and make it one
 unconditionally searched child. Otherwise put
@@ -258,6 +268,8 @@ All the pivot tests cost $n^{o(1)}$ query time at this node. Even
 enumerating all candidate thresholds per pivot in preprocessing is
 affordable since $1/u_0\le\sqrt D$.
 
+\pagefigure{overlap}
+
 \subsection{A sequence of small filter steps}
 
 Let $X$ be the residual shell of size $m>0$. If $m\le m_0 2^{-2H}$,
@@ -301,6 +313,8 @@ correlation above $2\Delta$ is at most
 \]
 These estimates use the two separate guarantees of the lemma and
 the rounding bounds.
+
+\pagefigure{mean}
 
 \paragraph{Filtering.}
 Within each norm group keep filtering until the current list has
@@ -354,6 +368,8 @@ respectively. These bounds also cover the single small residual
 child. The preceding routing arguments prove correctness by induction
 on the recursion.
 
+\pagefigure{sequence}
+
 \subsection{Counting copies with overlap}
 
 The representative stopping rule and the size shrinkage bound the
@@ -406,3 +422,5 @@ For the version without a supplied radius use exact lookup and the
 $D=n^{o(1)}$ structures for the positive integer radii, and return
 the closest verified candidate. The radius equal to the true minimum
 gives the claimed approximation. This proves Theorem~\ref{thm:main}.
+
+\pagefigure{copies}

@@ -1,0 +1,19 @@
+\begin{diagram}
+\node[smallhead] at (1.25,4.08) {Root};
+\node[smallhead] at (5.59,4.08) {After peeling};
+\node[smallhead] at (10.12,4.08) {Size children};
+\node[smallhead] at (14.33,4.08) {Scan leaves};
+\foreach \x/\y/\a/\b in {1.25/2.2/5.59/3.3,1.25/2.2/5.59/1.26,5.59/3.3/10.12/3.52,5.59/3.3/10.12/2.75,5.59/1.26/10.12/1.97,5.59/1.26/10.12/1.17,5.59/1.26/10.12/.37,10.12/1.97/14.33/2.47,10.12/1.97/14.33/1.75,10.12/1.17/14.33/.99,10.12/1.17/14.33/.26,10.12/3.52/14.33/3.45}
+ \draw[edge] (\x,\y)--(\a,\b);
+\draw[draw=iris,line width=1.15pt] (1.25,2.2)--(5.59,3.3)--(10.12,3.52)--(14.33,3.45)
+ (5.59,1.26)--(10.12,1.97)--(14.33,2.47);
+\draw[accent] (1.25,2.2)--(5.59,1.26)--(10.12,1.17)--(14.33,.26);
+\foreach \x/\y in {10.12/2.75,10.12/.37,14.33/1.75,14.33/.99} \node[point,fill=wire] at (\x,\y) {};
+\foreach \x/\y in {10.12/3.52,10.12/1.97,14.33/3.45,14.33/2.47} \node[querypoint] at (\x,\y) {};
+\foreach \x/\y in {1.25/2.2,10.12/1.17,14.33/.26} \node[kept] at (\x,\y) {};
+\node[tile,draw=iris,fill=lilac] at (5.59,3.3) {radius class};
+\node[tile,draw=jade,fill=mint] at (5.59,1.26) {residual};
+\node[good,anchor=east] at (13.64,.10) {verify $x$};
+\node[note,anchor=west] at (.6,.39) {Grey branches are skipped.};
+\end{diagram}
+\figcaption{A successful traversal}{Purple branches are searched too. The green path keeps a fixed near point $x$ with the query, even if a different projection is used at the next node.}

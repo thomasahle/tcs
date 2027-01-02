@@ -26,4 +26,9 @@ run_cmd do
 #print axioms DetANN.projection_family
 #print axioms DetANN.cap_table
 #print axioms DetANN.Scale.sphere_level
+#print axioms DetANN.radius_children
+#print axioms DetANN.Scale.size_split
+#print axioms DetANN.Scale.sphere_tree
+#print axioms DetANN.Scale.hamming_index
+#print axioms DetANN.Scale.HammingIndex.promised
 #print axioms DetANN.alrw

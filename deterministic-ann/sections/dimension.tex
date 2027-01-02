@@ -54,6 +54,8 @@ Within a batch,
 \end{equation}
 Put $B_j=A_j^\top A_j-I$.
 
+\pagefigure{walsh}
+
 \begin{lemma}\label{lem:batch}
 One can construct the batches in deterministic polynomial time so
 that, for every $j$ and $z\in Z$,
@@ -110,6 +112,8 @@ Dependence among maps of the same batch causes no problem, since the
 objective is a sum.
 \end{proof}
 
+\pagefigure{batch}
+
 \subsection{One map for all distances to a query}
 
 \begin{lemma}\label{lem:common}
@@ -146,6 +150,8 @@ indices. By~\eqref{eq:orth} the average of $\norm{A_j v}^2$ is
 exactly one. At least an $\epsilon/(1+\epsilon)$ fraction have
 $\norm{A_j v}^2\le1+\epsilon$, so one such map lies outside $I$.
 \end{proof}
+
+\pagefigure{errors}
 
 Let $x_0$ be a nearest point to $q$ at this node, and put $w=q-x_0$.
 Choose a map from Lemma~\ref{lem:common} for $\widehat w$, or any
@@ -191,6 +197,8 @@ reduction, so the successive integers $p$ strictly decrease and are
 at least $\log_2 n$. Thus $\sum\epsilon=O(1/N)$, even for
 unrestricted initial $D$. All current factors are
 $c(1-O(1/N))>1$ for large $n$.
+
+\pagefigure{shift}
 
 \subsection{Returning to a bounded grid}
 
@@ -253,3 +261,5 @@ $\log(nD+2)$. Use rational arithmetic and sign checks before
 squaring for all rounding tests. Cell identifiers can be looked up
 by binary search. Each batch costs polynomial time in $n,d$ and
 the input bit length. This proves Proposition~\ref{prop:linear}.
+
+\pagefigure{cells}

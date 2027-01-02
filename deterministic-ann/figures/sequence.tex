@@ -1,0 +1,19 @@
+\begin{diagram}
+\node[heading] at (7.88,5.55) {One projection path and one norm group};
+\node[tile,draw=iris,fill=lilac,minimum width=9.6cm] (reuse) at (7.88,4.59)
+ {Original rounded directions $Z_x,Z_q$ on this path};
+\foreach \x/\i in {3.91/1,7.88/2,11.85/3}{
+  \draw[draw=iris,->,line width=1pt] (\x,4.22)--(\x,3.28);
+  \node[tile,minimum width=2.63cm,minimum height=.91cm,draw=jade,fill=mint] at (\x,2.77) {filter level $\i$};}
+\draw[flow] (.23,2.77)--(2.51,2.77)node[midway,above]{$m'$};
+\draw[flow] (5.32,2.77)--(6.47,2.77);
+\draw[flow] (9.29,2.77)--(10.44,2.77);
+\draw[flow] (13.26,2.77)--(14.86,2.77);
+\node[kept] at (14.86,2.77) {};
+\node[good] at (14.76,3.32) {$\le m\Lambda$};
+\foreach \x in {3.91,7.88,11.85}{
+  \draw[edge] (\x,2.29)--(\x+.67,1.51);
+  \node[point,fill=wire] at (\x+.67,1.51) {};}
+\node[note] at (7.88,.8) {Only membership changes along the green path. Each local projection starts from the purple box.};
+\end{diagram}
+\figcaption{A sequence of filters within one size step}{The picture follows one near pair for three levels. Its starting correlation is the same at each level, even though its current list keeps shrinking.}

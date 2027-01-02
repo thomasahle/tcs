@@ -1,0 +1,11 @@
+\begin{diagram}
+\node[smallhead] at (1.63,.65) {One group of $F x$};
+\foreach \j/\col in {0/wire,1/jade,2/wire,3/wire}{
+  \foreach \i in {0,1,2,3} \fill[\col] (.15+.77*\j+.18*\i,.02) rectangle ++(.15,.32);}
+\draw[axis] (3.45,.38)--(4.21,.38);
+\node[tile,draw=jade,fill=mint] at (6.84,.38) {$u_l=s_{kl}(Fx)_{kl},\quad l=1,\ldots,4$};
+\draw[axis] (9.48,.38)--(10.34,.38);
+\node[smallhead] at (13,.73) {One output per map};
+\node at (13,.06) {$H_4 u=((A_jx)_k)_{j=1}^4$};
+\end{diagram}
+\figcaption{A single Walsh transform serves four maps}{For $m=4$, one group supplies the $k$th coordinate of all four outputs. The signs in the group are shared.}

@@ -12,11 +12,13 @@ $$
 
 The balanced exponent is $1/(2c-1)$. The proof for $D=\Theta(\log n\log\log n)$ ends in Section 5. Section 6 gives the extension to subpolynomial dimension. Sections 7 and 8 give separate bounds for arbitrary dimension, with polynomial preprocessing and a factor depending on $r$ in the search term.
 
+The [illustrated paper](paper.pdf) has one figure on each page. The [vector drawings](figures/) are part of the LaTeX source. See Figures 5 and 10 for the projection and deletion arguments, Figure 23 for the overlapping groups, and Figures 30 and 34 for worked examples of the two dimension reductions.
+
 ## How the construction works
 
 A node removes dense groups onto smaller spheres. On the remaining points it chooses several projections by conditional expectation. For each possible near pair, some map preserves its angle. Each map also preserves enough data pairs to bound the probability of drawing an oversized cap. Deleting those caps **before** choosing the cover gives a worst-case child size. A second conditional expectation chooses the cover and limits both data replication and query branching.
 
-The method is asymptotic. The finite enumerations in the proof have very large constants. The Lean project checks mathematical statements about the construction. The [guide](lean/README.md) lists the hypotheses of the checked results and the parts that rely on the written proof.
+The method is asymptotic. The finite enumerations in the proof have very large constants. The [finite Hamming theorem](lean/DetANN/Hamming.lean) in Lean gives one tree for all queries and radii, including storage and traversal counts under explicit scalar inequalities. The [guide](lean/README.md) separates the checked results from the asymptotic and bit-cost arguments in the paper.
 
 ## Reproduce the artifacts
 

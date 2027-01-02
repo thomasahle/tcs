@@ -32,6 +32,8 @@ every such child. Their number is bounded by
 $4(4DU^2+1)2^{20h}$, since every removal takes at least $m_0\tau/4$
 indices and the distance has at most $4DU^2+1$ possible values.
 
+\pagefigure{sphere}
+
 For polynomial preprocessing it suffices to inspect all remaining pairs.
 For the sharper preprocessing bound we give a faster test.
 
@@ -72,6 +74,8 @@ length in $s$. The test can be repeated from scratch after each
 of at most $4/\tau=n^{o(1)}$ removals.
 \end{proof}
 
+\pagefigure{pivot}
+
 \subsection{The residual and the query angle}
 
 Write $X$ for the remaining indices, $m=|X|$. If $m=0$ we are done
@@ -102,6 +106,8 @@ For a residual near point,
       a\frac{R^2+Q^2}{2RQ}-\frac{\sigma}{c}\ge a-\frac{\sigma}{c}.
 \]
 \end{proof}
+
+\pagefigure{representatives}
 
 \subsection{Membership and search}
 
@@ -148,6 +154,8 @@ steps, where
 The radius bound follows from the stopping threshold $R^2<1/4$
 and initial squared radius at most $DU^2$.
 
+\pagefigure{search}
+
 For a fixed stored point the number of copies it has among size
 children per visit is at most $1+M K_{\mathrm u}$. For a query the
 corresponding bound is $1+M K_{\mathrm q}$. Use the largest $K_i$
@@ -193,3 +201,5 @@ $r$ to the true minimum squared distance. Along a path for a minimizer
 either a tested point is already acceptable or that minimizer enters
 a searched child. The visit bound counts this full traversal.
 This proves Theorem~\ref{thm:grid}.
+
+\pagefigure{bits}

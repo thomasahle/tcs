@@ -45,6 +45,8 @@ where $d_i(x)$ is the degree in the sample. Its expectation is at most
  H^2(1-p_*)^T+\sum_i H\,2^{-K_i}(1+p_i)^T
  \ \le\ H^2 e^{-8L_0}+2H\,2^{-8L_0}<1.
 \end{equation}
+\pagefigure{cover}
+
 Indeed, $1+z\le e^z$ and $4\log 2\ge1$. At each draw try every outcome
 and minimize the remaining conditional expectation. For each still
 uncovered pair the term is its actual miss probability raised to the
@@ -86,3 +88,5 @@ $\log L_0=O(\log t)=o(h)$ and, by~\eqref{eq:prob},
 The additive $8L_0$ in a degree bound is included even when the
 corresponding exponent vanishes. The algorithm may inspect all selected
 outcomes when visiting a node. Only the matching children are entered.
+
+\pagefigure{grid}

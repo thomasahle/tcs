@@ -49,6 +49,8 @@ of failure probabilities by
  n^2(1+D)\exp\big(-2T(\epsilon^2/16)^2\big)<1 .
 \]
 
+\pagefigure{parity}
+
 All conditional failure probabilities are polynomial-time computable.
 For the first test, start each partially assigned map at its current
 number $u$ of odd buckets on $F$. The next unassigned coordinate
@@ -96,6 +98,8 @@ $(c+2)r\le K\le(c+3)r$, both cases imply
 \]
 The near point has $w(x\triangle q)\le r+\Delta$.
 
+\pagefigure{collision}
+
 Build a structure on the sketch for every threshold $T r'$ and
 factor $c'$ given by
 \[
@@ -125,3 +129,4 @@ position on the curve as $c'\to c$ proves the two bounds in
 Theorem~\ref{thm:large}. For polynomial $D$ the hash tables use
 $o(nD)$ words. If also $r=n^{o(1)}$, the space for the sketch
 indexes is $n^{1+\eu+o(1)}$ words. This completes the proof.
+\pagefigure{guesses}

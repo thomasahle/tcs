@@ -13,9 +13,21 @@ The first command downloads the Mathlib build cache. The script runs `lake build
 
 ## Main statements
 
+[`Scale.hamming_index`](DetANN/Hamming.lean) is the finite search theorem. For every nonempty indexed data set of Boolean words, under [`Scale.TreeParams`](DetANN/Routing.lean) and positive angular tolerance, it gives one tree for **all** queries and radii. Its answer is the closest tested point with ties broken by index order. Its Hamming distance is at most $c$ times that to every data point. The corollary `Scale.HammingIndex.promised` gives the promised-radius form.
+
+[`Scale.sphere_tree`](DetANN/Search.lean) builds the recursive structure on any one sphere of integer grid points. The proof uses separate finite budgets $F,C$ for size and radius steps. For $l$ test indices, $A=B(4DU^2+1)$ radius slots and $G$ size branches, set
+
+$$
+W(G)=(l+1)(2A+1)^C(2G+1)^F.
+$$
+
+The theorem bounds occupied records and stored test indices by $nW(1+M K_u)$ and visited records and tests by $W(1+M K_q)$. A leaf holding a single index counts once. The query algorithm in [Tree](DetANN/Tree.lean) uses no copy of an internal node's input population. `Tree.probe_count` bounds the number of distinct candidates by the traversal count. The proof counts records, which may contain a full plan of maps and selected cap tapes. The cost of evaluating a plan and of representing it in bits is in the manuscript.
+
 [`Scale.sphere_level`](DetANN/Representatives.lean) is the result for a sparse sphere of grid points. Given a nonempty finite list, a common positive squared radius, the input correlation bound and scalar parameter inequalities, it constructs representatives and a plan of projections and cap tables. The same plan works for every grid query and every squared distance threshold. For any near point, either a representative is within the allowed distance or the point and the query go to a common child.
 
 [`Scale.Level`](DetANN/Level.lean) bounds the number of children containing a data point by `maps * ku`, the number followed by any query by `maps * kq`, and each child's fraction of the parent list by `shrink`. It counts every repeated tape. [`Scale.Built`](DetANN/Level.lean) records minimizing conditional-expectation traces for the projection signs and for the selected cap tapes. The trace permits any minimizing choice in a tie.
+
+[`radius_children`](DetANN/Spheres.lean) and [`Scale.size_split`](DetANN/Routing.lean) give the two kinds of children at a general node. The parameter `s.τ` is the paper's angular threshold $\delta$, and $B$ is the number of pivot slots. The squared radius is called $R$ in these files. Each pivot can retain points covered by a previous one. This costs at most the same bound on radius branching. The residual may take the single direct child whenever it already meets the size bound. The query rule uses the centre, projection signs, tapes and cached live bits.
 
 ## Where the hypotheses enter
 
@@ -41,6 +53,10 @@ The finite proofs use exact real arithmetic and classical finite choices. The ma
 | Greedy selection | [Selection](DetANN/Selection.lean), [Budget](DetANN/Budget.lean), [CapTable](DetANN/CapTable.lean) · `cap_table` |
 | Complete filter level | [Level](DetANN/Level.lean), [Grid](DetANN/Grid.lean) · `Scale.filter_level`, `Scale.grid_level` |
 | Representative test | [Representatives](DetANN/Representatives.lean) · `representative_test`, `Scale.sphere_level` |
+| Peeling and distance classes | [Peeling](DetANN/Peeling.lean), [Spheres](DetANN/Spheres.lean) · `peel`, `radius_children` |
+| Residual routing | [Routing](DetANN/Routing.lean) · `Scale.size_split`, `Scale.enter_cached` |
+| Budgets and recursive composition | [Accounting](DetANN/Accounting.lean), [Tree](DetANN/Tree.lean), [Join](DetANN/Join.lean) · `allowance_step`, `Scale.Tree.handles_node` |
+| Finite tree and Hamming answers | [Search](DetANN/Search.lean), [Hamming](DetANN/Hamming.lean) · `Scale.sphere_tree`, `Scale.hamming_index` |
 
 ## Comparison with Gaussian branching
 

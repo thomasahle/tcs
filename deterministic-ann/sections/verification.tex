@@ -32,6 +32,8 @@ sufficient bounds. The paper can use exact rational hit counts to
 choose smaller tables. Theorems \file{alrw} and \file{balanced}
 verify the algebra of the exponents.
 
+\pagefigure{proofs}
+
 \paragraph{A sparse sphere.}
 The theorem \file{Scale.filter_level} constructs the family of
 projections and all its cap tables from a count of correlated pairs
@@ -44,6 +46,44 @@ threshold. Here the existence of representatives follows by the
 clean tuple count. In Section~\ref{sec:tree} we use the stronger
 per-point sparsity guarantee for a fast greedy search.
 
+\paragraph{A general node.}
+Theorems \file{radius_children} and \file{Scale.size_split}
+include peeling and the small residual case. Lean uses a budget
+of $B$ pivots, with $B=4\cdot 2^{20h}$ sufficient. Its angular
+tolerance is $\delta$. The radius children may also keep points
+covered by earlier pivots. This still respects the radius branching
+bound. A residual of size at most $\lambda m_0$ can go directly to
+one size child. All other size children use a cached live bit per
+selected cap, so query routing needs no scan of the data.
+
+\paragraph{The recursive structure.}
+Theorem \file{Scale.sphere_tree} assembles a complete finite
+tree. It counts one record per occupied node plus its stored
+test indices, with one record for a leaf containing a single index.
+A query pays the same count restricted to visited nodes.
+For $l$ representatives, $A=B(4DU^2+1)$ radius slots and
+$G_i=1+M K_i$ size branches the bound uses
+\[
+  W_i(F,C)=(l+1)(2A+1)^C(2G_i+1)^F .
+\]
+Theorem \file{Scale.hamming_index} takes $U=1$ and
+\[
+ F=1+\floor{\frac{\log n}{-\log\lambda}},\qquad
+ C=1+\floor{\frac{\log D}{-\log(1-\delta^2/4)}} .
+\]
+It bounds storage by $nW_{\mathrm u}(F,C)$ and traversal by
+$W_{\mathrm q}(F,C)$. For every query the closest tested point,
+with ties broken by index order, has Hamming distance at most
+$c$ times the distance to every data point. The result
+\file{Scale.HammingIndex.promised} gives the promised-radius form.
+These finite theorems assume the explicit inequalities in
+\file{Scale.TreeParams}. They count records and tests. The cost of
+encoding or evaluating a record is treated in the manuscript.
+
+\pagefigure{budgets}
+
+\subsection*{Comparison with Gaussian branching}
+
 The optional check in \file{CompareBRW.lean} imports the exponent
 algebra of the Gaussian branching project in the same repository.
 For $u=\sqrt{\eu}$ and $q=\sqrt{\eqry}$, it identifies that
@@ -55,3 +95,4 @@ The implementation and bit-cost arguments, the larger-dimension
 reductions and the alternative lattice bound are mathematical
 arguments in this manuscript. The Lean project does not implement
 a running search engine or certify its machine running time.
+\paperfigure{symbols}

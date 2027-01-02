@@ -1,0 +1,52 @@
+\begin{diagram}
+\begin{scope}[shift={(.85,1.82)}]
+  \node[heading] at (3.15,6.15) {Space and query exponents};
+  \fill[mint] plot[domain=0:1.73205,samples=60] ({2.02*\x*\x},{6.2*((1.73205-\x)/2)^2})
+     --(6.06,5.18)--(0,5.18)--cycle;
+  \foreach \x in {1,2,3} {
+    \draw[faint] (2.02*\x,0)--++(0,5.18);
+    \node[note,below] at (2.02*\x,0) {$\x$};
+  }
+  \foreach \y/\v in {1.55/{1/4},3.1/{1/2},4.65/{3/4}}{
+    \draw[faint] (0,\y)--(6.06,\y);
+    \node[note,left=2pt] at (0,\y) {$\v$};
+  }
+  \draw[axis] (0,0)--(6.68,0)node[right]{$\eu$};
+  \draw[axis] (0,0)--(0,5.6)node[above]{$\eqry$};
+  \node[note,below left] at (0,0) {$0$};
+  \draw[accent] plot[domain=0:1.73205,samples=60] ({2.02*\x*\x},{6.2*((1.73205-\x)/2)^2});
+  \draw[slate,dashed] (0,0)--(1.35,4.14);
+  \node[note,anchor=west] at (1.36,4.15) {$\eu=\eqry$};
+  \node[good] at (4.11,2.52) {achievable budgets};
+  \foreach \x/\y/\n in {0/4.65/A,.6733/2.0667/B,6.06/0/C} {
+    \node[kept] at (\x,\y) {};
+    \node[good,above right] at (\x,\y) {\n};
+  }
+\end{scope}
+\begin{scope}[shift={(9.06,1.82)}]
+  \node[heading] at (3.2,6.15) {Square-root coordinates};
+  \fill[mint] (0,4.65)--(6.06,0)--(6.06,5.18)--(0,5.18)--cycle;
+  \foreach \x in {2.02,4.04,6.06} \draw[faint] (\x,0)--++(0,5.18);
+  \foreach \y in {1.55,3.10,4.65} \draw[faint] (0,\y)--(6.06,\y);
+  \draw[axis] (0,0)--(6.9,0);
+  \node[anchor=east,below] at (6.93,0) {$\sqrt{\eu}$};
+  \draw[axis] (0,0)--(0,5.6) node[above]{$\sqrt{\eqry}$};
+  \node[note,below left] at (0,0) {$0$};
+  \draw[slate,dashed] (0,0)--(3.12,4.79);
+  \draw[accent] (0,4.65)--(6.06,0);
+  \foreach \x/\y/\n in {0/4.65/A,2.02/3.1/B,6.06/0/C}{
+    \node[kept] at (\x,\y) {};
+    \node[good,above right] at (\x,\y) {\n};
+  }
+  \node at (4.30,4.23) {$2\sqrt{\eqry}+\sqrt{\eu}=\sqrt3$};
+  \node[note,below] at (2.02,0) {$1/\sqrt3$};
+  \node[note,below=2pt] at (6.00,0) {$\sqrt3$};
+  \node[note,left=3pt] at (0,4.65) {$\sqrt3/2$};
+\end{scope}
+\draw[edge] (.2,.89)--(15.8,.89);
+\foreach \x/\lab/\desc in {2.4/A/{near-linear space},7.95/B/{balanced},13.43/C/{subpolynomial query}}{
+  \node[point,fill=jade,minimum size=14pt,text=white] at (\x-1.6,.33) {\lab};
+  \node[anchor=west] at (\x-1.22,.33) {\desc};
+}
+\end{diagram}
+\figcaption{The frontier for $c=2$}{Both plots show the same three choices of $\gamma$. Taking square roots makes the boundary a line segment. The dashed line marks equal exponents.}

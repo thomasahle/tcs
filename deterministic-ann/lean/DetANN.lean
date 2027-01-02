@@ -1,4 +1,4 @@
-import DetANN.Representatives
+import DetANN.Hamming
 
 /-!
 Finite proofs for deterministic Hamming near neighbours.

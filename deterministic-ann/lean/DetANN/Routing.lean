@@ -100,22 +100,41 @@ structure SizeSplit (U l : ℕ) (c : ℝ) (P : X → Vec ι) (S T : Finset X)
   cover (q : Vec ι) : OnGrid U q → ∀ r : ℝ, ∀ a ∈ T, sqn (P a-q) ≤ r →
     (∃ j ∈ tests, sqn (P j-q) ≤ c*r) ∨ ∃ i, s.enter rule q i ∧ a ∈ L i
 
-theorem direct_split {U l : ℕ} {c : ℝ} (P : X → Vec ι) {S T : Finset X}
+def directLists (T : Finset X) : Option s.Index → Finset X
+  | none => T
+  | some _ => ∅
+
+def capLists (T : Finset X) (z : ↥T → Vec ι) (f : s.Plan ι) : Option s.Index → Finset X
+  | none => ∅
+  | some i => fromSubset T (fun a => s.update f z a i)
+
+/-- The actual origin of the size lists. A cap node carries witnesses
+for every conditional minimization, the live bits and a clean tuple of
+representatives. The witnesses belong to the proof, not to the stored rule. -/
+inductive SizePlan [DecidableEq ι] (U l : ℕ) (P : X → Vec ι) (p : Vec ι) (T : Finset X) :
+    Finset X → s.Rule ι → (Option s.Index → Finset X) → Prop
+  | direct : SizePlan U l P p T ∅ .direct (s.directLists T)
+  | caps (f : s.Plan ι) (t : Fin l → ↥T)
+      (trace : s.Built (fun i : ↥T => unit (P i.val-p)) (s.gridBook U p) f)
+      (reps : clean (corr (fun i : ↥T => unit (P i.val-p)) s.τ) t) :
+      SizePlan U l P p T (univ.image (fun i => (t i).val))
+        (s.cached p f (fun i : ↥T => unit (P i.val-p)))
+        (s.capLists T (fun i : ↥T => unit (P i.val-p)) f)
+
+theorem direct_split [DecidableEq ι] {U l : ℕ} {c : ℝ}
+    (P : X → Vec ι) (p : Vec ι) {S T : Finset X}
     (ht : (T.card:ℝ) ≤ s.shrink*S.card) :
-    ∃ tests rule L, s.SizeSplit U l c P S T tests rule L := by
-  let L : Option s.Index → Finset X := fun i => match i with
-    | none => T
-    | some _ => ∅
-  refine ⟨∅, .direct, L, empty_subset _,by simp,?_,?_,?_,?_,?_⟩
+    ∃ tests rule L, s.SizePlan U l P p T tests rule L ∧ s.SizeSplit U l c P S T tests rule L := by
+  refine ⟨∅, .direct, s.directLists T, .direct, empty_subset _,by simp,?_,?_,?_,?_,?_⟩
   · intro i
-    cases i <;> simp [L]
+    cases i <;> simp [directLists]
   · intro i
     cases i with
     | none => exact ht
-    | some i => simpa [L] using (Nat.cast_nonneg (α := ℝ) T.card).trans ht
+    | some i => simpa [directLists] using (Nat.cast_nonneg (α := ℝ) T.card).trans ht
   · intro a
     apply branches_option
-    simp [branches, L]
+    simp [branches, directLists]
   · intro q _
     apply branches_option
     simp [branches, enter]
@@ -150,9 +169,9 @@ theorem size_split [DecidableEq ι] {U B l : ℕ} {σ c R : ℝ}
     (hg : ∀ i, OnGrid U (P i)) (hx : OnSphere P S p R) (hR : 0 < R)
     (hT : T ⊆ S)
     (hdeg : ∀ a ∈ T, ((neighbors (AtAngle P p s.τ) T a).card:ℝ) < 4 * (S.card:ℝ) / B) :
-    ∃ tests rule L, s.SizeSplit U l c P S T tests rule L := by
+    ∃ tests rule L, s.SizePlan U l P p T tests rule L ∧ s.SizeSplit U l c P S T tests rule L := by
   by_cases ht : (T.card:ℝ) ≤ s.shrink*S.card
-  · exact s.direct_split P ht
+  · exact s.direct_split P p ht
   have hn : 0 < (T.card:ℝ) :=
     (mul_nonneg hs.level.cap.shrink.le (Nat.cast_nonneg _)).trans_lt (lt_of_not_ge ht)
   have ht' : T.Nonempty := card_pos.mp (by exact_mod_cast hn)
@@ -160,11 +179,9 @@ theorem size_split [DecidableEq ι] {U B l : ℕ} {σ c R : ℝ}
   let x (i : ↥T) := P i.val
   let z (i : ↥T) := unit (P i.val-p)
   have hp := s.sparse_of_large P p hs (lt_of_not_ge ht) hdeg
-  obtain ⟨f,t,_,hf,_,hr⟩ := s.sphere_level p x hs.level hs.reps
+  obtain ⟨f,t,hb,hf,hclean,hr⟩ := s.sphere_level p x hs.level hs.reps
     (fun i => hg i.val) hR (fun i => hx _ (hT i.property)) hp
-  let L : Option s.Index → Finset X := fun i => match i with
-    | none => ∅
-    | some i => fromSubset T (fun a => s.update f z a i)
+  let L := s.capLists T z f
   let tests := univ.image (fun i => (t i).val)
   have hl (i : Option s.Index) : L i ⊆ T := by
     cases i with
@@ -172,7 +189,7 @@ theorem size_split [DecidableEq ι] {U B l : ℕ} {σ c R : ℝ}
     | some i => exact fromSubset_sub _ _
   have he (i : s.Index) (a : ↥T) : a.val ∈ L (some i) ↔ s.update f z a i :=
     fromSubset_mem _ a
-  refine ⟨tests,s.cached p f z,L,?_,?_,hl,?_,?_,?_,?_⟩
+  refine ⟨tests,s.cached p f z,L,.caps f t hb hclean,?_,?_,hl,?_,?_,?_,?_⟩
   · intro a ha
     obtain ⟨i,_,rfl⟩ := mem_image.mp ha
     exact (t i).property
@@ -181,7 +198,7 @@ theorem size_split [DecidableEq ι] {U B l : ℕ} {σ c R : ℝ}
     have hc : (T.card:ℝ) ≤ S.card := by exact_mod_cast card_le_card hT
     have hh := mul_le_mul_of_nonneg_left hc hs.level.cap.shrink.le
     cases i with
-    | none => simpa [L] using (mul_nonneg hs.level.cap.shrink.le (Nat.cast_nonneg _)).trans hh
+    | none => simpa [L,capLists] using (mul_nonneg hs.level.cap.shrink.le (Nat.cast_nonneg _)).trans hh
     | some i => exact (fromSubset_card ht' (hf.size i)).trans hh
   · intro a
     apply branches_option

@@ -104,23 +104,38 @@ theorem one_class {P : X → Vec ι} {S T : Finset X} {x : X} {p : Vec ι} {R d 
 
 abbrev RadiusSlot (B D U : ℕ) := Fin B × Fin (distCount D U)
 
+def radialLists (P : X → Vec ι) (S : Finset X) (p : Vec ι) (τ : ℝ)
+    {B : ℕ} (U : ℕ) (f : Fin B → Option X)
+    (i : RadiusSlot B (Fintype.card ι) U) : Finset X :=
+  S.filter fun a =>
+    ∃ x, f i.1 = some x ∧ AtAngle P p (τ/2) x a ∧ sqn (P x-P a) = i.2.val
+
+/-- A witness for the radius lists consists of the entire removal
+history and its placement in the pivot slots. -/
+def RadialPlan (P : X → Vec ι) (p : Vec ι) (τ : ℝ) (S T : Finset X)
+    {B U : ℕ} (L : RadiusSlot B (Fintype.card ι) U → Finset X) :=
+  ∃ (G : Finset X) (f : Fin B → Option X),
+    PeelTrace (AtAngle P p τ) (AtAngle P p (τ/2)) (S.card/B) (4*S.card/B) S T G ∧
+    (∀ x ∈ G, ∃ i, f i = some x) ∧ (∀ i x, f i = some x → x ∈ G) ∧
+    L = radialLists P S p τ U f
+
 /-- Divide the caps into boundedly many radius children. All residual
 degrees are still measured relative to the population before peeling. -/
 theorem radius_children {P : X → Vec ι} {S : Finset X} {p : Vec ι}
     {B U : ℕ} {R τ : ℝ}
     (h : OnSphere P S p R) (hR : 0 < R) (hne : S.Nonempty)
     (hg : ∀ i, OnGrid U (P i)) (hB : 0 < B) (ht : 0 ≤ τ) :
-    ∃ (T : Finset X) (L : RadiusSlot B (Fintype.card ι) U → Finset X), T ⊆ S ∧
+    ∃ (T : Finset X) (L : RadiusSlot B (Fintype.card ι) U → Finset X),
+      RadialPlan P p τ S T L ∧ T ⊆ S ∧
       (∀ a ∈ S, a ∈ T ∨ ∃ i, a ∈ L i) ∧ (∀ i, L i ⊆ S) ∧
       (∀ i, (L i).Nonempty → smaller P (L i) R τ) ∧
       ∀ a ∈ T, ((neighbors (AtAngle P p τ) T a).card:ℝ) < 4 * (S.card:ℝ) / B := by
   have hm (a b : X) : AtAngle P p τ a b → AtAngle P p (τ/2) a b :=
     fun h => le_trans (by linarith : τ/2 ≤ τ) h
-  obtain ⟨T,G,hT,hG,hn,hc,hr⟩ := peel hm hB S hne
+  obtain ⟨T,G,trace,hT,hG,hn,hc,hr⟩ := peel hm hB S hne
   obtain ⟨f,hf,hg'⟩ := slots G hn
-  let L (i : RadiusSlot B (Fintype.card ι) U) := S.filter fun a =>
-    ∃ x, f i.1 = some x ∧ AtAngle P p (τ/2) x a ∧ sqn (P x-P a) = i.2.val
-  refine ⟨T,L,hT,?_,fun _ => filter_subset _ _,?_,hr⟩
+  let L := radialLists P S p τ U f
+  refine ⟨T,L,⟨G,f,trace,hf,hg',rfl⟩,hT,?_,fun _ => filter_subset _ _,?_,hr⟩
   · intro a ha
     rcases hc a ha with hx | ⟨x,hx,hxa⟩
     · exact Or.inl hx

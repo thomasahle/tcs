@@ -69,10 +69,37 @@ theorem probe_count (t : s.Tree B U ι X) (q : Vec ι) :
         ((card_biUnion_le).trans (sum_le_sum (fun i _ => ihr i)))
     · exact (card_biUnion_le).trans (sum_le_sum (fun i _ => ihs i))
 
+variable [DecidableEq ι]
+
+/-- Every input list is accounted for, with multiplicity across nodes.
+The integer index is the sum of all node populations, including leaves.
+The proof carries the actual removal and conditional-minimization traces.
+None of these proof objects is stored in the tree. -/
+inductive Assembled (P : X → Vec ι) (l : ℕ) :
+    Finset X → s.Tree B U ι X → ℕ → Prop
+  | empty : Assembled P l ∅ .empty 0
+  | leaf {S : Finset X} {a : X} (ha : a ∈ S) (he : ∀ b ∈ S, P b = P a) :
+      Assembled P l S (.leaf a) S.card
+  | node {S T tests : Finset X} {rule : s.Rule ι}
+      {R : RadiusSlot B (Fintype.card ι) U → Finset X}
+      {L : Option s.Index → Finset X}
+      {rad : RadiusSlot B (Fintype.card ι) U → s.Tree B U ι X}
+      {sub : Option s.Index → s.Tree B U ι X}
+      {nR : RadiusSlot B (Fintype.card ι) U → ℕ} {nL : Option s.Index → ℕ}
+      {p : Vec ι} {r : ℝ} (input : S.Nonempty)
+      (sphere : OnSphere P S p r) (pos : 0 < r)
+      (pivots : RadialPlan P p s.τ S T R)
+      (sizes : s.SizePlan U l P p T tests rule L)
+      (radial : ∀ i, Assembled P l (R i) (rad i) (nR i))
+      (sized : ∀ i, Assembled P l (L i) (sub i) (nL i)) :
+      Assembled P l S (.node tests rule rad sub) (S.card + (∑ i, nR i) + ∑ i, nL i)
+
 /-- The domain of the query is the entire grid. The same tree serves
 every squared radius, even if some data vectors coincide. -/
 structure Handles (P : X → Vec ι) (S : Finset X) (c : ℝ) (l F C : ℕ)
     (t : s.Tree B U ι X) : Prop where
+  construction : ∃ w, Assembled P l S t w ∧
+    w ≤ S.card * allowance l (radiusBranch B (Fintype.card ι) U) s.dataBranch F C
   storage : t.records ≤ S.card * allowance l (radiusBranch B (Fintype.card ι) U) s.dataBranch F C
   visits (q : Vec ι) : OnGrid U q →
     t.work q ≤ allowance l (radiusBranch B (Fintype.card ι) U) s.queryBranch F C
@@ -82,12 +109,13 @@ structure Handles (P : X → Vec ι) (S : Finset X) (c : ℝ) (l F C : ℕ)
 
 theorem handles_empty (P : X → Vec ι) (c : ℝ) (l F C : ℕ) :
     (empty : s.Tree B U ι X).Handles P ∅ c l F C := by
-  constructor <;> simp [probe, records, work]
+  refine ⟨⟨0,.empty, Nat.zero_le _⟩,?_,?_,?_,?_⟩ <;> simp [probe, records, work]
 
 theorem handles_leaf (P : X → Vec ι) {S : Finset X} {a : X} {c : ℝ}
     (l F C : ℕ) (hc : 1 ≤ c) (ha : a ∈ S) (he : ∀ b ∈ S, P b = P a) :
     (leaf a : s.Tree B U ι X).Handles P S c l F C := by
   constructor
+  · exact ⟨S.card,.leaf ha he,Nat.le_mul_of_pos_right _ (allowance_pos _ _ _ _ _)⟩
   · rw [records]
     have hn := card_pos.mpr (show S.Nonempty from ⟨a,ha⟩)
     exact Nat.mul_pos hn (allowance_pos _ _ _ _ _)

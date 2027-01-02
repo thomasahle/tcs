@@ -35,4 +35,8 @@ run_cmd do
 #print axioms DetANN.Sizes.scaled_cost
 #print axioms DetANN.Sizes.hamming_alrw
 #print axioms DetANN.Sizes.Certified.promised
+#print axioms DetANN.Scale.compileGate_accept
+#print axioms DetANN.Scale.Tree.pack_answer
+#print axioms DetANN.Sizes.packed_alrw
+#print axioms DetANN.Sizes.Indexed.promised
 #print axioms DetANN.alrw

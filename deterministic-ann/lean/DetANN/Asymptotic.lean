@@ -4,8 +4,9 @@ import DetANN.Curve
 /-!
 For every fixed polylogarithmic bound on the dimension, all sufficiently
 large input sizes admit one tree for all queries and all radii. The
-storage and traversal bounds allow any fixed polynomial in the explicitly
-counted local sizes. The statements concern mathematical records and
+preprocessing population, storage and traversal bounds allow any fixed
+polynomial in the explicitly counted local sizes. The statements concern
+mathematical records and
 tests, not the execution of a bit machine.
 -/
 noncomputable section
@@ -23,7 +24,10 @@ def Certified (P : Fin n → Fin D → Bool) (c : ℝ) (T : Stored a γ t n D) :
 
 /-- An upper bound for the counters after multiplying by an arbitrary
 fixed polynomial in the local sizes. -/
-structure Cost (u q η : ℝ) (k : ℕ) (T : Stored a γ t n D) : Prop where
+structure Cost (P : Fin n → Fin D → Bool) (u q η : ℝ) (k : ℕ)
+    (T : Stored a γ t n D) : Prop where
+  preprocessing : ∃ w, Scale.Tree.Assembled (fun i => embed (P i)) (h t) Finset.univ T w ∧
+    (↑(localSize a γ t ^ k * w:ℕ):ℝ) ≤ (n:ℝ)^(1+u+η)
   storage : (↑(localSize a γ t ^ k * T.records:ℕ):ℝ) ≤ (n:ℝ)^(1+u+η)
   query (y : Fin D → Bool) :
     (↑(localSize a γ t ^ k * T.work (embed y):ℕ):ℝ) ≤ (n:ℝ)^(q+η)
@@ -53,11 +57,13 @@ theorem cost_at_scale (hg : Target a γ) (hu : updateExp a γ ≤ u)
     (hq : queryExp a γ ≤ q) (hη : 0 < η) (k : ℕ) :
     ∀ᶠ t : ℕ in atTop, ∀ n : ℕ, 0 < n → (t:ℝ)^100 ≤ log n →
       ∀ D ≤ high t, ∀ (P : Fin n → Fin D → Bool) (c : ℝ) (T : Stored a γ t n D),
-        Certified P c T → Cost u q η k T := by
+        Certified P c T → Cost P u q η k T := by
   filter_upwards [scaled_cost hg k (update_rate hg) hη,
     scaled_cost hg k (query_rate hg) hη] with t hs hv
   intro n hn hsize D hd P c T hT
   constructor
+  · obtain ⟨w,trace,hw⟩ := hT.construction
+    exact ⟨w,trace,storage_power hn hu hw (hs n hn hsize D hd)⟩
   · exact storage_power hn hu hT.storage (hs n hn hsize D hd)
   · intro y
     have hn' : 1 ≤ (n:ℝ) := by exact_mod_cast hn
@@ -76,16 +82,17 @@ theorem Certified.promised {P : Fin n → Fin D → Bool} {T : Stored a γ t n D
     ∃ j, T.answer P y = some j ∧ (hamming (P j) y:ℝ) ≤ c*r :=
   Scale.HammingIndex.promised hT (by linarith) y r hne
 
-/-- The polylogarithmic-dimension ALRW bound for stored records and
-query tests. There are no assumptions about the data, numerical cap
-parameters, or projection quality. k = 0 gives the raw record counts. -/
+/-- The polylogarithmic-dimension ALRW bound for the sum of input
+populations, stored records, and query tests. There are no assumptions
+about the data, numerical cap parameters or projection quality.
+k = 0 gives the raw counts. -/
 theorem hamming_alrw (hc : 1 < c) (hu : 0 ≤ u) (hq : 0 ≤ q)
     (hb : √(2*c-1) ≤ c*√q + (c-1)*√u) (d k : ℕ) (hη : 0 < η) :
     let a := 1-1/c
     let γ := ratio a u
     ∀ᶠ n : ℕ in atTop, ∀ D : ℕ, (D:ℝ) ≤ (log n)^d →
       ∀ P : Fin n → Fin D → Bool, ∃ T : Stored a γ (scale n) n D,
-        Certified P c T ∧ Cost u q η k T := by
+        Certified P c T ∧ Cost P u q η k T := by
   intro a γ
   have ha : a = 1-1/c := rfl
   obtain ⟨hp,hl⟩ := angle_range hc ha

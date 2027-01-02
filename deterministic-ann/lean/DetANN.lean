@@ -1,4 +1,4 @@
-import DetANN.Asymptotic
+import DetANN.Index
 
 /-!
 Finite proofs for deterministic Hamming near neighbours.

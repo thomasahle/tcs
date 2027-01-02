@@ -57,10 +57,11 @@ one size child. All other size children use a cached live bit per
 selected cap, so query routing needs no scan of the data.
 
 \paragraph{The recursive structure.}
-Theorem \file{Scale.sphere_tree} assembles a complete finite
-tree. It counts one record per occupied node plus its stored
-test indices, with one record for a leaf containing a single index.
-A query pays the same count restricted to visited nodes.
+Theorem \file{Scale.sphere_tree} assembles the tree. Each occupied
+node counts once, plus its test indices. A leaf counts once.
+A query pays for visited nodes and their tests. The proof also
+charges $w=\sum_v |S_v|$ for the input populations of all nodes,
+counting repeated copies.
 For $l$ representatives, $A=B(4DU^2+1)$ radius slots and
 $G_i=1+M K_i$ size branches the bound uses
 \[
@@ -71,14 +72,14 @@ Theorem \file{Scale.hamming_index} takes $U=1$ and
  F=1+\floor{\frac{\log n}{-\log\lambda}},\qquad
  C=1+\floor{\frac{\log D}{-\log(1-\delta^2/4)}} .
 \]
-It bounds storage by $nW_{\mathrm u}(F,C)$ and traversal by
+It bounds both $w$ and storage by $nW_{\mathrm u}(F,C)$ and traversal by
 $W_{\mathrm q}(F,C)$. For every query the closest tested point,
 with ties broken by index order, has Hamming distance at most
 $c$ times the distance to every data point. The result
 \file{Scale.HammingIndex.promised} gives the promised-radius form.
-These finite theorems assume the explicit inequalities in
-\file{Scale.TreeParams}. They count records and tests. The cost of
-encoding or evaluating a record is treated in the manuscript.
+The finite hypotheses are listed in \file{Scale.TreeParams}.
+The witness \file{Tree.Assembled} records the peeling history,
+representatives and conditional minimizations at each split.
 
 \pagefigure{budgets}
 
@@ -91,9 +92,9 @@ filter probabilities. Fix $c>1$ and nonnegative budgets satisfying
 every $\eta>0$, for all sufficiently large $n$ and all
 $D\le(\log n)^d$, the theorem gives one tree for all queries with
 \[
-  Z^k\,\#\{\text{stored records and tests}\}\le n^{1+\eu+\eta},
+  Z^k\max(w,\text{storage})\le n^{1+\eu+\eta},
   \qquad
-  Z^k\,\#\{\text{visited records and tests}\}\le n^{\eqry+\eta}.
+  Z^k\,\text{traversal}\le n^{\eqry+\eta}.
 \]
 Here $Z$ is the local size bound defined below.
 Theorem \file{Sizes.Certified.nearest} guarantees approximation
@@ -125,6 +126,42 @@ two size factors with the finite recurrence.
 
 \pagefigure{scales}
 
+\subsection*{A query using only bits and integers}
+
+In \file{Lookup.lean} we compile the geometric query at a node into
+a finite table. For each sign matrix $A$, form $b$ digits
+\[
+  d_j=\sum_{i=1}^{D}(1+s_{ji}q_i)=D+\ip{s_j}{q},\qquad
+  a=\sum_{j=0}^{b-1} d_j(2D+1)^j .
+\]
+Here $s_j$ is row $j$ before scaling, $q_i$ is a bit and $a$ is
+the table address. Each summand is $0$, $1$ or $2$. At construction
+time, decode the digits and set $v_j=d_j-D-\ip{s_j}{p}$.
+For each draw, put a one at $a$ exactly when the cap is live,
+$v\ne0$ and $v/\norm v$ passes the query test. The omitted factor
+$1/\sqrt b$ cancels. The theorem \file{Scale.compileGate_accept}
+proves the equivalence, including zero projections.
+
+The compiled tree stores point indices, child slots, $M b D$ signs
+and at most $M T(2D+1)^b$ table bits per internal node. Its walk
+includes every radius child, tests the other slots and emits candidate
+indices with multiplicity. The function \file{Lookup.Packed.answer}
+minimizes $(n+1)\HH(P_i,q)+i$ over this list. The theorem
+\file{Scale.Tree.pack_answer} proves equality with the original
+answer, including ties. No real arithmetic is used by this query.
+
+Write $S$ for the compiled cell count and $L(q)$ for the loop count.
+The latter charges each visited header, a full $b(D+1)+1$ units per
+child slot, even a rejected one, and $2(D+1)$ per emitted index.
+Both local costs fit within $Z^{10}$ per record or test.
+Theorem \file{Sizes.packed_alrw} gives
+\[
+ Z^k(w+n(D+1)+S)\le n^{1+\eu+\eta},\qquad
+ Z^k L(q)\le n^{\eqry+\eta}.
+\]
+
+\pagefigure{lookup}
+
 \subsection*{Comparison with Gaussian branching}
 
 The optional check in \file{CompareBRW.lean} imports the exponent
@@ -134,16 +171,15 @@ project's $L$ with $J$, and its normalized thresholds $A,B$ satisfy
 $JA^2=1$ and $JB^2=\gamma^2$. No Gaussian process estimate is needed
 for the deterministic construction.
 
-\subsection*{What the certificate counts}
+\subsection*{Scope of the cost model}
 
-The formal proof constructs mathematical trees and reasons about
-their records, branches and tested indices. The quantitative result
-allows an arbitrary fixed polynomial in $Z$ per visited record.
-For example it accommodates inspecting all selected tapes at every
-visited node. The bounds in the paper account for time to construct
-the plan by computing conditional expectations using rational moment
-arrays. The Lean definitions of finite averages use full sample
-spaces. Their evaluation by the faster algorithms, the bit lengths,
-the extension beyond polylogarithmic dimension, and the optional
-lattice estimates remain manuscript arguments.
+The checked loop and cell counts allow an additional fixed polynomial
+in $Z$ to pay for integer arithmetic and indexing. The formal proof
+of preprocessing records the minimizing choices and the total size
+of the input lists. The Lean definitions of finite averages use full
+sample spaces. The fast evaluation of those averages by rational
+moment arrays, bit lengths, the extension beyond polylogarithmic
+dimension and the optional lattice estimates remain manuscript
+arguments. The finite query in \file{Packed.lean} is executable given
+the compiled index. The preprocessing proof uses classical choices.
 \paperfigure{symbols}

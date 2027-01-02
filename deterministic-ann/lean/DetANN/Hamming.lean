@@ -53,6 +53,8 @@ def Tree.answer (t : s.Tree B 1 (Fin D) (Fin n)) (P : Fin n → Fin D → Bool)
 
 structure HammingIndex (P : Fin n → Fin D → Bool) (c : ℝ) (l F C : ℕ)
     (t : s.Tree B 1 (Fin D) (Fin n)) : Prop where
+  construction : ∃ w, Tree.Assembled (fun i => embed (P i)) l univ t w ∧
+    w ≤ n * allowance l (radiusBranch B D 1) s.dataBranch F C
   storage : t.records ≤ n * allowance l (radiusBranch B D 1) s.dataBranch F C
   visits (q : Fin D → Bool) :
     t.work (embed q) ≤ allowance l (radiusBranch B D 1) s.queryBranch F C
@@ -71,7 +73,8 @@ theorem hamming_tree (P : Fin n → Fin D → Bool) (hn : 0 < n)
   have hc : s.TreeParams (Fintype.card (Fin D)) 1 B l σ c := by simpa
   obtain ⟨t,ht⟩ := sphere_tree v hc (fun i => boolean_grid (P i)) univ p (D/4) h F C
     (by simpa using hF) (by linarith)
-  refine ⟨t,?_,?_,?_⟩
+  refine ⟨t,?_,?_,?_,?_⟩
+  · simpa only [Finset.card_univ, Fintype.card_fin] using ht.construction
   · simpa using ht.storage
   · intro q
     simpa using ht.visits _ (boolean_grid q)

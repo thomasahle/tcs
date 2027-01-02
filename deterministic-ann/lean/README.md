@@ -9,26 +9,36 @@ lake exe cache get
 ./verify.sh
 ```
 
-The first command downloads the Mathlib build cache. The script runs `lake build DetANN`, checks the axiom dependencies of every declaration in the imported project modules, and runs `lake env leanchecker --verbose DetANN` to replay their declarations in Lean's kernel. The audit allows `propext`, `Classical.choice` and `Quot.sound`. An admitted proof would introduce `sorryAx` and fail the audit.
+The first command downloads the Mathlib build cache. The script runs `lake build DetANN`, checks the axiom dependencies of every declaration in the imported project modules, executes the [three-bit example](Example.lean), and runs `lake env leanchecker --verbose DetANN` to replay their declarations in Lean's kernel. The audit allows `propext`, `Classical.choice` and `Quot.sound`. An admitted proof would introduce `sorryAx` and fail the audit.
 
 ## Main statements
 
-[`Sizes.hamming_alrw`](DetANN/Asymptotic.lean) is the asymptotic theorem. Fix $c>1$ and nonnegative budgets satisfying
+[`Sizes.packed_alrw`](DetANN/Index.lean) is the asymptotic theorem for a discrete index and an executable query. Fix $c>1$ and nonnegative budgets satisfying
 
 $$
 c\sqrt{\rho_q}+(c-1)\sqrt{\rho_u}\ge\sqrt{2c-1}.
 $$
 
-For every fixed pair of natural numbers $d,k$ and every $\eta>0$, for all sufficiently large $n$, every $D\le(\log n)^d$ and every indexed data set of $n$ Boolean words, it supplies one tree and proves
+For every fixed pair of natural numbers $d,k$ and every $\eta>0$, for all sufficiently large $n$, every $D\le(\log n)^d$ and every indexed data set of $n$ Boolean words, it supplies one compiled index and proves
 
 $$
-Z^k\,\mathrm{records}\le n^{1+\rho_u+\eta},\qquad
-Z^k\,\mathrm{work}(q)\le n^{\rho_q+\eta}\quad\text{for all queries }q.
+Z^k(w+n(D+1)+S)\le n^{1+\rho_u+\eta},\qquad
+Z^k L(q)\le n^{\rho_q+\eta}\quad\text{for all queries }q.
 $$
 
-[`Sizes.Certified.nearest`](DetANN/Asymptotic.lean) and `Sizes.Certified.promised` give the radius-free and promised-radius guarantees. The size of the data structure does not depend on the query radius. The theorem covers both endpoints and the intervening curve. No hypothesis about the quality of the projections, filter probabilities, or scalar budgets remains in this theorem.
+Here $w$ sums all input populations over nodes, including repeated copies, $n(D+1)$ allows for the original data, and $S$ counts compiled cells. The loop count $L(q)$ charges visited headers, signs and digits for a full key computation per inspected slot and two distance evaluations per emitted index in the total. The definitions are [`Packed.cells` and `Packed.ticks`](DetANN/Packed.lean).
 
-The factor $Z$ is [`Sizes.localSize`](DetANN/Overhead.lean). It allows for the full sign-tape space, the direction dictionary, the moment expansions and the numbers of maps, pivots, draws and copies. Taking $k=0$ gives the ordinary record and traversal counts. Any fixed power is allowed. [`Sizes.cost_at_scale`](DetANN/Asymptotic.lean) applies to every tree with the same certificate.
+[`Sizes.Indexed.nearest`](DetANN/Index.lean) and `Sizes.Indexed.promised` give the radius-free and promised-radius guarantees. The size of the data structure does not depend on the query radius. The theorem covers both endpoints and the intervening curve. No hypothesis about the quality of the projections, filter probabilities, or scalar budgets remains in this theorem.
+
+The factor $Z$ is [`Sizes.localSize`](DetANN/Overhead.lean). It allows for the full sign-tape space, the direction dictionary, the moment expansions and the numbers of maps, pivots, draws and copies. Taking $k=0$ gives the unweighted counts. Any fixed power is allowed. [`Sizes.hamming_alrw`](DetANN/Asymptotic.lean) is the underlying theorem for the abstract search tree. It bounds $w$, records and visits. `Sizes.cost_at_scale` applies to every tree with the same certificate.
+
+## From geometry to a discrete search
+
+Each stored sign row yields a digit $D+\langle s,q\rangle$ in base $2D+1$. [`Scale.compileGate_accept`](DetANN/Lookup.lean) proves that a lookup at the resulting address makes the same decision as the cap test, including live masks and zero images. Each node stores at most $MbD$ signs and $MT(2D+1)^b$ query bits. The [walk](DetANN/Packed.lean) threads a list through the children in depth-first order. [`Scale.Tree.pack_answer`](DetANN/Compile.lean) proves the same answer as the geometric specification. The [local charge](DetANN/Charges.lean) includes vacant child slots and the signs and bits of every gate.
+
+The [executable example](Example.lean) checks Figure 40. Two sign rows produce digits 5 and 3 from the query 101. Reading address $5+7\cdot 3=26$ keeps the first draw. The candidate indices are 2, 1 and 0, each at Hamming distance one. Minimization returns 0. Additional checks exercise repeated indices, an unconditional child and an empty index.
+
+## Finite construction
 
 [`Scale.hamming_index`](DetANN/Hamming.lean) is the finite search theorem. For every nonempty indexed data set of Boolean words, under [`Scale.TreeParams`](DetANN/Routing.lean) and positive angular tolerance, it gives one tree for **all** queries and radii. Its answer is the closest tested point with ties broken by index order. Its Hamming distance is at most $c$ times that to every data point. The corollary `Scale.HammingIndex.promised` gives the promised-radius form.
 
@@ -38,7 +48,7 @@ $$
 W(G)=(l+1)(2A+1)^C(2G+1)^F.
 $$
 
-The theorem bounds occupied records and stored test indices by $nW(1+M K_u)$ and visited records and tests by $W(1+M K_q)$. A leaf holding a single index counts once. The query algorithm in [Tree](DetANN/Tree.lean) uses no copy of an internal node's input population. `Tree.probe_count` bounds the number of distinct candidates by the traversal count. The proof counts records, which may contain a full plan of maps and selected cap tapes. The cost of evaluating a plan and of representing it in bits is in the manuscript.
+The theorem bounds occupied records and stored test indices by $nW(1+M K_u)$ and visited records and tests by $W(1+M K_q)$. A leaf holding a single index counts once. The query algorithm in [Tree](DetANN/Tree.lean) uses no copy of an internal node's input population. `Tree.probe_count` bounds the number of distinct candidates by the traversal count. The proof object `Tree.Assembled` records the [peeling history](DetANN/Peeling.lean), pivot slots, representatives, conditional minimizations, and exact child lists. Its integer index is $w$. The proof object is discarded at query time.
 
 [`Scale.sphere_level`](DetANN/Representatives.lean) is the result for a sparse sphere of grid points. Given a nonempty finite list, a common positive squared radius, the input correlation bound and scalar parameter inequalities, it constructs representatives and a plan of projections and cap tables. The same plan works for every grid query and every squared distance threshold. For any near point, either a representative is within the allowed distance or the point and the query go to a common child.
 
@@ -55,7 +65,7 @@ The theorem bounds occupied records and stored test indices by $nW(1+M K_u)$ and
 
 [`Sizes.admissible`](DetANN/Admissible.lean) discharges all these hypotheses. Lean chooses the largest $t$ with $4^{t^{100}}\le n$, then uses $2^{t^2}$ maps for every $D\le 2^t$. These choices simplify the limits. The manuscript gives another valid scale, smaller tables based on measured hit frequencies, and a faster greedy rule for representatives.
 
-The proofs use exact reals and classical finite choices. The formal theorem bounds mathematical records and tests. The manuscript supplies the cost of the rational implementations, including how to evaluate the conditional expectations without enumerating whole assignments, how to find dense groups quickly and how to bound the bit lengths. The extensions in Sections 6–8 and Appendix A are manuscript arguments.
+The preprocessing proofs use exact reals and classical finite choices. The formal theorem bounds input populations, cells and query loops. The manuscript supplies the cost of the rational implementations, including how to evaluate the conditional expectations without enumerating whole assignments, how to find dense groups quickly and how to bound the bit lengths. The extensions in Sections 6–8 and Appendix A are manuscript arguments.
 
 ## Proof map
 
@@ -79,7 +89,9 @@ The proofs use exact reals and classical finite choices. The formal theorem boun
 | Logarithmic rates and concrete parameters | [Rate](DetANN/Rate.lean), [Parameters](DetANN/Parameters.lean), [Shrink](DetANN/Shrink.lean) · `Sizes.shrink_rate`, `Sizes.discarded_small` |
 | Finite hypotheses discharged | [CapRates](DetANN/CapRates.lean), [ProjectionRates](DetANN/ProjectionRates.lean), [Admissible](DetANN/Admissible.lean) · `Sizes.admissible` |
 | Local sizes and depths | [Overhead](DetANN/Overhead.lean), [Depth](DetANN/Depth.lean) · `Sizes.local_rate`, `Sizes.scaled_cost` |
-| Asymptotic theorem | [InputScale](DetANN/InputScale.lean), [Curve](DetANN/Curve.lean), [Asymptotic](DetANN/Asymptotic.lean) · `Sizes.hamming_alrw` |
+| Abstract asymptotic theorem | [InputScale](DetANN/InputScale.lean), [Curve](DetANN/Curve.lean), [Asymptotic](DetANN/Asymptotic.lean) · `Sizes.hamming_alrw` |
+| Executable gate and tree | [Lookup](DetANN/Lookup.lean), [Packed](DetANN/Packed.lean), [Compile](DetANN/Compile.lean) · `Scale.compileGate_accept`, `Lookup.Packed.answer`, `Scale.Tree.pack_answer` |
+| Compiled index and asymptotic counts | [Charges](DetANN/Charges.lean), [Index](DetANN/Index.lean) · `Scale.Tree.cells_pack`, `Scale.Tree.ticks_pack`, `Sizes.packed_alrw` |
 
 ## Comparison with Gaussian branching
 

@@ -32,14 +32,13 @@ theorem allowance_step (l A G F C : ℕ) :
       Nat.add_le_add_right (Nat.add_le_add_right hh _) _
     _ = _ := by unfold allowance; rw [pow_succ, pow_succ]; ring
 
-theorem allowance_population (l A G F C n : ℕ) (hn : 0 < n) :
-    l+1 + (A*n) * allowance l A G (F+1) C + (G*n) * allowance l A G F (C+1) ≤
+theorem allowance_population (l A G F C n : ℕ) {init : ℕ} (hi : init ≤ n*(l+1)) :
+    init + (A*n) * allowance l A G (F+1) C + (G*n) * allowance l A G F (C+1) ≤
       n * allowance l A G (F+1) (C+1) := by
   apply le_trans _ (Nat.mul_le_mul_left n (allowance_step l A G F C))
   rw [mul_add, mul_add]
-  have h := Nat.le_mul_of_pos_left (l+1) hn
   rw [← mul_assoc n A, ← mul_assoc n G, mul_comm n A, mul_comm n G]
-  exact Nat.add_le_add_right (Nat.add_le_add_right h _) _
+  exact Nat.add_le_add_right (Nat.add_le_add_right hi _) _
 
 variable {X I : Type*} [Fintype I]
 

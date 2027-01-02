@@ -10,6 +10,7 @@ fi
 
 lake build DetANN
 lake env lean Audit.lean
+lake env lean Example.lean
 lake env leanchecker --verbose DetANN
 
 # The normal project has no dependency on another checkout.

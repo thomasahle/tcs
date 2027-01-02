@@ -45,9 +45,9 @@ theorem sphere_tree (P : X → Vec ι)
         exact ⟨.leaf a, Tree.handles_leaf P _ _ _ hs.reps.approx.le ha
           (fun b hb => small_sphere hx hg hsmall b hb a ha)⟩
       have hR : 0 < R := by linarith
-      obtain ⟨T,G,hsub,hcov,hgsub,hsmall',hdeg⟩ :=
+      obtain ⟨T,G,pivots,hsub,hcov,hgsub,hsmall',hdeg⟩ :=
         radius_children hx hR hn hg hs.slots_pos hs.reps.nonneg
-      obtain ⟨tests,rule,L,hl⟩ := s.size_split P p hs hg hx hR hsub hdeg
+      obtain ⟨tests,rule,L,plan,hl⟩ := s.size_split P p hs hg hx hR hsub hdeg
       have hr (i : RadiusSlot B (Fintype.card ι) U) :
           ∃ t : s.Tree B U ι X, t.Handles P (G i) c l (F+1) C := by
         by_cases hi : (G i).Nonempty
@@ -73,6 +73,6 @@ theorem sphere_tree (P : X → Vec ι)
         exact hF
       choose rad hrad using hr
       choose sub hsz using hd
-      exact ⟨.node tests rule rad sub, Tree.handles_node hn hsub hcov hgsub hl hrad hsz⟩
+      exact ⟨.node tests rule rad sub, Tree.handles_node hx hR pivots plan hn hsub hcov hgsub hl hrad hsz⟩
 
 end DetANN.Scale

@@ -18,19 +18,31 @@ theorem neighbors_mono {R Q : X → X → Prop} (hq : ∀ a b, R a b → Q a b)
     (s : Finset X) (x : X) : neighbors R s x ⊆ neighbors Q s x :=
   fun _ hi => mem_filter.mpr ⟨(mem_filter.mp hi).1, hq _ _ (mem_filter.mp hi).2⟩
 
+/-- An ordered history of removals. Each step records an actual pivot
+and removes exactly its current neighbourhood. The two thresholds remain
+fixed throughout the history. -/
+inductive PeelTrace (R Q : X → X → Prop) (small large : ℝ) :
+    Finset X → Finset X → Finset X → Prop
+  | stop (S : Finset X) (sparse : ∀ a ∈ S, ((neighbors R S a).card:ℝ) < large) :
+      PeelTrace R Q small large S S ∅
+  | remove {S T G : Finset X} {a : X} (ha : a ∈ S)
+      (count : small ≤ ((neighbors Q S a).card:ℝ))
+      (rest : PeelTrace R Q small large (S \ neighbors Q S a) T G) :
+      PeelTrace R Q small large S T (insert a G)
+
 /-- The tolerances are relative to the original node, even in recursive calls.
 A pivot need only pass the weaker relation at the smaller count threshold. -/
 theorem peel_aux {R Q : X → X → Prop} (hq : ∀ a b, R a b → Q a b)
     {small large : ℝ} (hsmall : 0 < small) (hle : small ≤ large)
     (S : Finset X) :
-    ∃ T G : Finset X, T ⊆ S ∧ G ⊆ S ∧
+    ∃ T G : Finset X, PeelTrace R Q small large S T G ∧ T ⊆ S ∧ G ⊆ S ∧
       (∀ a ∈ S, a ∈ T ∨ ∃ i ∈ G, Q i a) ∧
       (G.card:ℝ) * small + T.card ≤ S.card ∧
       ∀ a ∈ T, ((neighbors R T a).card:ℝ) < large := by
   induction S using Finset.strongInductionOn with
   | _ S ih =>
     by_cases h : ∀ a ∈ S, ((neighbors R S a).card:ℝ) < large
-    · exact ⟨S,∅, Subset.rfl, empty_subset _, fun a ha => Or.inl ha, by simp, h⟩
+    · exact ⟨S,∅,.stop _ h, Subset.rfl, empty_subset _, fun a ha => Or.inl ha, by simp, h⟩
     have pivot : ∃ a ∈ S, small ≤ ((neighbors Q S a).card:ℝ) := by
       push Not at h
       obtain ⟨a,ha,hh⟩ := h
@@ -42,9 +54,9 @@ theorem peel_aux {R Q : X → X → Prop} (hq : ∀ a b, R a b → Q a b)
     have hsum : (S \ B).card + B.card = S.card := card_sdiff_add_card_eq_card hB
     have hless : S \ B ⊂ S :=
       ⟨sdiff_subset, fun h => by have := card_le_card h; omega⟩
-    obtain ⟨T,G,hT,hG,cover,cap,sparse⟩ := ih _ hless
+    obtain ⟨T,G,trace,hT,hG,cover,cap,sparse⟩ := ih _ hless
     have hs : S \ B ⊆ S := sdiff_subset
-    refine ⟨T,insert a G, hT.trans hs, insert_subset ha (hG.trans hs), ?_, ?_, sparse⟩
+    refine ⟨T,insert a G,.remove ha hh trace, hT.trans hs, insert_subset ha (hG.trans hs), ?_, ?_, sparse⟩
     · intro i hi
       by_cases hbi : i ∈ B
       · exact Or.inr ⟨a, mem_insert_self _ _, (mem_filter.mp hbi).2⟩
@@ -60,16 +72,17 @@ theorem peel_aux {R Q : X → X → Prop} (hq : ∀ a b, R a b → Q a b)
 than 4/B times the original population in its stricter neighbourhood. -/
 theorem peel {R Q : X → X → Prop} (hq : ∀ a b, R a b → Q a b)
     {B : ℕ} (hB : 0 < B) (S : Finset X) (hS : S.Nonempty) :
-    ∃ T G : Finset X, T ⊆ S ∧ G ⊆ S ∧ G.card ≤ B ∧
+    ∃ T G : Finset X, PeelTrace R Q (S.card/B) (4*S.card/B) S T G ∧
+      T ⊆ S ∧ G ⊆ S ∧ G.card ≤ B ∧
       (∀ a ∈ S, a ∈ T ∨ ∃ i ∈ G, Q i a) ∧
       ∀ a ∈ T, ((neighbors R T a).card:ℝ) < 4 * (S.card:ℝ) / B := by
   have hb : (0:ℝ) < B := by exact_mod_cast hB
   have hs : (0:ℝ) < S.card := by exact_mod_cast card_pos.mpr hS
   have hd : 0 < (S.card:ℝ)/B := div_pos hs hb
-  obtain ⟨T,G,hT,hG,hc,hn,hr⟩ := peel_aux hq hd
+  obtain ⟨T,G,trace,hT,hG,hc,hn,hr⟩ := peel_aux hq hd
     (show (S.card:ℝ)/B ≤ 4 * S.card / B from
       div_le_div_of_nonneg_right (by linarith) hb.le) S
-  refine ⟨T,G,hT,hG,?_,hc,hr⟩
+  refine ⟨T,G,trace,hT,hG,?_,hc,hr⟩
   suffices (G.card:ℝ) ≤ B by exact_mod_cast this
   apply le_of_mul_le_mul_right _ hd
   rw [mul_div_cancel₀ _ hb.ne']

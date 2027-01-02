@@ -1,0 +1,18 @@
+\begin{diagram}
+\node[heading] at (7.94,5.98) {Three logarithmic scales in the formal proof};
+\foreach \x/\tag/\val/\desc/\co in {
+  2.71/{Size factor}/{\log(2G_i+1)}/{\text{divided by }t^4\to\rho_i}/mint,
+  7.94/{All radius factors}/{C\log(2A+1)}/{O(t^{13})}/lilac,
+  13.17/{All local sizes}/{\log Z}/{o(t^{100})}/mist}{
+  \fill[\co,rounded corners=3pt] (\x-2.37,2.77) rectangle ++(4.74,2.55);
+  \node[smallhead] at (\x,4.87) {\tag};
+  \node at (\x,4.09) {$\val$};
+  \node at (\x,3.3) {$\desc$};}
+\draw[flow] (2.71,2.64)--(2.71,1.67);
+\draw[axis] (7.94,2.64)--(7.94,1.67);
+\draw[axis] (13.17,2.64)--(13.17,1.67);
+\node[good] at (2.71,1.13) {Multiply by $F\sim\log n/t^4$.};
+\node[note] at (7.94,1.13) {Already summed over depth.};
+\node[note] at (13.17,1.13) {Multiply by a fixed $k$.};
+\end{diagram}
+\figcaption{Which cost sets the exponent}{On the frontier, dividing by $\log n$ gives limits $\rho_i$, zero and zero. The same estimates include $\rho_i=0$.}

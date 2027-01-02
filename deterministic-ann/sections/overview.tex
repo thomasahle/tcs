@@ -4,9 +4,9 @@ Let $P$ consist of $n$ points in $\{0,1\}^D$ and let $q$ be a query
 in the same cube. If $\HH(x,q)\le r$ for some $x\in P$, the query must
 return a member $y\in P$ with $\HH(y,q)\le cr$. A query may report
 failure outside this promise. Every returned point is verified.
-All running-time bounds below are worst-case bounds. We allow random
-access to stored words and charge for bit operations, including the
-bits in addresses.
+All running-time bounds are worst-case bounds. We charge bit operations
+with random access, including the bits in addresses. The parameter
+encoding is specified in Section~\ref{sec:encoding}.
 
 Locality-sensitive hashing~\cite{IM} and data-dependent hashing~\cite{AR}
 give ways to reduce this search to short lists. We use the tradeoff of
@@ -126,7 +126,7 @@ near pair. The second allows us to delete large filters on each map.
 The projected directions form a list of cardinality $n^{o(1)}$, even
 when the original query domain has superpolynomial size.
 
-\subsection{Uniform parameters}
+\subsection{Uniform parameters}\label{sec:encoding}
 
 The algorithms work with rational parameters. Estimates are uniform for
 $a$ in compact subintervals of $(0,1)$ and $\gamma\in[a,1/a]$.

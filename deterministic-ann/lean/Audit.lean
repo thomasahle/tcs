@@ -31,4 +31,8 @@ run_cmd do
 #print axioms DetANN.Scale.sphere_tree
 #print axioms DetANN.Scale.hamming_index
 #print axioms DetANN.Scale.HammingIndex.promised
+#print axioms DetANN.Sizes.admissible
+#print axioms DetANN.Sizes.scaled_cost
+#print axioms DetANN.Sizes.hamming_alrw
+#print axioms DetANN.Sizes.Certified.promised
 #print axioms DetANN.alrw

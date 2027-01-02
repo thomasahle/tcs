@@ -82,6 +82,49 @@ encoding or evaluating a record is treated in the manuscript.
 
 \pagefigure{budgets}
 
+\subsection*{Discharging the numerical hypotheses}
+
+The theorem \file{Sizes.hamming_alrw} in \file{Asymptotic.lean}
+requires no assumption about the data, the projection quality or the
+filter probabilities. Fix $c>1$ and nonnegative budgets satisfying
+\eqref{eq:curve}. For every pair of nonnegative integers $d,k$ and
+every $\eta>0$, for all sufficiently large $n$ and all
+$D\le(\log n)^d$, the theorem gives one tree for all queries with
+\[
+  Z^k\,\#\{\text{stored records and tests}\}\le n^{1+\eu+\eta},
+  \qquad
+  Z^k\,\#\{\text{visited records and tests}\}\le n^{\eqry+\eta}.
+\]
+Here $Z$ is the local size bound defined below.
+Theorem \file{Sizes.Certified.nearest} guarantees approximation
+to the true minimum. The corollary \file{Sizes.Certified.promised}
+handles a given radius. The parameters and the certificate are
+independent of $k$ and $\eta$. Every certified tree satisfies the bounds.
+
+Lean chooses $t$ maximal with $4^{t^{100}}\le n$, so that
+$t^{100}\le\log n\le2(t+1)^{100}$. Then $D\le2^t$ eventually.
+This is a different admissible scale from~\eqref{eq:base}. It uses
+$M=2^{t^2}$ maps and the same number as an upper bound on the
+dictionary logarithm. It retains $h=t^4$, $b=t^{32}$,
+$\delta=t^{-4}$, $t^2$ tuple positions, and $b^2$ sign repeats.
+Writing $V=2^{t+1}+b+1$ and $E=b+1024t^{12}+6h+1$, it takes
+\[
+ Z=(t+1)^{100}+V^E+2^{b^3}+M+B+T+K_{\mathrm u}+K_{\mathrm q}.
+\]
+The term $V^E$ dominates the dictionary and the individual polynomial
+expansions. The term $2^{b^3}$ counts every sign tape.
+The proof of \file{Sizes.local_rate} gives $\log Z=o(t^{100})$.
+
+The proof of \file{Sizes.admissible} checks all local scalar
+hypotheses. In particular it uses
+$\log(1+x)\le x-x^2/9$ for $0<x\le1$, obtained by applying
+$\log y\le y-1$ to $y=\sqrt{1+x}$. This suffices to make deletion
+negligible. The radius budget $C=4t^9+1$ is valid uniformly in $D$.
+The theorem \file{Sizes.scaled_cost} combines the limits of the
+two size factors with the finite recurrence.
+
+\pagefigure{scales}
+
 \subsection*{Comparison with Gaussian branching}
 
 The optional check in \file{CompareBRW.lean} imports the exponent
@@ -91,8 +134,16 @@ project's $L$ with $J$, and its normalized thresholds $A,B$ satisfy
 $JA^2=1$ and $JB^2=\gamma^2$. No Gaussian process estimate is needed
 for the deterministic construction.
 
-The implementation and bit-cost arguments, the larger-dimension
-reductions and the alternative lattice bound are mathematical
-arguments in this manuscript. The Lean project does not implement
-a running search engine or certify its machine running time.
+\subsection*{What the certificate counts}
+
+The formal proof constructs mathematical trees and reasons about
+their records, branches and tested indices. The quantitative result
+allows an arbitrary fixed polynomial in $Z$ per visited record.
+For example it accommodates inspecting all selected tapes at every
+visited node. The bounds in the paper account for time to construct
+the plan by computing conditional expectations using rational moment
+arrays. The Lean definitions of finite averages use full sample
+spaces. Their evaluation by the faster algorithms, the bit lengths,
+the extension beyond polylogarithmic dimension, and the optional
+lattice estimates remain manuscript arguments.
 \paperfigure{symbols}

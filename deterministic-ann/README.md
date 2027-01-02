@@ -18,7 +18,7 @@ The [illustrated paper](paper.pdf) has one figure on each page. The [vector draw
 
 A node removes dense groups onto smaller spheres. On the remaining points it chooses several projections by conditional expectation. For each possible near pair, some map preserves its angle. Each map also preserves enough data pairs to bound the probability of drawing an oversized cap. Deleting those caps **before** choosing the cover gives a worst-case child size. A second conditional expectation chooses the cover and limits both data replication and query branching.
 
-The method is asymptotic. The finite enumerations in the proof have very large constants. The [finite Hamming theorem](lean/DetANN/Hamming.lean) in Lean gives one tree for all queries and radii, including storage and traversal counts under explicit scalar inequalities. The [guide](lean/README.md) separates the checked results from the asymptotic and bit-cost arguments in the paper.
+The method is asymptotic. The finite enumerations in the proof have very large constants. For every polylogarithmic dimension bound, the [asymptotic Lean theorem](lean/DetANN/Asymptotic.lean) gives one tree for all queries and radii and proves the full ALRW exponents for storage and traversal counts. The [guide](lean/README.md) separates the checked theorems from the bit-cost and larger-dimension arguments in the paper.
 
 ## Reproduce the artifacts
 

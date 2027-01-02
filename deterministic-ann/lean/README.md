@@ -43,6 +43,8 @@ The corollary `Bundle.subpolynomial` takes an arbitrary dimension function $D(n)
 
 In the same file, `Ahle.gap`, `Ahle.strict`, `Ahle.at_half` and `Ahle.limit` compare the balanced exponent with the leading term $(1-cz)/(c(1-z))$ in [Ahle’s Corollary 1](https://arxiv.org/abs/1704.02054v3), where $z=r/D$. The theorem `Ahle.figure_six` checks the plotted gap of $2/21$. These checks concern the formulas in the comparison. The Las Vegas data structure and its error terms are taken from the cited paper.
 
+[Seeds](DetANN/Seeds.lean) checks the qualification on page 8. For a finite uniform seed space, `Seeds.boolean` takes three expected bounds, for construction time, storage and query time. It proves that the greedy algorithm selects at most $D+1$ seeds. Each selected seed meets six times the first two budgets and every promised query has some selected seed meeting six times its time budget. The example runs the seven-query instance in Figure 8. The selector inspects the full cost table and is independent of the efficient construction.
+
 ### One radius in arbitrary dimension
 
 [`Large.index`](DetANN/Large.lean) takes `c u r P`. Theorem `Large.index_promised` handles all finite inputs and natural radii, including the scan cases. The theorem [`Large.index_alrw`](DetANN/LargeALRW.lean) proves that for every $\eta>0$ and all sufficiently large $n$, for all $1\le r\le D$, data sets and queries,
@@ -81,7 +83,7 @@ Given its finite parameters, [Builder](DetANN/Builder.lean) performs the recursi
 
 Each stored sign row yields a digit $D+\langle s,q\rangle$ in base $2D+1$. [`Scale.compileGate_accept`](DetANN/Lookup.lean) proves that a lookup at the resulting address makes the same decision as the cap test, including live masks and zero images. Each node stores at most $MbD$ signs and $MT(2D+1)^b$ query bits. The [walk](DetANN/Packed.lean) threads a list through the children in depth-first order. [`Scale.Tree.pack_answer`](DetANN/Compile.lean) proves the same answer as the geometric specification. The [local charge](DetANN/Charges.lean) includes vacant child slots and the signs and bits of every gate.
 
-The [executable example](Example.lean) checks Figure 44. Two sign rows produce digits 5 and 3 from the query 101. Reading address $5+7\cdot 3=26$ keeps the first draw. The candidate indices are 2, 1 and 0, each at Hamming distance one. Minimization returns 0. Additional checks exercise repeated indices, an unconditional child and an empty index. Figure 48 illustrates two direct calls to `preprocess` on the one-bit cube. They force the pivot and cap branches with small toy budgets. The example verifies the candidates, answers and cell counts, also testing the guarded public interface, quadrature and parameter rounding.
+The [executable example](Example.lean) checks Figure 45. Two sign rows produce digits 5 and 3 from the query 101. Reading address $5+7\cdot 3=26$ keeps the first draw. The candidate indices are 2, 1 and 0, each at Hamming distance one. Minimization returns 0. Additional checks exercise repeated indices, an unconditional child and an empty index. Figure 49 illustrates two direct calls to `preprocess` on the one-bit cube. They force the pivot and cap branches with small toy budgets. The example verifies the candidates, answers and cell counts, also testing the guarded public interface, quadrature and parameter rounding.
 
 ## The two dimension reductions
 
@@ -91,7 +93,7 @@ The [materialized tables](DetANN/Tables.lean) return vectors with separate read 
 
 The [parity sketch](DetANN/SketchScale.lean) fixes the bucket of every coordinate by greedy minimization of a rational product objective. A test for a data difference lower-bounds its average odd count up to a cutoff. A test for each outside coordinate bounds how often it hits an odd bucket. [`Parity.Protected.promised`](DetANN/SketchDistance.lean) converts these two properties into the Hamming guarantee after accounting for the additive error. [`Parity.entries_eq`](DetANN/SketchArray.lean) counts $DT$ stored preimage entries, so one pass through the lists reads $D$ input bits per repetition. [`Large.factor_small`](DetANN/LargeRate.lean) proves the overhead of the recursive reduction is subpolynomial.
 
-[`Example.lean`](Example.lean) runs the vote from Figure 33 and checks both conditional means and all three outcomes from Figure 36. It also checks the exact assignments and rational scores for the two greedy constructors on tiny domains, as well as exact matches, zero-bit words, a radius larger than the dimension and an empty index. The toy tests exercise the building blocks separately. The asymptotic size guard selects scanning on inputs of these sizes.
+[`Example.lean`](Example.lean) runs the vote from Figure 34 and checks both conditional means and all three outcomes from Figure 37. It also checks the exact assignments and rational scores for the two greedy constructors on tiny domains, as well as exact matches, zero-bit words, a radius larger than the dimension and an empty index. The toy tests exercise the building blocks separately. The asymptotic size guard selects scanning on inputs of these sizes.
 
 ## Finite construction
 

@@ -12,11 +12,13 @@ $$
 
 The balanced exponent is $1/(2c-1)$. The proof for $D=\Theta(\log n\log\log n)$ ends in Section 5. Section 6 gives the extension to subpolynomial dimension. Sections 7 and 8 give separate bounds for arbitrary dimension, with polynomial preprocessing and a factor depending on $r$ in the search term.
 
-The [illustrated paper](paper.pdf) has one figure on each page. The [vector drawings](figures/) are part of the LaTeX source. Figures 5–7 compare Las Vegas and deterministic guarantees. See Figures 8 and 13 for the projection and deletion arguments, Figure 26 for the overlapping groups, and Figures 31 and 33 for the cyclic shifts and the vote. Figures 35–38 show how to protect differences under parity sketches. Figure 44 follows a three-bit query through the lookup table and resolves a tie. Figures 45–49 explain conditional averaging, parameter rounding, the finite guard, two toy trees and the all-radii index.
+The [illustrated paper](paper.pdf) has one figure on each page. The [vector drawings](figures/) are part of the LaTeX source. Figures 5–8 compare Las Vegas and deterministic guarantees. See Figures 9 and 14 for the projection and deletion arguments, Figure 27 for the overlapping groups, and Figures 32 and 34 for the cyclic shifts and the vote. Figures 36–39 show how to protect differences under parity sketches. Figure 45 follows a three-bit query through the lookup table and resolves a tie. Figures 46–50 explain conditional averaging, parameter rounding, the finite guard, two toy trees and the all-radii index.
 
 ## How this compares with Las Vegas hashing
 
 [Ahle’s Hamming filters](https://arxiv.org/abs/1704.02054v3) guarantee a common codeword for every near pair. His Theorem 1 has balanced exponent $1/c$ and Corollary 1 already gives $1/(2c-1)$ when $cr=D/2$. [Wei’s Theorem 4](https://arxiv.org/abs/1807.07527v1) gives the full ALRW tradeoff with Las Vegas guarantees and expected query time. This paper gives deterministic preprocessing and a worst-case bound for every query. The [comparison](sections/related.tex) includes the radius dependence, lower-order terms, the role of random permutations and an example with $D=\Theta(\log n\log\log n)$. The [Lean comparison](lean/DetANN/Benchmarks.lean) verifies the leading-exponent gap in Figure 6 and specializes our index theorem to both endpoints and the balanced point.
+
+For any fixed data set, [a greedy argument](lean/DetANN/Seeds.lean) gives at most $D+1$ seeds that jointly serve every query within the cutoffs. Directly finding them by testing all queries can take superpolynomial time. The filter tree does its deterministic selection on small projected dictionaries.
 
 ## How the construction works
 

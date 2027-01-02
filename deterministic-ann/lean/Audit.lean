@@ -71,3 +71,4 @@ run_cmd do
 #print axioms DetANN.Ahle.at_half
 #print axioms DetANN.Ahle.limit
 #print axioms DetANN.Ahle.figure_six
+#print axioms DetANN.Seeds.boolean

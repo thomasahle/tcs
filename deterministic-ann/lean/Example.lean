@@ -1,4 +1,5 @@
 import DetANN.Subpoly
+import DetANN.Seeds
 
 /-!
 Run the illustrated lookup, two one-bit constructions, rational
@@ -49,6 +50,17 @@ def repeated : Packed 3 2 1 2 (Fin 4) :=
 
 open DetANN.Rational
 
+/-- A nonzero dot product over the binary field serves the query. -/
+def parityHit (w q : Fin 8) : Bool :=
+  ((w.val &&& q.val).testBit 0 ^^ (w.val &&& q.val).testBit 1) ^^ (w.val &&& q.val).testBit 2
+
+def nonzero : Finset (Fin 8) := Finset.univ.erase 0
+def order : List (Fin 8) := [4,2,1,3,5,6,7]
+
+#guard order.all (fun w => (Seeds.missed parityHit nonzero w).card == 3)
+#guard order.all (fun q => (order.filter (fun w => parityHit w q)).length == 4)
+#guard Seeds.greedy 4 order parityHit 4 nonzero == [4,2,1]
+
 /-- Two antipodal words on the one-dimensional sphere. -/
 def tiny (i : Fin 2) (_ : Fin 1) : Bool := i.val == 1
 
@@ -94,20 +106,20 @@ def price (j i : Fin 4) : ℕ :=
 #guard Blocks.play 3 id price 2 [0,1,2,3] == 2
 #guard Blocks.votes 2 (List.finRange 4) == 8
 
-/-- Figure 36 uses positions 1, 2, 3 and buckets a, b, c.
+/-- Figure 37 uses positions 1, 2, 3 and buckets a, b, c.
 Here both are indexed from 0. Only the middle label is free. -/
-def f36 (j : Fin 3) : Bool := j != 2
-def fixed36 : Finset (Fin 1 × Fin 3) := {(0,0),(0,2)}
-def label36 (u : Fin 3) (z : Fin 1 × Fin 3) : Fin 3 :=
+def f37 (j : Fin 3) : Bool := j != 2
+def fixed37 : Finset (Fin 1 × Fin 3) := {(0,0),(0,2)}
+def label37 (u : Fin 3) (z : Fin 1 × Fin 3) : Fin 3 :=
   if z.2 = 0 then 0 else if z.2 = 2 then 1 else u
-def tests36 (s : Finset (Fin 1 × Fin 3)) (u : Fin 3) : ℚ × ℚ :=
-  (Parity.stat (fun _ => false) f36 none s (label36 u) 0,
-   Parity.stat (fun _ => false) f36 (some 2) s (label36 u) 0)
+def tests37 (s : Finset (Fin 1 × Fin 3)) (u : Fin 3) : ℚ × ℚ :=
+  (Parity.stat (fun _ => false) f37 none s (label37 u) 0,
+   Parity.stat (fun _ => false) f37 (some 2) s (label37 u) 0)
 
-#guard tests36 fixed36 0 == (1/9, -1/3)
-#guard tests36 Finset.univ 0 == (1, -1)
-#guard tests36 Finset.univ 1 == (-1/3, 1)
-#guard tests36 Finset.univ 2 == (-1/3, -1)
+#guard tests37 fixed37 0 == (1/9, -1/3)
+#guard tests37 Finset.univ 0 == (1, -1)
+#guard tests37 Finset.univ 1 == (-1/3, 1)
+#guard tests37 Finset.univ 2 == (-1/3, -1)
 
 def pair (x : Fin 2) (j : Fin 4) : Bool := x == 1 && j.val % 2 == 0
 /-- Two repetitions separate the two differing bits, and both put

@@ -142,3 +142,46 @@ bound. This gives a deterministic answer to the Hamming part of the
 second question at the ALRW exponents for $D=n^{o(1)}$.
 
 \pagefigure{quantifiers}
+
+\subsection*{What fixing several seeds already gives}\label{sec:seeds}
+
+There is a useful qualification to the preceding comparison. A short
+\emph{list} of seeds suffices for simultaneous good performance.
+Here is the elementary argument, including the cost of the stored copies.
+
+Fix the data set and let $X$ be the set of promised Boolean queries.
+Suppose preprocessing time, space and the time for each fixed query
+have expectations at most $B,S,T$, respectively, for positive integer
+budgets. Include any fresh query coins in the seed, restarting the
+same tape on each query. Assume the answer of every completed search
+is correct on the promise. Say that a seed serves $q$ if it meets
+all three cutoffs $6B,6S,6T$ on this run. For each fixed $q$,
+Markov's inequality and a union bound give
+\[
+  \Prob_\omega[\omega\text{ does not serve }q]\le
+                \tfrac16+\tfrac16+\tfrac16=\tfrac12 .
+\]
+No independence among the three costs or among queries is needed.
+
+For any remaining set $Y\subseteq X$, the expected number left
+unserved by one seed is at most $|Y|/2$. Choose a seed minimizing
+that number and discard the served queries. While $Y$ is nonempty
+the chosen seed meets both preprocessing and space cutoffs.
+After at most $D+1$ choices fewer than one query remains, since
+$|X|\le2^D$. Store the resulting copies. Run them in order for at
+most $6T$ steps each, returning the first completed answer. This
+costs at most $6(D+1)T$ search steps. A finite uniform seed space
+suffices for fair random bits read at unit cost, since a run can be
+stopped as soon as it exceeds a cutoff. Retaining fixed query tapes
+adds $O((D+1)T)$ bits, which fit the leading space bounds here.
+
+For $D=n^{o(1)}$ the overhead preserves the leading exponents.
+Applied to Wei's guarantee this already gives existence on the full
+curve. The missing computation is the selection of the seeds. At
+$D=\Theta(\log n\log\log n)$, even listing all possible queries takes
+$n^{\Theta(\log\log n)}$ time. The greedy proof uses the full table
+of costs. Our construction instead does the selection locally on
+small lists of projected directions. The finite estimate and greedy
+algorithm are verified in \file{Seeds.lean}.
+
+\pagefigure{seed-cover}

@@ -1,0 +1,30 @@
+\begin{diagram}
+\node[heading] at (8,5.08) {Serving seven queries with three seeds};
+\node[smallhead] at (1.21,4.27) {Seed};
+\node[smallhead] at (14.63,4.27) {Still waiting};
+\foreach \x/\q in {3.43/001,4.86/010,6.29/011,7.72/100,9.15/101,10.58/110,12.01/111}{
+  \node at (\x,4.27) {$\q$};
+}
+\foreach \i/\seed/\m/\k in {1/100/3/7,2/010/1/3,3/001/0/1}{
+   \pgfmathsetmacro{\y}{4.28-1.08*\i}
+   \node[fill=lilac,rounded corners=2pt,minimum width=1.65cm] at (1.21,\y) {$\seed$};
+   \foreach \j in {1,...,7}{
+      \pgfmathsetmacro{\x}{2+1.43*\j}
+      \ifnum\j>\k
+         \node[fill=mist,rounded corners=1.5pt,minimum width=1.20cm,minimum height=.80cm] at (\x,\y) {};
+         \draw[edge] (\x-.14,\y)--(\x+.14,\y);
+      \else
+         \ifnum\j>\m
+            \node[fill=mint,rounded corners=1.5pt,minimum width=1.20cm,minimum height=.80cm] at (\x,\y) {};
+            \draw[accent] (\x-.13,\y)--(\x-.03,\y-.10)--(\x+.15,\y+.13);
+         \else
+            \node[fill=sand,rounded corners=1.5pt,minimum width=1.20cm,minimum height=.80cm] at (\x,\y) {};
+            \draw[draw=ocher,line width=.9pt] (\x,\y) circle (.10);
+         \fi
+      \fi
+   }
+   \node at (14.63,\y) {$\k\ \to\ \m$};
+}
+\node[note] at (8,.15) {An open circle waits for another seed. A tick serves the query. A dash skips it.};
+\end{diagram}
+\figcaption{Greedy halving}{Take all nonzero three-bit seeds and queries. A seed serves a query if their dot product is one modulo two. Each query is served by four of the seven seeds. The three unit vectors give one possible greedy order, leaving three, one and zero queries.}

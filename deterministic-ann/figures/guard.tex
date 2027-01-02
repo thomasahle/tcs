@@ -1,0 +1,20 @@
+\begin{diagram}
+\node[heading] at (7.94,5.02) {One decision before preprocessing};
+\node[tile,minimum width=3.12cm,minimum height=1.18cm] (input) at (1.95,3.54)
+   {Read $n,D,c,\eu$\\Compute $t,A_0,G_0$};
+\node[tile,draw=iris,fill=lilac,minimum width=4.14cm,minimum height=1.18cm] (test) at (7.89,3.54)
+   {Check the finite bounds\\using rational arithmetic};
+\node[tile,draw=jade,fill=mint,minimum width=3.55cm,minimum height=1.18cm] (tree) at (13.68,3.54)
+   {Build the tree\\and its lookup tables};
+\node[tile,draw=rust,fill=peach,minimum width=4.14cm,minimum height=1.18cm] (all) at (7.89,1.15)
+   {Store the full list\\in one node};
+\node[tile,minimum width=3.55cm,minimum height=1.18cm] (query) at (13.68,1.15)
+   {Query and verify\\the closest candidate};
+\draw[axis] (input)--(test);
+\draw[flow] (test)--(tree)node[midway,above,good]{pass};
+\draw[draw=rust,->] (test)--(all)node[midway,left,bad]{fail};
+\draw[axis] (tree)--(query);
+\draw[axis] (all)--(query);
+\node[note] at (2.31,1.15) {Every sufficiently large $n$\\passes for all $D\le(\log n)^d$.};
+\end{diagram}
+\figcaption{No unknown cutoff in the program}{The guard is independent of the query. A single answer routine covers both cases. The full-list case always gives an exact nearest neighbour when the data set is nonempty.}

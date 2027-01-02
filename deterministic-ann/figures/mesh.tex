@@ -1,0 +1,21 @@
+\begin{diagram}
+\node[heading] at (7.94,5.25) {An irrational threshold from rational inputs};
+\node at (7.94,4.57) {$c=2,\quad \eu=1,\quad t=10,\qquad
+    t^2\gamma=50+\sqrt{7500}$};
+\draw[axis] (.42,3.04)--(15.54,3.04);
+\draw[accent] (.42,3.04)--(8.36,3.04);
+\foreach \x/\n in {1.13/134,3.91/135,6.69/136,9.47/137,12.25/138,15.03/139}{
+  \draw[slate] (\x,2.88)--(\x,3.2);
+  \node[below] at (\x,2.77) {$\n$};}
+\node[querypoint] at (8.36,3.04) {};
+\node[note] at (8.36,3.83) {$136.6025\ldots$};
+\draw[iris,dashed] (8.36,3.54)--(8.36,3.21);
+\node[kept] at (6.69,3.04) {};
+\node[extra] at (9.47,3.04) {};
+\foreach \x/\e/\s/\co/\inkcol in {4.05/{86^2=7396\le7500}/{Keep $136$}/mint/jade,
+11.87/{87^2=7569>7500}/{Reject $137$}/peach/rust}{
+  \fill[\co,rounded corners=3pt] (\x-3.54,.34) rectangle ++(7.08,1.51);
+  \node at (\x,1.41) {$\e$};
+  \node[smallhead,text=\inkcol] at (\x,.79) {\s};}
+\end{diagram}
+\figcaption{Finding $G_0$ with integer comparisons}{Search up to $\floor{t^2/a}$. For $i\le at^2$ the test passes immediately. Larger $i$ must satisfy $(i-at^2)^2\le\eu(1-a^2)t^4$. Here $\beta=1.36$. The scale illustrates the rounding rule only.}

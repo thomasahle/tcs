@@ -1,4 +1,4 @@
-import DetANN.Index
+import DetANN.Algorithm
 
 /-!
 Finite proofs for deterministic Hamming near neighbours.

@@ -61,19 +61,10 @@ structure HammingIndex (P : Fin n → Fin D → Bool) (c : ℝ) (l F C : ℕ)
   correct (q : Fin D → Bool) : ∃ a ∈ t.probe (embed q), t.answer P q = some a ∧
     ∀ x, (hamming (P a) q:ℝ) ≤ c * hamming (P x) q
 
-theorem hamming_tree (P : Fin n → Fin D → Bool) (hn : 0 < n)
-    (hs : s.TreeParams D 1 B l σ c) (F C : ℕ)
-    (hF : (n:ℝ)*s.shrink^F < 1) (hC : (D:ℝ) * radiusRatio s.τ ^ C < 1) :
-    ∃ t : s.Tree B 1 (Fin D) (Fin n), HammingIndex P c l F C t := by
-  let v : Fin n → Vec (Fin D) := fun x => embed (P x)
-  let p : Vec (Fin D) := fun _ => 1/2
-  have h : OnSphere v univ p (D/4) := by
-    intro x _
-    simpa [v,p] using boolean_sphere (P x)
-  have hc : s.TreeParams (Fintype.card (Fin D)) 1 B l σ c := by simpa
-  obtain ⟨t,ht⟩ := sphere_tree v hc (fun i => boolean_grid (P i)) univ p (D/4) h F C
-    (by simpa using hF) (by linarith)
-  refine ⟨t,?_,?_,?_,?_⟩
+theorem hamming_of_handles (P : Fin n → Fin D → Bool) (hn : 0 < n)
+    {F C : ℕ} {t : s.Tree B 1 (Fin D) (Fin n)}
+    (ht : t.Handles (fun i => embed (P i)) univ c l F C) : HammingIndex P c l F C t := by
+  constructor
   · simpa only [Finset.card_univ, Fintype.card_fin] using ht.construction
   · simpa using ht.storage
   · intro q
@@ -90,6 +81,20 @@ theorem hamming_tree (P : Fin n → Fin D → Bool) (hn : 0 < n)
     refine ⟨a,ha,he,fun x => ?_⟩
     obtain ⟨y,hy,hd⟩ := hu x
     exact (Nat.cast_le.mpr (hm y hy)).trans hd
+
+theorem hamming_tree (P : Fin n → Fin D → Bool) (hn : 0 < n)
+    (hs : s.TreeParams D 1 B l σ c) (F C : ℕ)
+    (hF : (n:ℝ)*s.shrink^F < 1) (hC : (D:ℝ) * radiusRatio s.τ ^ C < 1) :
+    ∃ t : s.Tree B 1 (Fin D) (Fin n), HammingIndex P c l F C t := by
+  let v : Fin n → Vec (Fin D) := fun x => embed (P x)
+  let p : Vec (Fin D) := fun _ => 1/2
+  have h : OnSphere v univ p (D/4) := by
+    intro x _
+    simpa [v,p] using boolean_sphere (P x)
+  have hc : s.TreeParams (Fintype.card (Fin D)) 1 B l σ c := by simpa
+  obtain ⟨t,ht⟩ := sphere_tree v hc (fun i => boolean_grid (P i)) univ p (D/4) h F C
+    (by simpa using hF) (by linarith)
+  exact ⟨t,hamming_of_handles P hn ht⟩
 
 /-- All grid queries in Hamming space, with both depth budgets instantiated. -/
 theorem hamming_index (P : Fin n → Fin D → Bool) (hn : 0 < n)

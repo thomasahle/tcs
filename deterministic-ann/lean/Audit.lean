@@ -39,4 +39,14 @@ run_cmd do
 #print axioms DetANN.Scale.Tree.pack_answer
 #print axioms DetANN.Sizes.packed_alrw
 #print axioms DetANN.Sizes.Indexed.promised
+#print axioms DetANN.projection_average
+#print axioms DetANN.Sizes.quadrature_cost
+#print axioms DetANN.drawScore_cast
+#print axioms DetANN.Rational.level
+#print axioms DetANN.Rational.preprocess_spec
+#print axioms DetANN.Rational.guarded
+#print axioms DetANN.Rational.eventual_ready
+#print axioms DetANN.Rational.algorithm_alrw
+#print axioms DetANN.Rational.index_alrw
+#print axioms DetANN.Rational.index_promised
 #print axioms DetANN.alrw

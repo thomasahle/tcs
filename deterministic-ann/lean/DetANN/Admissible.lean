@@ -10,65 +10,62 @@ namespace DetANN.Sizes
 
 variable {a γ c : ℝ}
 
-theorem dictionary_ok :
-    ∀ᶠ t in atTop, ∀ D ≤ high t, (↑((2*(D*1)+1)^b t:ℕ):ℝ) ≤ exp (maps t) := by
+theorem dictionary_room :
+    ∀ᶠ t in atTop, ∀ D ≤ high t, b t * (2*D+1) ≤ maps t := by
   have hr := (poly_rate (by decide : 2 ≠ 0) 32).mul
     (((Rate.const (by decide) (by norm_num : (0:ℝ) < 2)).mul
       (high_rate (by decide : 1 < 2))).add (Rate.const (by decide) zero_lt_one))
   filter_upwards [hr.lt maps_rate_two (by simp; linarith [log_two_strict])] with t hh
   intro D hD
-  have hd : (D:ℝ) ≤ high t := by exact_mod_cast hD
+  apply le_trans (Nat.mul_le_mul_left _ (show 2*D+1 ≤ 2*high t+1 by omega))
+  unfold b
+  exact_mod_cast hh.le
+
+theorem dictionary_log {D t : ℕ} (hh : b t * (2*D+1) ≤ maps t) :
+    (↑((2*(D*1)+1)^b t:ℕ):ℝ) ≤ exp (maps t) := by
+  have hd : (t:ℝ)^32 * (2*(D:ℝ)+1) ≤ maps t := by unfold b at hh; exact_mod_cast hh
   rw [mul_one, Nat.cast_pow, Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.cast_ofNat,
     ← log_le_log_iff (by positivity) (exp_pos _), log_pow, log_exp, b, Nat.cast_pow]
-  apply le_trans _ hh.le
+  apply le_trans _ hd
   exact mul_le_mul_of_nonneg_left
     (by linarith [log_le_sub_one_of_pos (by positivity : 0 < 2*(D:ℝ)+1)]) (by positivity)
 
-theorem gap_ok (ha : Target a γ) : 4 ≤ gap γ ∧ 4 ≤ gap γ * γ := by
-  have hg := ha.gamma
-  unfold gap
-  constructor
-  · exact le_add_of_nonneg_right (by positivity)
-  · rw [add_mul, div_mul_cancel₀ _ hg.ne']
-    linarith
-
 theorem reach_ok (ha : Target a γ) :
     ∀ᶠ t in atTop, 0 < reach a γ t ∧
-      (threshold t + gap γ)^2 * energy (cutoff a t) γ ≤ reach a γ t ^ 2 := by
+      (threshold t + gap (rounded γ t))^2 * energy (cutoff a t) (rounded γ t) ≤ reach a γ t ^ 2 := by
   filter_upwards [cutoff_target ha] with t ht
-  have he : 0 < energy (cutoff a t) γ := zero_lt_one.trans_le ht.energy
-  have hg : 0 < gap γ := by linarith [(gap_ok ha).1]
+  have he : 0 < energy (cutoff a t) (rounded γ t) := zero_lt_one.trans_le ht.energy
+  have hg : 0 < gap (rounded γ t) := by linarith [(gap_ok ht).1]
   have hu : 0 ≤ threshold t := by unfold threshold; positivity
   unfold reach
   exact ⟨by positivity,by rw [mul_pow,sq_sqrt he.le]⟩
 
-theorem table_budgets (a γ : ℝ) (t : ℕ) :
+theorem table_budgets {t : ℕ} (h : Target (cutoff a t) (rounded γ t)) (ht : 0 < t) :
     8 * (maps t:ℝ) ≤ (draws a γ t:ℝ) * success a γ t ∧
     4 * (draws a γ t:ℝ) * exp (-(threshold t ^ 2 / 2)) + 8*(maps t:ℝ) ≤
       degree a γ 1 t ∧
-    4 * (draws a γ t:ℝ) * exp (-((γ*threshold t)^2 / 2)) + 8*(maps t:ℝ) ≤
-      degree a γ (γ^2) t := by
-  have he : (γ*threshold t)^2/2 = γ^2 * t^4 := by
-    rw [mul_pow, mul_div_assoc, threshold_sq]
-  rw [threshold_sq, he]
-  exact ⟨(div_le_iff₀ (success_pos _ _ _)).mp (Nat.le_ceil _),
-    by simpa only [degree, one_mul] using
-      (Nat.le_ceil (4 * (draws a γ t:ℝ) * exp (-((t:ℝ)^4)) + 8*(maps t:ℝ))),
-    Nat.le_ceil _⟩
+    4 * (draws a γ t:ℝ) * exp (-((rounded γ t*threshold t)^2 / 2)) + 8*(maps t:ℝ) ≤
+      degree a γ γ t := by
+  have hk (w : ℝ) :
+      4*(draws a γ t:ℝ)*exp (-((rounded w t*threshold t)^2/2)) + 8*(maps t:ℝ)
+        ≤ degree a γ w t :=
+    (add_le_add_left (mul_le_mul_of_nonneg_left (hit_upper w ht) (by positivity)) _).trans
+      (Nat.le_ceil _)
+  exact ⟨sufficient_draws h ht,by simpa only [rounded_one ht,one_mul] using hk 1,hk γ⟩
 
 theorem table_ok (ha : Target a γ) :
     ∀ᶠ t in atTop, ∀ D ≤ high t,
       CapParams (t^64) (t^2) ((2*(D*1)+1)^b t) (draws a γ t)
-        (degree a γ 1 t) (degree a γ (γ^2) t) (threshold t) (cutoff a t) γ
-        (8*tol t) (shrink t) (gap γ) (reach a γ t) (success a γ t) (maps t) := by
-  filter_upwards [dictionary_ok,cutoff_target ha,reach_repeats ha,reach_ok ha,
+        (degree a γ 1 t) (degree a γ γ t) (threshold t) (cutoff a t) (rounded γ t)
+        (8*tol t) (shrink t) (gap (rounded γ t)) (reach a γ t) (success a γ t) (maps t) := by
+  filter_upwards [dictionary_room,cutoff_target ha,reach_repeats ha,reach_ok ha,
     live_success ha,eventually_gt_atTop (0:ℕ)] with t hd hc hr hm hp ht
   intro D hD
-  have hg := gap_ok ha
-  obtain ⟨ht₁,ht₂,ht₃⟩ := table_budgets a γ t
+  have hg := gap_ok hc
+  obtain ⟨ht₁,ht₂,ht₃⟩ := table_budgets hc ht
   exact ⟨by positivity,by positivity,by unfold threshold; positivity,
     hc.pos.le,hc.lt,hc.lo,hc.hi,mul_nonneg (by norm_num) (tol_pos ht).le,shrink_pos _,
-    hg.1,hg.2,hm.1,hm.2,hr,hp,hd D hD,by exact_mod_cast maps_pos t,ht₁,ht₂,ht₃⟩
+    hg.1,hg.2,hm.1,hm.2,hr,hp,dictionary_log (hd D hD),by exact_mod_cast maps_pos t,ht₁,ht₂,ht₃⟩
 
 theorem few_ok :
     ∀ᶠ t : ℕ in atTop, ((↑(t^2:ℕ)):ℝ)^2 * (sparse t+3*err t) ≤ shrink t ^ 2/2 := by
@@ -98,7 +95,7 @@ theorem sparse_reps : ∀ᶠ t : ℕ in atTop, (h t:ℝ)^2 * sparse t < 1 := by
   filter_upwards [he] with t ht
   simpa only [h,Nat.cast_pow] using ht
 
-theorem angular_slack {t : ℕ} (ht : 2 ≤ t) (hc : 1 < c) (a : ℝ) :
+theorem angular_slack {t : ℕ} (ht : 2 ≤ t) (hc : 1 < c) (ha : 0 ≤ a) :
     cutoff a t + 5 * tol t ≤ a - sigma t/c := by
   have ht' : (2:ℝ) ≤ t := by exact_mod_cast ht
   have hp : (0:ℝ) < t := by linarith
@@ -111,7 +108,7 @@ theorem angular_slack {t : ℕ} (ht : 2 ≤ t) (hc : 1 < c) (a : ℝ) :
   unfold cutoff
   unfold sigma at hs hh ⊢
   rw [show 4/(t:ℝ)^2 = 2*(2/(t:ℝ)^2) by ring]
-  linarith
+  linarith [rounded_le ha t]
 
 theorem reps_ok (hc : 1 < c) (a γ : ℝ) (ha : a = 1-1/c) :
     ∀ᶠ t in atTop, (parameters a γ t).RepParams (h t) (sigma t) c := by
@@ -124,7 +121,8 @@ theorem reps_ok (hc : 1 < c) (a γ : ℝ) (ha : a = 1-1/c) :
     rw [Nat.cast_pow]
     field_simp
     norm_num
-  · simpa only [ha] using angular_slack ht hc a
+  · have h₀ : 0 ≤ a := by rw [ha]; exact sub_nonneg.mpr (div_le_self zero_le_one hc.le)
+    simpa only [ha] using angular_slack ht hc h₀
 
 theorem slots_ok : ∀ᶠ t in atTop, 4 ≤ (slots t:ℝ)*sparse t*shrink t := by
   have hh := (slots_rate.mul sparse_rate).mul shrink_rate

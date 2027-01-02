@@ -135,15 +135,15 @@ theorem test_degree {A : s.Map ι} {U : Vec ι → Prop} {d : V → Vec (Fin s.b
     simpa only [branches, degree, test, hn, true_and] using hh.le
   · simp [branches, test, hn]
 
-theorem build_block [Nonempty X] {A : s.Map ι} {U : Vec ι → Prop}
+theorem block_of_greedy [Nonempty X] {A : s.Map ι} {U : Vec ι → Prop}
     {x : X → Vec ι} {d : V → Vec (Fin s.b)}
     (hs : s.Valid (Fintype.card ι) (Fintype.card V)) (hd : s.Dictionary U A d)
-    (hu : ∀ i, U (x i)) (hp : pairs (corr (images A x) s.ξ) ≤ s.sparse + 3*s.ε) :
-    ∃ t : s.Table, Greedy (s.tapeCost x A d) univ t ∧ s.Block A U x t := by
+    (hu : ∀ i, U (x i)) (hp : pairs (corr (images A x) s.ξ) ≤ s.sparse + 3*s.ε)
+    {t : s.Table} (hg : Greedy (s.tapeCost x A d) univ t) : s.Block A U x t := by
   have he := (mul_le_mul_of_nonneg_left hp (sq_nonneg (s.k:ℝ))).trans hs.few
-  obtain ⟨t,hg,hc,hl⟩ := cap_table hs.cap d hd.norm (images A x)
-    (fun _ => sqn_unit_le _) he
-  refine ⟨t,hg,?_,?_,?_,?_⟩
+  obtain ⟨hc,hl⟩ := cap_table_of_greedy hs.cap d hd.norm (images A x)
+    (fun _ => sqn_unit_le _) he t hg
+  constructor
   · intro a v hv h₁ h₂ hclose
     obtain ⟨i, hi⟩ := hd.find _ (hu a) h₁
     obtain ⟨j, hj⟩ := hd.find _ hv h₂
@@ -179,6 +179,23 @@ theorem assemble {U : Vec ι → Prop} {x : X → Vec ι} {f : s.Plan ι} {H : �
   · intro i
     exact (hb i.1).size i.2
 
+theorem level_of_built [Nonempty X] [DecidableEq ι] {U : Vec ι → Prop}
+    {x : X → Vec ι} {d : s.Map ι → V → Vec (Fin s.b)}
+    (hs : s.Valid (Fintype.card ι) (Fintype.card V))
+    (hd : ∀ A, s.Dictionary U A (d A))
+    (hx : ∀ i, sqn (x i) = 1) (hu : ∀ i, U (x i))
+    (hp : pairs (corr x s.τ) ≤ s.sparse)
+    {f : s.Plan ι} (hb : s.Built x d f) : s.Level U x f := by
+  haveI : Nonempty (Fin s.b) := ⟨⟨0,hs.dim⟩⟩
+  haveI : Nonempty (Fin s.maps) := ⟨⟨0,hs.count⟩⟩
+  have hparams : ProjectionParams (Fintype.card ι) (Fintype.card (Fin s.b))
+      (Fintype.card (Fin s.maps)) s.p s.δ s.ε := by simpa using hs.proj
+  have hf := projection_of_greedy hparams hx hb.maps
+  have hpair (i : Fin s.maps) : pairs (corr (images (s.projMap f i) x) s.ξ) ≤ s.sparse + 3*s.ε :=
+    (hf.pair_count hs.proj.tol hs.proj.small hx i hs.tol).trans (add_le_add_left hp _)
+  exact s.assemble hs hx hf (fun i =>
+    s.block_of_greedy hs (hd _) hu (hpair i) (hb.tables i))
+
 /-- Construct an entire sparse level. The only pair count assumed here is
 in the input geometry. The query domain may have arbitrary cardinality. -/
 theorem filter_level [Nonempty X] [DecidableEq ι] {U : Vec ι → Prop}
@@ -188,18 +205,13 @@ theorem filter_level [Nonempty X] [DecidableEq ι] {U : Vec ι → Prop}
     (hx : ∀ i, sqn (x i) = 1) (hu : ∀ i, U (x i))
     (hp : pairs (corr x s.τ) ≤ s.sparse) :
     ∃ f : s.Plan ι, s.Built x d f ∧ s.Level U x f := by
-  haveI : Nonempty (Fin s.b) := ⟨⟨0,hs.dim⟩⟩
-  haveI : Nonempty (Fin s.maps) := ⟨⟨0,hs.count⟩⟩
-  have hparams : ProjectionParams (Fintype.card ι) (Fintype.card (Fin s.b))
-      (Fintype.card (Fin s.maps)) s.p s.δ s.ε := by simpa using hs.proj
-  obtain ⟨b,hb,hf⟩ := projection_family hparams hx
-  let F := asMaps (Fin s.maps) (Fin s.b) ι b
-  have hpair (i : Fin s.maps) : pairs (corr (images (F i) x) s.ξ) ≤ s.sparse + 3*s.ε :=
-    (hf.pair_count hs.proj.tol hs.proj.small hx i hs.tol).trans (add_le_add_left hp _)
-  have he (i : Fin s.maps) := s.build_block hs (hd (F i)) hu (hpair i)
-  choose tapes hg hblock using he
-  let f : s.Plan ι := ⟨b,tapes⟩
-  exact ⟨f, ⟨hb,hg⟩, s.assemble hs hx hf hblock⟩
+  obtain ⟨bits,hbits⟩ := exists_greedy
+    (potential s.p s.δ s.ε x ∘ asMaps (Fin s.maps) (Fin s.b) ι) univ
+  let F := asMaps (Fin s.maps) (Fin s.b) ι bits
+  choose tapes hg using fun i => exists_greedy (s.tapeCost x (F i) (d (F i))) univ
+  let f : s.Plan ι := ⟨bits,tapes⟩
+  have hb : s.Built x d f := ⟨hbits,hg⟩
+  exact ⟨f,hb,s.level_of_built hs hd hx hu hp hb⟩
 
 end Scale
 end DetANN

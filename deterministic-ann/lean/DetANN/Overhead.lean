@@ -103,7 +103,7 @@ original data population factored out. Double the first term bounds log n under
 the eventual input scale choice. -/
 def localSize (a γ : ℝ) (t : ℕ) :=
   (t+1)^100 + base t ^ order t + 2^(b t*t^64) + maps t + slots t +
-    draws a γ t + degree a γ 1 t + degree a γ (γ^2) t
+    draws a γ t + degree a γ 1 t + degree a γ γ t
 
 theorem local_rate (ha : Target a γ) :
     Rate 100 (fun t => (localSize a γ t:ℝ)) 0 := by
@@ -113,8 +113,8 @@ theorem local_rate (ha : Target a γ) :
   have hp : 4 < 100 := by decide
   have he := (((((((h₂.nat_add expansion_rate).nat_add tapes_rate).nat_add
     (maps_rate.promote hp)).nat_add (slots_rate.promote hp)).nat_add
-    ((draws_rate ha).promote hp)).nat_add ((degree_rate ha ha.energy).promote hp)).nat_add
-      ((degree_rate ha (energy_ge_sq ha.denom γ)).promote hp))
+    ((draws_rate ha).promote hp)).nat_add ((degree_rate ha zero_le_one (by simpa using ha.energy)).promote hp)).nat_add
+      ((degree_rate ha ha.gamma.le (energy_ge_sq ha.denom γ)).promote hp))
   simpa only [max_self] using he
 
 end Sizes

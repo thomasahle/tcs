@@ -63,6 +63,8 @@ theorem population_le {P : X → Vec (Fin D)} {S : Finset X} {l w : ℕ}
   cases ha <;> simp
   omega
 
+variable [LinearOrder X]
+
 theorem cells_pack (t : s.Tree B 1 (Fin D) X) :
     t.pack.cells ≤ localCharge D B s.b s.maps s.draws * t.records := by
   induction t with
@@ -71,9 +73,9 @@ theorem cells_pack (t : s.Tree B 1 (Fin D) X) :
   | node tests rule rad sub ihr ihs =>
     rw [records, mul_add, mul_add _ (tests.card + 1), mul_sum, mul_sum, pack,
       Packed.cells.eq_def]
-    simp only [List.length_append, List.length_map, length_toList, card_univ,
-      Fintype.card_fin, Fintype.card_option, Index, Fintype.card_prod,
-      List.map_append, List.sum_append, List.map_map, sum_map_toList, Function.comp_apply]
+    simp only [List.length_append, List.length_map, length_sort, length_pairs, length_choices,
+      Fintype.card_fin,
+      List.map_append, List.sum_append, List.map_map, sum_pairs,sum_choices, Function.comp_apply]
     rw [← add_assoc]
     refine add_le_add (add_le_add ?_ (sum_le_sum (fun i _ => ihr i)))
       (sum_le_sum (fun i _ => ihs i))
@@ -91,9 +93,9 @@ theorem ticks_pack (hb : 0 < s.b) (t : s.Tree B 1 (Fin D) X) (x : Fin D → Bool
   | node tests rule rad sub ihr ihs =>
     rw [work, mul_add, mul_add _ (tests.card + 1), mul_sum, mul_sum, sum_filter,
       pack,Packed.ticks]
-    simp only [List.length_append, List.length_map, length_toList, card_univ,
-      Fintype.card_fin, Fintype.card_option, Index, Fintype.card_prod,
-      List.map_append, List.sum_append, List.map_map, sum_map_toList, Function.comp_apply,
+    simp only [List.length_append, List.length_map, length_sort, length_pairs, length_choices,
+      Fintype.card_fin,
+      List.map_append, List.sum_append, List.map_map, sum_pairs,sum_choices, Function.comp_apply,
       Label.follow, if_true, s.compileGate_accept hb]
     rw [← add_assoc]
     refine add_le_add (add_le_add (visits_local _ _ _ _ _ _) (sum_le_sum (fun i _ => ihr i))) ?_

@@ -1,4 +1,4 @@
-import DetANN.Packed
+import DetANN.Order
 
 /-!
 The walk enumerates precisely the candidate indices of the mathematical
@@ -20,33 +20,25 @@ theorem fold_emit {I X : Type*} (f : I → List X → List X) (v : I → List X)
   | nil => simp
   | cons a l ih => simp only [List.foldr_cons, hf, ih, List.flatMap_cons, List.append_assoc]
 
-theorem length_collect {I X : Type*} [Fintype I] (v : I → List X) :
-    (univ.toList.flatMap v).length = ∑ i, (v i).length := by
-  have h (l : List I) : (l.flatMap v).length = (l.map (fun i => (v i).length)).sum := by
-    induction l with
-    | nil => simp
-    | cons a l ih => simp [ih]
-  rw [h, sum_map_toList]
-
 namespace Scale.Tree
 open Lookup
 
-variable {s : Scale} {D B n : ℕ} {X : Type*}
+variable {s : Scale} {D B n : ℕ} {X : Type*} [LinearOrder X]
 
 def pack : s.Tree B 1 (Fin D) X → Packed D s.b s.maps s.draws X
   | .empty => .empty
   | .leaf i => .leaf i
   | .node tests rule rad sub =>
-    .node tests.toList (s.compileGate rule)
-      ((univ.toList.map (fun i => (Label.radius,pack (rad i)))) ++
-       (univ.toList.map (fun i => (Label.size i,pack (sub i)))))
+    .node (tests.sort (· ≤ ·)) (s.compileGate rule)
+      (((Lookup.pairs B (distCount (Fintype.card (Fin D)) 1)).map (fun i => (Label.radius,pack (rad i)))) ++
+       ((choices s.maps s.draws).map (fun i => (Label.size i,pack (sub i)))))
 
 def trace (x : Fin D → Bool) : s.Tree B 1 (Fin D) X → List X
   | .empty => []
   | .leaf i => [i]
   | .node tests rule rad sub =>
-    tests.toList ++ (univ.toList.flatMap (fun i => trace x (rad i))) ++
-      (univ.toList.flatMap (fun i => if s.enter rule (embed x) i then trace x (sub i) else []))
+    (tests.sort (· ≤ ·)) ++ ((Lookup.pairs B (distCount (Fintype.card (Fin D)) 1)).flatMap (fun i => trace x (rad i))) ++
+      ((choices s.maps s.draws).flatMap (fun i => if s.enter rule (embed x) i then trace x (sub i) else []))
 
 theorem walk_pack (hb : 0 < s.b) (t : s.Tree B 1 (Fin D) X) (x : Fin D → Bool)
     (out : List X) : t.pack.walk x out = t.trace x ++ out := by
@@ -69,7 +61,7 @@ theorem mem_trace (t : s.Tree B 1 (Fin D) X) (x : Fin D → Bool) (a : X) :
   | leaf => simp [trace,probe]
   | node tests rule rad sub ihr ihs =>
     rw [trace,mem_probe]
-    simp only [List.mem_append, List.mem_flatMap, mem_toList, mem_univ, true_and,
+    simp only [List.mem_append, List.mem_flatMap, mem_sort, mem_pairs, mem_choices, true_and,
       or_assoc, ihr]
     have he (i : Option s.Index) :
         a ∈ (if s.enter rule (embed x) i then trace x (sub i) else []) ↔
@@ -83,8 +75,8 @@ theorem length_trace (t : s.Tree B 1 (Fin D) X) (x : Fin D → Bool) :
   | empty => simp [trace,work]
   | leaf => simp [trace,work]
   | node tests rule rad sub ihr ihs =>
-    rw [trace,work,List.length_append,List.length_append, length_toList,
-      length_collect, length_collect, sum_filter]
+    rw [trace,work,List.length_append,List.length_append, length_sort,
+      length_flat, length_flat, sum_pairs, sum_choices, sum_filter]
     refine add_le_add (add_le_add (by omega) (sum_le_sum (fun i _ => ihr i))) ?_
     apply sum_le_sum
     intro i _

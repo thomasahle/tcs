@@ -12,15 +12,21 @@ $$
 
 The balanced exponent is $1/(2c-1)$. The proof for $D=\Theta(\log n\log\log n)$ ends in Section 5. Section 6 gives the extension to subpolynomial dimension. Sections 7 and 8 give separate bounds for arbitrary dimension, with polynomial preprocessing and a factor depending on $r$ in the search term.
 
-The [illustrated paper](paper.pdf) has one figure on each page. The [vector drawings](figures/) are part of the LaTeX source. See Figures 5 and 10 for the projection and deletion arguments, Figure 23 for the overlapping groups, and Figures 30 and 34 for worked examples of the two dimension reductions. Figure 40 follows a three-bit query through the lookup table and resolves a tie.
+The [illustrated paper](paper.pdf) has one figure on each page. The [vector drawings](figures/) are part of the LaTeX source. See Figures 5 and 10 for the projection and deletion arguments, Figure 23 for the overlapping groups, and Figures 30 and 34 for worked examples of the two dimension reductions. Figure 40 follows a three-bit query through the lookup table and resolves a tie. Figures 41–44 show how to compute an exact conditional average, round the parameters, check the finite hypotheses and build two toy trees.
 
 ## How the construction works
 
 A node removes dense groups onto smaller spheres. On the remaining points it chooses several projections by conditional expectation. For each possible near pair, some map preserves its angle. Each map also preserves enough data pairs to bound the probability of drawing an oversized cap. Deleting those caps **before** choosing the cover gives a worst-case child size. A second conditional expectation chooses the cover and limits both data replication and query branching.
 
-The method is asymptotic. The finite enumerations in the proof have very large constants. For every polylogarithmic dimension bound, the [asymptotic Lean theorem](lean/DetANN/Index.lean) gives one index for all queries and radii and proves the full ALRW exponents for the sum of input populations, stored cells and query loop counts.
+## What Lean checks
 
-The [query](lean/DetANN/Packed.lean) is executable given a compiled tree. It uses sign arrays and Boolean lookup tables. Lean proves it returns the same index as the geometric search, including ties. Preprocessing uses classical finite choices in Lean. The [guide](lean/README.md) separates the checked results from the efficient evaluation, bit-cost and larger-dimension arguments in the paper.
+The [executable constructor](lean/DetANN/Algorithm.lean) takes rational $c>1$, a rational space exponent $\rho_u\ge0$ and the input points. One index serves all queries and radii. Its finite guard selects exact scanning when the estimates for the tree are insufficient. The construction is asymptotic, with extremely large finite enumerations.
+
+* `Rational.index_promised` proves the requested guarantee for every finite input.
+* `Rational.index_alrw` proves the ALRW exponents for the sum of node populations, stored cells and query loop counts for every fixed polylogarithmic dimension bound. For real constants, `Rational.algorithm_alrw` takes two integer mesh indices.
+* The [query](lean/DetANN/Packed.lean) uses sign arrays and Boolean lookup tables. Lean proves it returns the same index as the geometric search, including ties.
+
+The executable preprocessor counts pairs directly. The manuscript proves the faster preprocessing bound using aggregated moments. The [guide](lean/README.md) describes the checked counts and separates them from the bit-cost and larger-dimension arguments.
 
 ## Reproduce the artifacts
 

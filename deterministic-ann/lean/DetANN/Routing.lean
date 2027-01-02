@@ -124,8 +124,9 @@ inductive SizePlan [DecidableEq ι] (U l : ℕ) (P : X → Vec ι) (p : Vec ι) 
 theorem direct_split [DecidableEq ι] {U l : ℕ} {c : ℝ}
     (P : X → Vec ι) (p : Vec ι) {S T : Finset X}
     (ht : (T.card:ℝ) ≤ s.shrink*S.card) :
-    ∃ tests rule L, s.SizePlan U l P p T tests rule L ∧ s.SizeSplit U l c P S T tests rule L := by
-  refine ⟨∅, .direct, s.directLists T, .direct, empty_subset _,by simp,?_,?_,?_,?_,?_⟩
+    s.SizePlan U l P p T ∅ .direct (s.directLists T) ∧
+      s.SizeSplit U l c P S T ∅ .direct (s.directLists T) := by
+  refine ⟨.direct, empty_subset _,by simp,?_,?_,?_,?_,?_⟩
   · intro i
     cases i <;> simp [directLists]
   · intro i
@@ -163,33 +164,25 @@ theorem sparse_of_large {U B l : ℕ} {σ c : ℝ} (P : X → Vec ι) (p : Vec �
     _ = s.sparse*(s.shrink*S.card)*B := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ht.le hs.sparse) hb.le
 
-theorem size_split [DecidableEq ι] {U B l : ℕ} {σ c R : ℝ}
-    (P : X → Vec ι) (p : Vec ι) {S T : Finset X}
-    (hs : s.TreeParams (Fintype.card ι) U B l σ c)
-    (hg : ∀ i, OnGrid U (P i)) (hx : OnSphere P S p R) (hR : 0 < R)
-    (hT : T ⊆ S)
-    (hdeg : ∀ a ∈ T, ((neighbors (AtAngle P p s.τ) T a).card:ℝ) < 4 * (S.card:ℝ) / B) :
-    ∃ tests rule L, s.SizePlan U l P p T tests rule L ∧ s.SizeSplit U l c P S T tests rule L := by
-  by_cases ht : (T.card:ℝ) ≤ s.shrink*S.card
-  · exact s.direct_split P p ht
-  have hn : 0 < (T.card:ℝ) :=
-    (mul_nonneg hs.level.cap.shrink.le (Nat.cast_nonneg _)).trans_lt (lt_of_not_ge ht)
-  have ht' : T.Nonempty := card_pos.mp (by exact_mod_cast hn)
-  haveI : Nonempty ↥T := ht'.to_subtype
-  let x (i : ↥T) := P i.val
-  let z (i : ↥T) := unit (P i.val-p)
-  have hp := s.sparse_of_large P p hs (lt_of_not_ge ht) hdeg
-  obtain ⟨f,t,hb,hf,hclean,hr⟩ := s.sphere_level p x hs.level hs.reps
-    (fun i => hg i.val) hR (fun i => hx _ (hT i.property)) hp
+theorem split_of_level {U B l : ℕ} {σ c R : ℝ} (P : X → Vec ι) (p : Vec ι)
+    {S T : Finset X} (hs : s.TreeParams (Fintype.card ι) U B l σ c)
+    (hx : OnSphere P S p R) (hR : 0 < R) (hT : T ⊆ S) (ht' : T.Nonempty)
+    {f : s.Plan ι} {t : Fin l → ↥T}
+    (hf : s.Level (directions U p) (fun i : ↥T => unit (P i.val-p)) f)
+    (hclean : clean (corr (fun i : ↥T => unit (P i.val-p)) s.τ) t) :
+    let z := fun i : ↥T => unit (P i.val-p)
+    s.SizeSplit U l c P S T (univ.image (fun i => (t i).val)) (s.cached p f z) (s.capLists T z f) := by
+  intro z
+  have hr := s.cover_remainder p (fun i : ↥T => P i.val) hs.reps hR
+    (fun i => hx _ (hT i.property)) hf hclean
   let L := s.capLists T z f
-  let tests := univ.image (fun i => (t i).val)
   have hl (i : Option s.Index) : L i ⊆ T := by
     cases i with
     | none => exact empty_subset _
     | some i => exact fromSubset_sub _ _
   have he (i : s.Index) (a : ↥T) : a.val ∈ L (some i) ↔ s.update f z a i :=
     fromSubset_mem _ a
-  refine ⟨tests,s.cached p f z,L,.caps f t hb hclean,?_,?_,hl,?_,?_,?_,?_⟩
+  refine ⟨?_,?_,hl,?_,?_,?_,?_⟩
   · intro a ha
     obtain ⟨i,_,rfl⟩ := mem_image.mp ha
     exact (t i).property
@@ -219,6 +212,26 @@ theorem size_split [DecidableEq ι] {U B l : ℕ} {σ c R : ℝ}
     rcases hr q hq r ⟨a,ha⟩ hne with ⟨j,hj⟩ | ⟨i,hi,hi'⟩
     · exact Or.inl ⟨(t j).val,mem_image.mpr ⟨j,mem_univ _,rfl⟩,hj⟩
     · exact Or.inr ⟨some i,(s.enter_cached p f z q i).mpr hi',(he i ⟨a,ha⟩).mpr hi⟩
+
+theorem size_split [DecidableEq ι] {U B l : ℕ} {σ c R : ℝ}
+    (P : X → Vec ι) (p : Vec ι) {S T : Finset X}
+    (hs : s.TreeParams (Fintype.card ι) U B l σ c)
+    (hg : ∀ i, OnGrid U (P i)) (hx : OnSphere P S p R) (hR : 0 < R)
+    (hT : T ⊆ S)
+    (hdeg : ∀ a ∈ T, ((neighbors (AtAngle P p s.τ) T a).card:ℝ) < 4 * (S.card:ℝ) / B) :
+    ∃ tests rule L, s.SizePlan U l P p T tests rule L ∧ s.SizeSplit U l c P S T tests rule L := by
+  by_cases ht : (T.card:ℝ) ≤ s.shrink*S.card
+  · exact ⟨_,_,_,s.direct_split P p ht⟩
+  have hn : 0 < (T.card:ℝ) :=
+    (mul_nonneg hs.level.cap.shrink.le (Nat.cast_nonneg _)).trans_lt (lt_of_not_ge ht)
+  have ht' : T.Nonempty := card_pos.mp (by exact_mod_cast hn)
+  haveI : Nonempty ↥T := ht'.to_subtype
+  let x (i : ↥T) := P i.val
+  let z (i : ↥T) := unit (P i.val-p)
+  have hp := s.sparse_of_large P p hs (lt_of_not_ge ht) hdeg
+  obtain ⟨f,t,hb,hf,hclean,_⟩ := s.sphere_level p x hs.level hs.reps
+    (fun i => hg i.val) hR (fun i => hx _ (hT i.property)) hp
+  exact ⟨_,_,_,.caps f t hb hclean,s.split_of_level P p hs hx hR hT ht' hf hclean⟩
 
 end Scale
 end DetANN

@@ -153,6 +153,17 @@ theorem guarantees_of_lt {x : X → Vec ι} {F : Maps M K ι}
   apply le_of_mul_le_mul_left _ (pow_pos hδ 2)
   exact hb.trans_eq (by ring)
 
+theorem projection_of_greedy
+    (params : ProjectionParams (Fintype.card ι) (Fintype.card K) (Fintype.card M) p δ ε)
+    {x : X → Vec ι} (hx : ∀ i, sqn (x i) = 1)
+    {b : Bits M K ι} (hb : Greedy (potential p δ ε x ∘ asMaps M K ι) univ b) :
+    Guarantees (asMaps M K ι b) x δ ε := by
+  let f := potential p δ ε x ∘ asMaps M K ι
+  have h : mean f = mean (potential (M := M) (K := K) p δ ε x) :=
+    mean_equiv (asMaps M K ι) _
+  exact guarantees_of_lt params (((greedy_bound hb).trans_eq h).trans_lt
+    ((potential_average params.order δ params.error hx).trans_lt params.bound))
+
 /-- All signs, including the choices across maps, come from a single greedy trace. -/
 theorem projection_family
     (params : ProjectionParams (Fintype.card ι) (Fintype.card K) (Fintype.card M) p δ ε)
@@ -161,9 +172,6 @@ theorem projection_family
       Guarantees (asMaps M K ι b) x δ ε := by
   let f := potential p δ ε x ∘ asMaps M K ι
   obtain ⟨b, hb⟩ := exists_greedy f univ
-  have h : mean f = mean (potential (M := M) (K := K) p δ ε x) :=
-    mean_equiv (asMaps M K ι) _
-  exact ⟨b, hb, guarantees_of_lt params (((greedy_bound hb).trans_eq h).trans_lt
-    ((potential_average params.order δ params.error hx).trans_lt params.bound))⟩
+  exact ⟨b,hb,projection_of_greedy params hx hb⟩
 
 end DetANN

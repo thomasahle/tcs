@@ -162,6 +162,183 @@ Theorem \file{Sizes.packed_alrw} gives
 
 \pagefigure{lookup}
 
+\subsection*{Computing a conditional average with few sign evaluations}
+
+The executable preprocessor uses only integers, rationals and finite
+lists and arrays. It can count neighbours and evaluate the penalty on
+ordered pairs directly. Even with polynomial preprocessing time, it
+cannot afford to try all assignments to the $m=M b D$ projection signs.
+Here is the alternate evaluation in \file{Quadrature.lean}.
+
+Say a function on bits has \emph{order at most $d$} if it is a sum
+of terms each reading at most $d$ bits. Write $f_0,f_1$ for restrictions
+of $f$ obtained by fixing one bit. Define a linear rule $Q_d(f)$ by
+evaluating at zero if there are no bits left or $d=0$, and otherwise by
+\[
+ Q_d(f)=Q_d(f_0)+\half\bigl(Q_{d-1}(f_1)-Q_{d-1}(f_0)\bigr).
+\]
+This gives the exact uniform mean for functions of order at most $d$.
+Indeed $f_0$ retains the order bound, and the difference $f_1-f_0$ has
+order at most $d-1$. Every term independent of the bit cancels.
+Linearity and induction on the number of bits finish the proof. Only
+the difference needs the lower order bound. The two calls inside the
+parentheses can each have an error.
+
+The number of leaves satisfies $N(m,d)=N(m-1,d)+2N(m-1,d-1)$ with
+both boundary values one. Thus $N(m,d)=\sum_{j=0}^d 2^j\binom mj
+\le(2m+1)^d$. Freezing bits does not raise the order. The tensor
+penalty uses at most eight signs per term. The $2p$-th power of a
+bilinear error uses at most $4p$. Hence $d=\max(8,4p)$ suffices for
+each conditional trial. The theorem \file{Sizes.quadrature_cost}
+bounds its leaf count by $Z$. For the subsequent choice of cap tapes,
+\file{drawScore_cast} evaluates the objective by products of
+single-tape averages over the remaining draw positions.
+
+For a node of population $m_0$, the direct variant needs at most
+$m_0^2 Z^{O(1)}$ arithmetic operations in an array implementation.
+One evaluation sums the tensor over $D^4$ entries and the penalty
+over $M m_0^2$ pairs with map labels. The tensor reference averages
+have order four. A cap trial loops over at most $Z^2$ ordered keys,
+$T$ slots, and $2^{b^3}$ single tapes, scanning at most $m_0$ points
+to test liveness. Direct peeling needs at most $B+1$ rounds of
+pair counting. Summing uses $\sum_v |S_v|^2\le n w$. Section~\ref{sec:tree}
+bounds the bit lengths. Each additional halving in the quadrature
+costs one denominator bit and there are at most $m$ along a path.
+
+\pagefigure{quadrature}
+
+\subsection*{Computing the scalar parameters}
+
+Given the approximation factor $c$ and the space exponent $\eu$, take
+$\gamma=\min(a+\sqrt{\eu}\sqrt{1-a^2},1/a)$ as in the proof of the
+tradeoff. The two integers needed at scale $t$ are
+\[
+ A_0=\floor{a t^2},\qquad G_0=\floor{\gamma t^2}.
+\]
+For rational $c,\eu$ the second floor is computed by bounded search
+and a sign test followed by squaring (Figure~\ref{fig:mesh}). Set
+$\alpha=(A_0-4)/t^2$ and $\beta=G_0/t^2$ on the same mesh. Then
+$0<\alpha<1$ eventually, $\alpha\le\beta$ and $\alpha\beta\le1$.
+These comparisons still hold at both endpoints. Define
+\[
+ E_t=\frac{1+\beta^2-2\alpha\beta}{1-\alpha^2},\quad
+ C_t=4+4/\beta,\quad
+ L_t=E_t\bigl(t^4+(2C_t+8)t^2+C_t^2+4C_t+2\bigr).
+\]
+With $s=1+1/t$, the draw count and degree limits are
+\[
+ T=\ceil{16M s^{(t+1)\ceil{L_t}}},\qquad
+ K(W)=\ceil{4T s^{-tW^2}+8M},\quad
+ K_{\rm u}=K(t^2),\quad K_{\rm q}=K(G_0).
+\]
+Indeed, for $R=(\sqrt{2}\,t^2+C_t)\sqrt{E_t}$, expansion gives
+$R^2/2+4R+2\le L_t$, using $E_t\ge1$ and $\sqrt2\le2$.
+Since $t\log s\le1\le(t+1)\log s$, the sample count rounds up the
+required joint cost, and $s^{-tW^2}\ge\exp(-W^2)$ rounds up each
+one-sided bound. Theorem \file{Sizes.budget_lim} gives $L_t/t^4\to J$.
+The limiting log degrees divided by $t^4$ are $J-1$ and $J-\gamma^2$.
+
+For example, the query exponent in the degree formula follows from
+\[
+  \frac{\log T-tG_0^2\log s}{t^4}
+    =\frac{\log T}{t^4}-(t\log s)\beta^2
+    \longrightarrow J-\gamma^2.
+\]
+At $\gamma=1/a$ this limit vanishes. The additive $8M$ and the
+ceiling still leave $\log K_{\rm q}=o(t^4)$ because
+$\log M=t^2\log2$. The same reasoning with $W=t^2$ works at the
+near-linear space endpoint.
+
+\pagefigure{mesh}
+
+\subsection*{A finite test for when to build the tree}
+
+The function \file{Rational.index} checks sufficient conditions before
+it constructs a single cap. It can therefore return a correct answer
+even for the small inputs excluded by an asymptotic statement.
+In particular, it checks $t\ge2$, $D\le2^t$, the angular inequalities
+and the two bounds
+\[
+ b(2D+1)\le M,\qquad L_t/t^4+10\le t/9.
+\]
+The first implies $\log((2D+1)^b)\le M$. The second gives
+$R^4\le4t^{64}$ and pays for deletion. To see the latter, let $\Delta$
+be the upper bound on the mass lost to deletion from the tuple argument,
+with tuple size $t^2$ and projected correlation tolerance $8/t^4$.
+In this notation
+\[
+ \Delta=2\lambda^{-t^2}\exp\left(-\frac{t^6}{1+8/t^2}\right),
+ \qquad \lambda=(1+1/t)^{-t^5}.
+\]
+The logarithm bound from page~\pageref{fig:scales} gives
+$-\log\lambda\le t^4(1-1/(9t))$. Combining it with
+$(1+8/t^2)^{-1}\ge1-8/t^2$ yields
+\[
+ \frac{\log\Delta}{t^4}
+ \le\frac{\log2}{t^4}+8-\frac t9
+ \le-\frac{L_t+\log2}{t^4}.
+\]
+Thus at least half the lower estimate $\exp(-R^2/2-4R-2)$ survives.
+The remaining checks concern the rational projection, sparsity and
+peeling inequalities. In the sign moment estimate one may replace
+$4\exp(1/2)$ by $8$.
+
+Theorem \file{Rational.guarded} proves that every passing input meets
+the finite hypotheses. Theorem \file{Rational.eventual_ready} proves
+that all $D\le2^t$ pass eventually for fixed target constants. The
+algorithm can stop recursion after $n+1+4t^9+1$ calls along a path.
+Indeed $-\log\lambda\ge1$ for $t\ge2$, so $F\le n+1$. The analysis
+still charges only the certified depths $F,C$.
+For a failed check the index stores all input indices in one test
+list. This case has no effect on the limiting exponents. The bounds
+are asymptotic. Even $t=2$ would require $n\ge4^{2^{100}}$, so the
+examples below exercise the recursion with small budgets directly.
+
+\pagefigure{guard}
+
+\subsection*{Following the executable builder}
+
+At the root, a word $x$ is at squared distance $D/4$ from the
+constant vector $p=(1/2,\ldots,1/2)$. In each region the procedure
+keeps the original indices, its rational centre and its squared radius.
+It takes the least eligible pivot until no dense neighbourhood
+remains. Radius children are indexed by the pivot slot and the integer
+distance from the pivot. The centre update uses only the old squared
+radius and that distance.
+
+If the residual fits, one direct edge suffices. Otherwise the algorithm
+picks the representatives, chooses the projection bits, and selects
+a list of tapes for each map. To compare normalized vectors $x,y$
+against a nonnegative cutoff $w$, it checks
+\[
+  \ip{x}{y}\ge0,\qquad
+  \ip{x}{y}^2\ge w^2\norm{x}^2\norm{y}^2
+\]
+when both vectors are nonzero. A normalized zero vector is interpreted
+as zero. Lookup addresses with zero projected displacement are rejected.
+All required squared cutoffs are rational. Each chosen matrix and tape
+is stored as a bit array while forming the child lists and gates.
+
+Theorem \file{Rational.preprocess_spec} identifies the result with a
+compiled tree satisfying the geometric certificate. Theorems
+\file{Rational.index_promised} and \file{Rational.index_alrw} prove the
+promised answer on every finite input and the preceding asymptotic
+counts for the executable index with rational $c,\eu$.
+For general real tradeoff constants, \file{Rational.algorithm_alrw}
+specifies the same guarantees asymptotically given $A_0,G_0$.
+There is no need to supply a query exponent, enumeration order,
+precomputed table or random seed.
+
+In Figure~\ref{fig:onebit}, the one-bit cube has five possible
+radius slots per pivot in the coarse allocation. There are also
+three size slots, one direct and two cap slots. The left tree uses
+$1+4(10+3)+2=55$ cells. On the right each singleton subtree takes
+$1+4(5+3)+1=34$ cells. The root has one header, one test, one sign,
+six table bits and eight slots at four cells each. This gives
+$41+2\cdot34=109$ cells. The regression checks both totals.
+
+\pagefigure{onebit}
+
 \subsection*{Comparison with Gaussian branching}
 
 The optional check in \file{CompareBRW.lean} imports the exponent
@@ -173,13 +350,12 @@ for the deterministic construction.
 
 \subsection*{Scope of the cost model}
 
-The checked loop and cell counts allow an additional fixed polynomial
-in $Z$ to pay for integer arithmetic and indexing. The formal proof
-of preprocessing records the minimizing choices and the total size
-of the input lists. The Lean definitions of finite averages use full
-sample spaces. The fast evaluation of those averages by rational
-moment arrays, bit lengths, the extension beyond polylogarithmic
-dimension and the optional lattice estimates remain manuscript
-arguments. The finite query in \file{Packed.lean} is executable given
-the compiled index. The preprocessing proof uses classical choices.
+The checked counts allow an additional fixed polynomial in $Z$.
+They bound the total input population, compiled storage and query
+loops. Both preprocessing and search are executable in Lean. The
+preprocessor counts pairs directly, giving the polynomial-time
+variant. Section~\ref{sec:tree} obtains the stronger preprocessing
+bound by aggregating moments and using a faster density test. That
+time analysis, the bit lengths, the dimension extensions and the
+optional lattice estimates remain manuscript arguments.
 \paperfigure{symbols}

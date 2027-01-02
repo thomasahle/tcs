@@ -54,7 +54,7 @@ structure CapParams (J k H T ku kq : ℕ) (u a γ ξ r C M p L : ℝ) : Prop whe
 
 abbrev Tape (j : ℕ) (ι : Type*) := Fin j → ι → Bool
 
-theorem cap_table [DecidableEq ι] [Nonempty X]
+theorem cap_table_of_greedy [DecidableEq ι] [Nonempty X]
     {j k T ku kq : ℕ} {u a γ ξ r C M p L : ℝ}
     (params : CapParams j k (Fintype.card V) T ku kq u a γ ξ r C M p L)
     (d : V → Vec ι) (hd : ∀ i, sqn (d i) = 1)
@@ -63,10 +63,10 @@ theorem cap_table [DecidableEq ι] [Nonempty X]
     let A := fun i => liveHit (centre (J := Fin j)) x u r (d i) u
     let B := fun i => liveHit (centre (J := Fin j)) x u r (d i) (γ*u)
     let R := fun i l => a ≤ ip (d i) (d l)
-    ∃ s : Fin T → Tape j ι, Greedy (objective A B R ku kq) univ s ∧
+    ∀ s : Fin T → Tape j ι, Greedy (objective A B R ku kq) univ s →
       Selected A B R ku kq s ∧
       ∀ l, mass (fun i => liveHit centre x u r (x i) u (s l)) ≤ r := by
-  intro A B R
+  intro A B R s hgreedy
   let G : Tape j ι → Vec ι := centre
   haveI : Nonempty (Fin j) := ⟨⟨0, params.copies⟩⟩
   haveI : Nonempty (Fin k) := ⟨⟨0, params.tuple⟩⟩
@@ -88,11 +88,28 @@ theorem cap_table [DecidableEq ι] [Nonempty X]
       nlinarith [params.radius]
     linarith [params.success]
   have hγ : 0 ≤ γ := params.corr_nonneg.trans params.ratio_lo
-  obtain ⟨s, hgreedy, hsel⟩ := select (T := Fin T) A B R ku kq hp hj
+  have hm := objective_mean (T := Fin T) A B R ku kq hp hj
     (fun i => live_upper hg x u r (hd i) params.u_pos.le)
     (fun i => live_upper hg x u r (hd i) (mul_nonneg hγ params.u_pos.le))
-    (by simpa using budget_lt params.log_card params.log_one hp (exp_pos _).le (exp_pos _).le
-          params.draws params.updates params.queries)
-  exact ⟨s, hgreedy, hsel, fun l => survivor_load G x u params.shrink.le (s l)⟩
+  refine ⟨selected_of_lt (((greedy_bound hgreedy).trans hm).trans_lt ?_),
+    fun l => survivor_load G x u params.shrink.le (s l)⟩
+  simpa using budget_lt params.log_card params.log_one hp (exp_pos _).le (exp_pos _).le
+    params.draws params.updates params.queries
+
+theorem cap_table [DecidableEq ι] [Nonempty X]
+    {j k T ku kq : ℕ} {u a γ ξ r C M p L : ℝ}
+    (params : CapParams j k (Fintype.card V) T ku kq u a γ ξ r C M p L)
+    (d : V → Vec ι) (hd : ∀ i, sqn (d i) = 1)
+    (x : X → Vec ι) (hx : ∀ i, sqn (x i) ≤ 1)
+    (hs : (k:ℝ)^2 * pairs (corr x ξ) ≤ r^2/2) :
+    let A := fun i => liveHit (centre (J := Fin j)) x u r (d i) u
+    let B := fun i => liveHit (centre (J := Fin j)) x u r (d i) (γ*u)
+    let R := fun i l => a ≤ ip (d i) (d l)
+    ∃ s : Fin T → Tape j ι, Greedy (objective A B R ku kq) univ s ∧
+      Selected A B R ku kq s ∧
+      ∀ l, mass (fun i => liveHit centre x u r (x i) u (s l)) ≤ r := by
+  intro A B R
+  obtain ⟨s,hg⟩ := exists_greedy (objective (T := Fin T) A B R ku kq) univ
+  exact ⟨s,hg,cap_table_of_greedy params d hd x hx hs s hg⟩
 
 end DetANN

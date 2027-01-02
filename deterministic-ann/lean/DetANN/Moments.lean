@@ -52,7 +52,16 @@ theorem diff_even (a b : ℝ) (n : ℕ) :
   rw [div_le_iff₀ (by positivity)] at h
   exact h.trans_eq (by ring)
 
-def momentC := 4 * exp (1/2)
+/-- A rational upper bound on the sign-sum moment constant, so the
+projection hypotheses can be tested using only finite arithmetic. -/
+def momentC : ℝ := 8
+
+theorem momentC_ge : 4 * exp (1/2) ≤ momentC := by
+  have hh := add_one_le_exp (-(1/2:ℝ))
+  rw [exp_neg,le_inv_comm₀ (by norm_num) (exp_pos _)] at hh
+  unfold momentC
+  norm_num at hh
+  linarith
 
 theorem momentC_pos : 0 < momentC := by unfold momentC; positivity
 
@@ -103,9 +112,11 @@ theorem sign_moment [DecidableEq ι] {p : ℕ} (hp : 0 < p) (v : Vec ι) :
   apply le_trans (mul_le_mul_of_nonneg_right hfac (exp_pos _).le)
   rw [hsq, hr, show (p:ℝ)/2 = (p:ℝ)*(1/2) by ring, exp_nat_mul,
     pow_mul ((2:ℝ)*p), ← mul_pow, ← mul_pow]
-  apply le_of_eq
+  refine le_trans (le_of_eq ?_) (pow_le_pow_left₀ (by positivity)
+    (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right momentC_ge hp0.le) hv0.le)
+      (by positivity)) p)
   congr 1
-  unfold momentC
   field_simp
   ring
 

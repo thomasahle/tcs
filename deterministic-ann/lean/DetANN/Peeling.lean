@@ -35,14 +35,11 @@ A pivot need only pass the weaker relation at the smaller count threshold. -/
 theorem peel_aux {R Q : X → X → Prop} (hq : ∀ a b, R a b → Q a b)
     {small large : ℝ} (hsmall : 0 < small) (hle : small ≤ large)
     (S : Finset X) :
-    ∃ T G : Finset X, PeelTrace R Q small large S T G ∧ T ⊆ S ∧ G ⊆ S ∧
-      (∀ a ∈ S, a ∈ T ∨ ∃ i ∈ G, Q i a) ∧
-      (G.card:ℝ) * small + T.card ≤ S.card ∧
-      ∀ a ∈ T, ((neighbors R T a).card:ℝ) < large := by
+    ∃ T G : Finset X, PeelTrace R Q small large S T G := by
   induction S using Finset.strongInductionOn with
   | _ S ih =>
     by_cases h : ∀ a ∈ S, ((neighbors R S a).card:ℝ) < large
-    · exact ⟨S,∅,.stop _ h, Subset.rfl, empty_subset _, fun a ha => Or.inl ha, by simp, h⟩
+    · exact ⟨S,∅,.stop _ h⟩
     have pivot : ∃ a ∈ S, small ≤ ((neighbors Q S a).card:ℝ) := by
       push Not at h
       obtain ⟨a,ha,hh⟩ := h
@@ -54,9 +51,24 @@ theorem peel_aux {R Q : X → X → Prop} (hq : ∀ a b, R a b → Q a b)
     have hsum : (S \ B).card + B.card = S.card := card_sdiff_add_card_eq_card hB
     have hless : S \ B ⊂ S :=
       ⟨sdiff_subset, fun h => by have := card_le_card h; omega⟩
-    obtain ⟨T,G,trace,hT,hG,cover,cap,sparse⟩ := ih _ hless
+    obtain ⟨T,G,trace⟩ := ih _ hless
+    exact ⟨T,insert a G,.remove ha hh trace⟩
+
+theorem PeelTrace.summary {R Q : X → X → Prop} {small large : ℝ} (hsmall : 0 < small)
+    {S T G : Finset X} (ht : PeelTrace R Q small large S T G) :
+    T ⊆ S ∧ G ⊆ S ∧
+      (∀ a ∈ S, a ∈ T ∨ ∃ i ∈ G, Q i a) ∧
+      (G.card:ℝ) * small + T.card ≤ S.card ∧
+      ∀ a ∈ T, ((neighbors R T a).card:ℝ) < large := by
+  induction ht with
+  | stop S h => exact ⟨Subset.rfl, empty_subset _, fun a ha => Or.inl ha, by simp, h⟩
+  | @remove S T G a ha hh trace ih =>
+    obtain ⟨hT,hG,cover,cap,sparse⟩ := ih
+    let B := neighbors Q S a
+    have hB : B ⊆ S := filter_subset _ _
+    have hsum : (S \ B).card + B.card = S.card := card_sdiff_add_card_eq_card hB
     have hs : S \ B ⊆ S := sdiff_subset
-    refine ⟨T,insert a G,.remove ha hh trace, hT.trans hs, insert_subset ha (hG.trans hs), ?_, ?_, sparse⟩
+    refine ⟨hT.trans hs, insert_subset ha (hG.trans hs), ?_, ?_, sparse⟩
     · intro i hi
       by_cases hbi : i ∈ B
       · exact Or.inr ⟨a, mem_insert_self _ _, (mem_filter.mp hbi).2⟩
@@ -67,6 +79,22 @@ theorem peel_aux {R Q : X → X → Prop} (hq : ∀ a b, R a b → Q a b)
       have he : ((S \ B).card:ℝ) + B.card = S.card := by exact_mod_cast hsum
       change small ≤ (B.card:ℝ) at hh
       linarith [mul_le_mul_of_nonneg_right hcard hsmall.le]
+
+theorem PeelTrace.bound {R Q : X → X → Prop} {B : ℕ} (hB : 0 < B)
+    {S T G : Finset X} (hS : S.Nonempty)
+    (trace : PeelTrace R Q (S.card/B) (4*S.card/B) S T G) :
+    T ⊆ S ∧ G ⊆ S ∧ G.card ≤ B ∧
+      (∀ a ∈ S, a ∈ T ∨ ∃ i ∈ G, Q i a) ∧
+      ∀ a ∈ T, ((neighbors R T a).card:ℝ) < 4 * (S.card:ℝ) / B := by
+  have hb : (0:ℝ) < B := by exact_mod_cast hB
+  have hs : (0:ℝ) < S.card := by exact_mod_cast card_pos.mpr hS
+  have hd : 0 < (S.card:ℝ)/B := div_pos hs hb
+  obtain ⟨hT,hG,hc,hn,hr⟩ := trace.summary hd
+  refine ⟨hT,hG,?_,hc,hr⟩
+  suffices (G.card:ℝ) ≤ B by exact_mod_cast this
+  apply le_of_mul_le_mul_right _ hd
+  rw [mul_div_cancel₀ _ hb.ne']
+  linarith [Nat.cast_nonneg (α := ℝ) T.card]
 
 /-- At most B centres, each covering one cap. Any residual point has fewer
 than 4/B times the original population in its stricter neighbourhood. -/
@@ -79,14 +107,10 @@ theorem peel {R Q : X → X → Prop} (hq : ∀ a b, R a b → Q a b)
   have hb : (0:ℝ) < B := by exact_mod_cast hB
   have hs : (0:ℝ) < S.card := by exact_mod_cast card_pos.mpr hS
   have hd : 0 < (S.card:ℝ)/B := div_pos hs hb
-  obtain ⟨T,G,trace,hT,hG,hc,hn,hr⟩ := peel_aux hq hd
+  obtain ⟨T,G,trace⟩ := peel_aux hq hd
     (show (S.card:ℝ)/B ≤ 4 * S.card / B from
       div_le_div_of_nonneg_right (by linarith) hb.le) S
-  refine ⟨T,G,trace,hT,hG,?_,hc,hr⟩
-  suffices (G.card:ℝ) ≤ B by exact_mod_cast this
-  apply le_of_mul_le_mul_right _ hd
-  rw [mul_div_cancel₀ _ hb.ne']
-  linarith [Nat.cast_nonneg (α := ℝ) T.card]
+  exact ⟨T,G,trace,trace.bound hB hS⟩
 
 /-- Totalize a short finite list into B optional slots without requiring
 a default element of the ambient type. -/

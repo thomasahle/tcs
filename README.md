@@ -10,3 +10,7 @@ The results include:
 - ANN for arbitrary norms with `O(loglogd)` approximation. (Previous best was `O(logd)`.)
 - Polynomial multiplication chains of even length with `n/2` multiplications and polynomial inverses.
 - More to come...
+
+Inspired by similar drops by:
+- Or Zamir: https://x.com/OREAXEAX/status/2132849913381912586?s=20
+- Ilya Raz: https://github.com/ilyaraz/tcs

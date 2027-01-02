@@ -8,4 +8,5 @@ The results include:
 - Generalizing Supermajority LSF to the arbitrary distributions, with sharp data-dependent lower bounds. (With Jakob Knudsen)
 - Deterministic ALRW
 - ANN for arbitrary norms with `O(loglogd)` approximation. (Previous best was `O(logd)`.)
+- Polynomial multiplication chains of even length with `n/2` multiplications and polynomial inverses.
 - More to come...

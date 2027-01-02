@@ -1,0 +1,130 @@
+\section*{Related work}
+\addcontentsline{toc}{section}{Related work}
+\label{sec:related}
+
+\subsection*{What Las Vegas hashing guarantees}
+
+Fix the data set and a query with a near neighbour. In the classical
+construction of Indyk and Motwani~\cite{IM}, a near pair can miss all
+the sampled tables. Repetition makes this unlikely. A Las Vegas structure
+guarantees an acceptable answer. Its running time can still depend on
+random choices. Two different parts of a hashing proof account for this
+distinction. A covering property ensures a common bucket, and a bound
+on collisions with far points controls the cost of scanning buckets.
+
+Pagh's CoveringLSH~\cite{Pagh} makes the covering property explicit in
+Hamming space. In the basic construction, label the $D$ positions by
+vectors in $\mathbb F_2^{r+1}$. Each nonzero vector $v$ gives a mask
+retaining positions whose label has dot product one with $v$. For any
+set of at most $r$ errors, some nonzero $v$ is orthogonal to all their
+labels. The corresponding mask hides every error. This works for
+\emph{every} labelling. Random labels control how often a fixed far
+pair also agrees. A degenerate labelling illustrates the difference.
+If every label is zero, every pair agrees under every mask.
+
+\subsection*{Ahle's pair covers and splitters}
+
+Ahle~\cite{Ahle} uses filters indexed by codewords. His Lemma~1
+provides a decoder $x\mapsto C(x)$ such that $C(x)\cap C(y)\ne\varnothing$
+for every near pair. The decoder only needs to list enough nearby
+codewords for that guarantee. Splitters distribute a pair's differences
+across smaller blocks so that local covers can be combined by tensoring.
+Even the small covering problem can be solved deterministically by
+greedy set cover.
+
+The analysis of far collisions has a different role for randomness.
+For instance, Lemma~4 of~\cite{Ahle} randomly permutes the coordinates
+and partitions them into equal blocks. For \emph{every} permutation,
+some block has at most the average number of errors of a given near
+pair. Randomness bounds the probability that a given far pair also
+looks near in a particular block. Lemma~3 uses bucket parities before
+partitioning to treat small radii. These two reductions motivate the
+separate guarantees we seek for data and queries.
+
+\pagefigure{block-example}
+
+\subsection*{Comparison with Ahle's Hamming bounds}
+
+Write $z=r/D$ and suppress terms $o(1)$ in
+exponents. In the range $0<cr\le D/2$, Ahle's Theorem~1 gives
+expected query time $Dn^{1/c+o(1)}$ and space
+$Dn+n^{1+1/c+o(1)}$. Corollary~1 gives the stronger balanced exponent
+\[
+  \rho_{\rm A}(z)=\frac{1-cz}{c(1-z)}
+  \qquad\text{for }z=\Omega((\log n)^{-1/6}).
+\]
+Here and below the numbering refers to the full version of~\cite{Ahle}.
+At $z=1/(2c)$ this already gives $1/(2c-1)$.
+The comparison with the balanced choice in Theorem~\ref{thm:main}
+has a simple exact form for the leading terms,
+\[
+ \rho_{\rm A}(z)-\frac1{2c-1}
+    =\frac{(c-1)(1-2cz)}{c(1-z)(2c-1)} .
+\]
+Thus the gap vanishes at $cr=D/2$ and is positive below it.
+The two guarantees also differ in how the query cost is measured.
+Our tree bounds the work of every query after deterministic preprocessing.
+
+\paragraph{Example.}
+Take $D=\Theta(\log n\log\log n)$ and $r=\Theta(\log n)$.
+Then $z=\Theta(1/\log\log n)$ falls within Corollary~1, yet
+$\rho_{\rm A}(z)$ tends to $1/c$. At $c=2$, the leading bounds
+in this regime are
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+ \toprule
+  &Space&Query\\
+ \midrule
+ Ahle, Las Vegas& $n^{3/2+o(1)}$&$n^{1/2+o(1)}$ in expectation\\
+ Theorem~\ref{thm:main}, balanced&$n^{4/3+o(1)}$&$n^{1/3+o(1)}$ worst case\\
+ \bottomrule
+\end{tabular}
+\end{center}
+The dimension factor is absorbed here. Outside subpolynomial dimension
+we keep it visible in Theorem~\ref{thm:large}. In particular that theorem
+pays a factor of $r$ in the search term, which can be polynomial.
+
+\pagefigure{ahle-curve}
+
+\subsection*{Data dependence and the full tradeoff}
+
+Andoni and Razenshteyn~\cite{AR} use data-dependent partitions to
+improve the exponent for worst-case inputs. Andoni, Laarhoven,
+Razenshteyn and Waingarten~\cite[Theorem~1.1]{ALRW} give a randomized
+space--query tradeoff. Their Euclidean approximation factor is
+$\sqrt c$ for Boolean vectors, since squared distance is Hamming
+distance. Substitution gives~\eqref{eq:curve}. Their list-of-points
+lower bound~\cite[Theorem~1.6]{ALRW} has model restrictions. We
+use the curve as an upper-bound benchmark.
+
+Ahle asks two separate questions in the conclusion of~\cite{Ahle}.
+Can one obtain data-dependent exponents with Las Vegas guarantees?
+Can one dispense with randomness altogether? Wei~\cite[Theorem~4]{Wei}
+addresses the former, using Las Vegas spherical filters in the ALRW
+construction. Taking $p=1$ in that theorem and restricting to Boolean
+vectors gives precisely~\eqref{eq:curve}, with expected query time
+$\widetilde O(Dn^{\eqry+o(1)})$ and space
+$\widetilde O(Dn^{1+\eu+o(1)})$. In particular the full balanced
+and asymmetric range already has a Las Vegas guarantee.
+
+The distinction for the second question is the order of quantifiers.
+Let $W(P,q;\omega)$ denote the work using random choices $\omega$.
+Even when all choices give correct answers, the estimate
+\[
+ \sup_q \mathbb E_\omega W(P,q;\omega)\le B
+\]
+alone need not supply a single choice with $\sup_q W(P,q;\omega)\le B$.
+Finding a suitable choice efficiently is a further requirement.
+Earlier deterministic results include Indyk's $(3+\epsilon)$
+approximation with polynomial space for fixed $\epsilon>0$~\cite{Indyk}.
+
+\paragraph{What changes in the construction.}
+We retain the idea of a finite pair cover. We choose the projection
+family using the data, delete large lists on each map, and prove the
+total lost probability is small for every near pair. We then choose
+a cover that bounds the degree of \emph{every} projected query.
+Each visited list has a size bound, and each query has a branching
+bound. This gives a deterministic answer to the Hamming part of the
+second question at the ALRW exponents for $D=n^{o(1)}$.
+
+\pagefigure{quantifiers}

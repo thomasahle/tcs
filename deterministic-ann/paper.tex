@@ -83,6 +83,7 @@ the mathematical proof and the bit-cost analysis.
 \normalsize
 \clearpage
 \input{sections/overview}
+\input{sections/related}
 \input{sections/projections}
 \input{sections/caps}
 \input{sections/selection}
@@ -93,7 +94,16 @@ the mathematical proof and the bit-cost analysis.
 \appendix
 \input{sections/lattice}
 \input{sections/verification}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
 \begin{thebibliography}{9}
+\bibitem{Ahle}
+T.~D.~Ahle.
+\href{https://arxiv.org/abs/1704.02054v3}{Optimal Las Vegas locality sensitive data structures}.
+\emph{FOCS}, 2017, pp.~938--949.
+Full version, 2018, Theorem~1, Corollary~1 and Lemmas~1, 3 and~4.
+
 \bibitem{AR}
 A.~Andoni and I.~Razenshteyn.
 Optimal data-dependent hashing for approximate near neighbors.
@@ -101,12 +111,31 @@ Optimal data-dependent hashing for approximate near neighbors.
 
 \bibitem{ALRW}
 A.~Andoni, T.~Laarhoven, I.~Razenshteyn and E.~Waingarten.
-Optimal hashing-based time-space trade-offs for approximate near neighbors.
-\emph{SODA}, 2017.
+\href{https://arxiv.org/abs/1608.03580v2}{Optimal hashing-based time-space trade-offs for approximate near neighbors}.
+\emph{SODA}, 2017. Full version, Theorems~1.1 and~1.6.
+
 
 \bibitem{IM}
 P.~Indyk and R.~Motwani.
 Approximate nearest neighbors: towards removing the curse of dimensionality.
 \emph{STOC}, 1998.
+
+\bibitem{Indyk}
+P.~Indyk.
+Dimensionality reduction techniques for proximity problems.
+\emph{SODA}, 2000, pp.~371--378.
+
+\bibitem{Pagh}
+R.~Pagh.
+\href{https://doi.org/10.1137/1.9781611974331.ch1}{Locality-sensitive hashing without false negatives}.
+\emph{SODA}, 2016, pp.~1--9.
+
+\bibitem{Wei}
+A.~Wei.
+\href{https://doi.org/10.1145/3461777}{Optimal Las Vegas approximate near neighbors in $\ell_p$}.
+\emph{ACM Transactions on Algorithms}, 2022.
+\href{https://arxiv.org/abs/1807.07527v1}{Preprint}, 2018, Theorem~4.
 \end{thebibliography}
+\vfill
+\paperfigure{lineage}
 \end{document}

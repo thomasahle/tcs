@@ -1,0 +1,22 @@
+\begin{diagram}
+\node[heading] at (3.85,7.45) {Covering every near pair};
+\node[heading] at (12.07,7.45) {Using the data distribution};
+\node[tile,minimum width=6.9cm] (pagh) at (3.85,6.41)
+  {Pagh~\cite{Pagh}\\masks covering every error set};
+\node[tile,minimum width=6.9cm] (ar) at (12.07,6.41)
+  {Andoni--Razenshteyn~\cite{AR}\\cluster removal and spherical hashing};
+\node[tile,fill=peach,minimum width=6.9cm] (ahle) at (3.85,4.76)
+  {Ahle~\cite{Ahle}\\pair covers, splitters and parity buckets};
+\node[tile,fill=lilac,minimum width=6.9cm] (alrw) at (12.07,4.76)
+  {ALRW~\cite{ALRW}\\asymmetric thresholds on the sphere};
+\draw[axis] (pagh)--(ahle);
+\draw[axis] (ar)--(alrw);
+\node[tile,fill=sand,minimum width=9.6cm] (wei) at (7.96,2.77)
+  {Wei~\cite{Wei}\\Las Vegas spherical filters on the full curve};
+\draw[axis] (ahle.south)--++(0,-.27)--(5.15,3.54)--(5.15,3.25);
+\draw[axis] (alrw.south)--++(0,-.27)--(10.77,3.54)--(10.77,3.25);
+\node[tile,fill=mint,draw=jade,minimum width=13.8cm] (here) at (7.96,.64)
+  {\textbf{This paper}\\delete oversized caps and cover every projected query with bounded degrees};
+\draw[flow] (wei)--(here) node[midway,right=4pt,note]{strengthen the guarantee};
+\end{diagram}
+\figcaption{Two lines of work}{The arrows group ideas and guarantees. The current proof constructs the filters directly. It does not invoke a randomized search algorithm as a subroutine.}

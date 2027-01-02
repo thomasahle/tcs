@@ -1,0 +1,27 @@
+\begin{diagram}
+\node[heading] at (4.22,5.13) {Cost for each fixed query};
+\node[heading] at (12.36,5.13) {Cost after fixing a seed};
+\foreach \x in {0,8.05}{
+  \foreach \i in {0,...,3}{
+    \node[note] at (\x+2.35+1.06*\i,4.40) {$\omega_{\the\numexpr\i+1\relax}$};
+    \node[note] at (\x+1.36,3.66-.82*\i) {$q_{\the\numexpr\i+1\relax}$};
+    \foreach \j in {0,...,3}{
+      \ifnum\i=\j\def\shade{peach}\def\cost{13}\def\lab{rust}\else
+        \def\shade{mist}\def\cost{1}\def\lab{ink}\fi
+      \node[fill=\shade,text=\lab,rounded corners=1pt,minimum width=.99cm,minimum height=.76cm]
+       at (\x+2.35+1.06*\j,3.66-.82*\i) {$\cost$};
+    }
+  }
+}
+\draw[draw=jade,line width=.9pt,rounded corners=2pt] (1.78,2.40) rectangle (6.10,3.28);
+\draw[draw=rust,line width=.9pt,rounded corners=2pt] (11.97,.74) rectangle (13.02,4.08);
+\foreach \i in {0,...,3}{
+  \node[good] at (6.92,3.66-.82*\i) {$4$};
+  \node[bad] at (10.40+1.06*\i,.25) {$13$};
+}
+\node[good] at (6.92,4.4) {mean};
+\node[bad] at (9.26,.25) {max};
+\node[good] at (3.95,.25) {$\sup_q\,\mathbb E_\omega W=4$};
+\draw[edge] (8,.3)--(8,4.85);
+\end{diagram}
+\figcaption{A toy work table}{Suppose all sixteen searches return valid answers. Each query costs four units on average under uniform random seeds. Every fixed seed has a query costing thirteen. This illustrates the quantifiers and makes no claim about a particular hashing family.}

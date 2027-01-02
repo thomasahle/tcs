@@ -1,0 +1,25 @@
+\begin{diagram}
+\node[heading] at (7.95,4.76) {Two pairs after the same permutation};
+\foreach \x/\lab/\bg in {1.88/1/mist,6.17/2/mist,10.46/3/sand}{
+  \fill[\bg,rounded corners=3pt] (\x,1.04) rectangle ++(3.96,2.77);
+  \node[smallhead] at (\x+1.98,4.13) {Block \lab};
+  \foreach \i in {0,...,3}{
+    \foreach \y in {2.89,1.74}
+      \draw[fill=white,draw=wire,rounded corners=1pt] (\x+.33+.91*\i,\y-.30)
+        rectangle ++(.59,.60);
+  }
+}
+\node[good,anchor=east] at (1.64,2.89) {near};
+\node[bad,anchor=east] at (1.64,1.74) {far};
+\foreach \x in {2.50,7.70}
+  \fill[jade,rounded corners=1pt] (\x-.30,2.59) rectangle ++(.60,.60);
+\foreach \x in {2.50,3.41,4.32,6.79,9.52}
+  \fill[rust,rounded corners=1pt] (\x-.30,1.44) rectangle ++(.60,.60);
+\foreach \x/\v in {3.86/{(1,3)},8.15/{(1,2)},12.44/{(0,0)}}{
+  \node at (\x,.57) {$\v$};
+}
+\node[note] at (15.25,4.13) {Total};
+\node[good] at (15.25,2.89) {$2$};
+\node[bad] at (15.25,1.74) {$5$};
+\end{diagram}
+\figcaption{A block can admit both pairs}{A filled box is a mismatch with the query. For $D=12$, $r=2$, $c=2$, some block must have at most $2/3$ near mismatches, hence zero. Here the far point also agrees on that block. The numbers below each block count the near and far mismatches.}

@@ -1,0 +1,22 @@
+\begin{diagram}
+\node[heading] at (7.94,5.51) {A recursive call on $d$ bits};
+\node[tile,minimum height=1.28cm,minimum width=2.8cm] at (1.7,2.77) {Restrict\\the words};
+\foreach \y/\num/\fillcol/\col in {4.59/1/mint/jade,3.37/2/mint/jade,2.15/3/peach/rust,.93/4/mint/jade}{
+  \draw[edge] (3.15,2.77)--(4.09,\y);
+  \node[tile,minimum width=3.10cm,minimum height=.85cm,draw=\col,fill=\fillcol]
+    at (5.71,\y) {block $\num$, \ $b$ bits};
+  \draw[axis] (7.39,\y)--(8.35,\y);
+  \node[smallhead,text=\col] at (8.7,\y) {$y_{\num}$};}
+\foreach \y/\mid in {4.59/3.98,3.37/3.98,2.15/1.54,.93/1.54}
+  \draw[edge] (9.04,\y)--(10.03,\mid);
+\foreach \y in {3.98,1.54}{
+  \node[kept] at (10.03,\y) {};
+  \draw[accent] (10.03,\y)--(11.62,2.77);}
+\node[kept] at (11.62,2.77) {};
+\node[note] at (10.98,4.96) {local votes};
+\draw[flow] (11.9,2.77)--(12.81,2.77);
+\node[tile,minimum height=1.28cm,minimum width=2.75cm,draw=jade,fill=mint] at (14.33,2.77) {Return one\\index $y$};
+\node[note] at (1.7,1.49) {$n$ data indices};
+\node[note] at (14.33,1.49) {in the parent};
+\end{diagram}
+\figcaption{A strict majority of accurate blocks}{For the query shown, three green blocks estimate all distances accurately. The algorithm receives only nominees and block distances. Voting combines them without identifying the inaccurate block.}

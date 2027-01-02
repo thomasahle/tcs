@@ -1,0 +1,33 @@
+\begin{diagram}
+\node[heading] at (7.92,7.23) {The two occurrences of the original dimension};
+\node[smallhead,anchor=west] at (.54,6.32) {Input $q$};
+\foreach \i in {0,...,11}{
+  \pgfmathtruncatemacro{\bit}{mod(\i*\i+2*\i,5)}
+  \ifnum\bit<2 \def\bg{ink}\def\fg{white}\def\val{1}\else
+    \def\bg{mist}\def\fg{slate}\def\val{0}\fi
+  \node[fill=\bg,text=\fg,rounded corners=1pt,minimum width=.6cm,minimum height=.56cm]
+     at (3.3+.83*\i,6.32) {$\val$};
+}
+\node[note,anchor=west] at (13.30,6.32) {$D$ bits};
+\draw[axis] (3.15,5.81)--(3.15,4.92);
+\draw[draw=iris,->] (13.03,5.81)--(13.03,4.92);
+\node[tile,minimum width=4.47cm,minimum height=1.51cm] at (3.15,4.02)
+  {\textbf{Read bucket lists}\\[4pt]$DT$ entries};
+\node[tile,draw=jade,fill=mint,minimum width=3.83cm,minimum height=1.51cm] at (8.09,4.02)
+  {\textbf{Vote recursively}\\[4pt]$d\le 2BT$ bits};
+\node[tile,draw=iris,fill=lilac,minimum width=4.47cm,minimum height=1.51cm] at (13.03,4.02)
+  {\textbf{Verify one answer}\\[4pt]$D$ bits};
+\draw[flow] (5.49,4.02)--(6.08,4.02);
+\draw[flow] (10.11,4.02)--(10.70,4.02);
+\node[note] at (3.15,2.77) {read the original coordinates};
+\node[good] at (8.09,2.77) {work on the sketch};
+\node[note] at (13.03,2.77) {return to the original word};
+\draw[edge] (.63,2.21)--(15.33,2.21);
+\node[note] at (2.95,1.58) {Sketching};
+\node[note] at (8.09,1.58) {Searching};
+\node[note] at (13.21,1.58) {Verification};
+\node[smallhead] at (2.95,.85) {$O((D+B)T)$};
+\node[good] at (8.09,.85) {$r\,n^{\eqry+o(1)}$};
+\node[smallhead] at (13.21,.85) {$O(D)$};
+\end{diagram}
+\figcaption{Where the factor of $r$ comes from}{Each repetition assigns every input bit to one bucket. The number of buckets is proportional to the radius, and only the padded parity vector enters the recursive procedure. The displayed operation counts suppress address costs.}

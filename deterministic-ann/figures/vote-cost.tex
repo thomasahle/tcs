@@ -1,0 +1,17 @@
+\begin{diagram}
+\node[heading] at (8.22,5.33) {Eight blocks, three rounds};
+\foreach \y/\lab/\len/\num/\col/\bg in {4.38/3/8/1/jade/mint,3.33/2/4/2/iris/lilac,2.28/1/2/4/slate/mist}{
+  \node[smallhead,anchor=east] at (2.47,\y) {Round \lab};
+  \foreach \a in {1,...,\num}{
+    \filldraw[draw=\col,fill=\bg,rounded corners=2pt] ({2.93+1.2*\len*(\a-1)},\y-.36)
+       rectangle ++(1.2*\len-.14,.72);
+    \foreach \i in {1,...,\len}
+      \node[point,fill=\col] at ({2.26+1.2*\len*(\a-1)+1.2*\i},\y) {};
+  }
+  \node[note,anchor=west] at (12.99,\y) {$8$ votes};
+}
+\foreach \i in {0,...,7} \node[note] at (3.46+1.2*\i,1.48) {$\i$};
+\node[note,anchor=east] at (2.47,1.48) {Block};
+\bracebelow{2.93}{12.39}{1.04}{$Vb=Ad$ coordinates per round for each of the two nominees}
+\end{diagram}
+\figcaption{A block votes once per round}{A box denotes one match and a dot denotes a voter. The number of matches halves each round. The total number of votes stays fixed because each match uses all blocks below it.}

@@ -339,7 +339,68 @@ $41+2\cdot34=109$ cells. The regression checks both totals.
 
 \pagefigure{onebit}
 
-\subsection*{Comparison with Gaussian branching}
+\subsection*{Larger dimensions and the all-radii index}
+
+The same executable leaf is used by the block reduction.
+Theorem \file{Blocks.angular_margin} justifies the factor $C$ in
+Section~\ref{sec:dimension}. Both kinds of greedy assignment use
+\file{chooseAll_bound} and \file{Blocks.product_test}. For the shifts,
+\file{Blocks.simultaneous} gives a strict majority of blocks estimating
+all distances. Theorems \file{Blocks.play_bound} and
+\file{Blocks.votes_eq} control the winner and the number of votes.
+The recursive statement \file{Blocks.make_valid} charges the stored
+words, shifts, child slots, restricted queries and votes, together
+with each leaf's cells and loops.
+
+For the parity sketch, \file{Parity.makeLabels_spec} gives both
+tests of Lemma~\ref{lem:sketch}. Theorem
+\file{Parity.Protected.promised} proves the separation argument
+including the sign of the common error $\Delta$. The function
+\file{Large.index} stores the preimages in arrays. Its counters
+include $DT$ preimage entries, $BT$ bucket slots, the original
+records and a charge for checking the returned point.
+Theorem \file{Large.index_promised} covers every finite instance.
+For every $\eta>0$, \file{Large.index_alrw} proves that eventually,
+simultaneously for all $1\le r\le D$ and all inputs and queries,
+\[
+ S\le(nD)^\eta(nD+r n^{1+\eu}),\qquad
+ L(q)\le(nD)^\eta(D+r n^{\eqry}).
+\]
+
+The function \file{Bundle.index} builds one structure per positive
+radius and \file{Bundle.answer} takes the best returned index.
+Theorem \file{Large.assemble_exact} handles minimum distance zero.
+The result \file{Bundle.index_correct} holds for all nonempty inputs.
+Theorem \file{Bundle.index_alrw} gives, for every $\eta>0$ and all
+sufficiently large $n$, uniformly for $1\le D\le n^{\min(\eta/5,1)}$,
+\[
+  S_{\rm all}\le n^{1+\eu+\eta},\qquad L_{\rm all}(q)\le n^{\eqry+\eta}.
+\]
+Thus \file{Bundle.subpolynomial} applies to every positive dimension
+sequence $D=n^{o(1)}$. These executable interfaces take rational
+$c,\eu$. For real parameters, the two \file{algorithm_alrw} results
+use the mesh indices $A_0,G_0$ and the integer $\ceil{c+2}$.
+
+\pagefigure{bundle}
+
+\subsection*{Checking the comparisons}
+
+The three index corollaries in \file{Benchmarks.lean} specialize
+\file{Bundle.index_alrw} to each row of the table on
+page~\pageref{fig:frontier}. In particular \file{Bundle.balanced_index}
+uses the actual rational space input $1/(2c-1)$. The resulting
+storage count is at most $n^{1+1/(2c-1)+\eta}$ and the query count
+is at most $n^{1/(2c-1)+\eta}$ throughout the dimension range on
+page~\pageref{fig:bundle}.
+
+For Figure~\ref{fig:ahle-curve}, \file{Ahle.gap} verifies the
+difference between the displayed leading exponents.
+Theorems \file{Ahle.strict}, \file{Ahle.at_half} and
+\file{Ahle.limit} check its strict sign below $cr=D/2$, equality
+there and the limit of $\rho_{\rm A}(z)$ as $z$ tends to zero.
+The example \file{Ahle.figure_six} checks $2/21$ exactly. The
+guarantees of the earlier Las Vegas construction are taken
+from~\cite{Ahle}.
 
 The optional check in \file{CompareBRW.lean} imports the exponent
 algebra of the Gaussian branching project in the same repository.
@@ -350,12 +411,21 @@ for the deterministic construction.
 
 \subsection*{Scope of the cost model}
 
-The checked counts allow an additional fixed polynomial in $Z$.
-They bound the total input population, compiled storage and query
-loops. Both preprocessing and search are executable in Lean. The
-preprocessor counts pairs directly, giving the polynomial-time
-variant. Section~\ref{sec:tree} obtains the stronger preprocessing
-bound by aggregating moments and using a faster density test. That
-time analysis, the bit lengths, the dimension extensions and the
-optional lattice estimates remain manuscript arguments.
+The constructors in \file{Tables.lean} return records containing
+vectors. This keeps table construction separate from the function
+that reads an entry. Otherwise the compiler can move construction
+inside the lookup. The regression in \file{Storage.lean} counts
+cell initializations over several reads and checks that one set
+of greedy choices supplies the entire table.
+
+The small-dimensional counts for node populations, storage and query
+loops allow an additional fixed polynomial in $Z$. The larger-dimensional
+counts include the reduction to these leaves. These are bounds on the
+defined counters. Both preprocessing and search are executable in Lean.
+Their implementation on a random-access machine, bit lengths and
+preprocessing time are analysed in the manuscript. The executable
+constructor counts pairs directly. The faster preprocessing argument
+of Sections~\ref{sec:tree} and~\ref{sec:subpoly} uses aggregated moments
+and a separate density test. That argument and the optional lattice
+estimates in Appendix~\ref{sec:lattice} remain mathematical proofs.
 \paperfigure{symbols}

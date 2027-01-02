@@ -1,265 +1,215 @@
-\section{A reduction with linear dimension dependence}\label{sec:dimension}
+\section{Searching equal blocks by majority vote}\label{sec:dimension}
 
-Here we return to polynomial preprocessing. We first prove the following
-bound without using Section~\ref{sec:subpoly}. In the next section we
-will replace $D$ in the search term by a quantity close to $r$.
+We give a second route to the space and query exponents, with
+polynomial preprocessing. This route makes the dependence on dimension
+explicit. First we allow a small additive error proportional to the
+length of a word. Section~\ref{sec:radius} uses a parity sketch to
+bring this length down to the scale of the search radius.
 
-\begin{proposition}\label{prop:linear}
-For arbitrary Boolean dimension $D$, deterministic polynomial
-preprocessing gives space $D n^{1+\eu}(nD)^{o(1)}$ and worst-case
-query time $D n^{\eqry}(nD)^{o(1)}$.
+Throughout these two sections take
+\[
+ t=\max\{j\in\mathbb N:4^{j^{100}}\le n\},\qquad
+ p=\floor{t/192},\qquad H=2^p,\qquad C=c-1/t^2 .
+\]
+For large $n$ we have $p\ge13$, $1<C<c\le H$ and $\log_2 n\le H$,
+since $\log_2 n<2(t+1)^{100}$. Also $H=n^{o(1)}$. We assume $n>0$
+and use a scan at small sizes.
+
+\begin{proposition}[Additive accuracy]\label{prop:blocks}
+For $d=2^s$ with $0\le s\le2H^2$, deterministic preprocessing
+polynomial in $n,d$ gives a structure that, on every query $q$,
+returns $y$ satisfying
+\[
+  \HH(y,q)\le C\HH(x,q)+H^{-8}d \qquad(x\in P).
+\]
+Space is at most $d\,n^{1+\eu+o(1)}$ and worst-case query time is
+at most $d\,n^{\eqry+o(1)}$, uniformly in $s$.
 \end{proposition}
 
-The idea is to project many ways so the sum of the output dimensions
-is close to the input dimension. On one map all squared query distances
-are accurate up to small relative errors and the \emph{same} additive
-shift. A short list of guesses for a shifted radius suffices.
-
-\subsection{Orthogonal decompositions}
-
-Pad with zeros to the next power of four, growing the dimension by less
-than a factor of four. At a node in dimension $d\ge N^{128}$ put
+\paragraph{The leaves.}
+For $s\le192p$ we have $d\le H^{192}\le2^t$. The bounded-grid proof
+still applies with the present $t$. Indeed $\log d=O(t)$ and the
+largest sign enumeration has log size $O(t^{96})=o(\log n)$.
+The radius steps cost $O(t^{13})$ on the log scale as before.
+Even the original angular cutoff $a-4/t^2$ allows the better factor
+$C$. With the representative error enlarged to $2/t^2$,
 \[
- p=\ceil{\log_2(nd+2)},\quad \epsilon=p^{-2},\quad
- m=4^{\floor{\min(\sqrt p,\,(\log_4 d)/4)}},\quad b=d/m,\quad
- T=100p^6,\quad \eta=\frac{\epsilon^2}{8\sqrt m}.
+  1-\frac1C-\frac{2}{Ct^2}-\frac5{t^4}\ \ge\ a-\frac4{t^2}
 \]
-Thus $b\ge d^{3/4}$. There are always $n$ indices, and their current
-coordinates are rational. Let $Z$ be all nonzero differences of current
-data vectors, and write $\widehat z=z/\norm z$.
+for $t\ge3$, since $1/C-1/c=1/(cCt^2)$. Thus each leaf gives
+factor $C$ with zero additive error, using the same limiting exponents.
+We retain all $n$ indices, including coincident words.
 
-Let $H_s$ be the unnormalized Walsh--Hadamard matrix of order $s$,
-with $H_s^\top H_s=sI$. Choose a diagonal sign matrix $R$ so the
-orthogonal map $F=d^{-1/2}H_d R$ satisfies
-\[
- \norm{F\widehat z}_\infty\le p/\sqrt d\qquad (z\in Z).
-\]
-For random signs, the expected sum of the $2p$-th powers of the ratios
-to the target is at most $dn^2(2/p)^p<1$ for large $n$, by the
-sign-sum moment in Lemma~\ref{lem:signmoment}. Fix the signs by
-conditional expectation using scalar moments of row sums. Powers of
-norms in the denominators are even. This takes polynomial time.
+\pagefigure{block-plan}
 
-Partition $F x$ into $b$ consecutive groups of $m$ coordinates.
-In each of $T$ batches choose new signs $s_{kl}$ in those coordinates
-and form $m$ maps
+\subsection{Cyclic shifts in each row}
+
+Suppose $s>192p$. Arrange the $d$ coordinates in $b$ rows of $m$
+columns, and set
 \[
- (A_j x)_k=\sum_{l=1}^m (H_m)_{jl}\,s_{kl}\,(F x)_{kl}.
+ m=2^{\floor{s/8}},\qquad b=d/m,\qquad
+ \delta=H^{-12},\qquad \beta=\delta^2/4,\qquad A=64H^{24}.
 \]
-An index $j$ includes its batch when considering more than one batch.
-Within a batch,
-\begin{equation}\label{eq:orth}
- \sum_j\norm{A_j x}^2=m\norm x^2,\qquad
- A_j A_i^\top=0\ (i\ne j),\qquad A_j A_j^\top=mI .
+In each of $A$ batches $u$, choose a cyclic shift $h_{\ell u}$ in
+each row $\ell$. The block $i=(u,j)$ consists of the coordinates
+\[
+  S_i=\{(\ell,j+h_{\ell u}\bmod m):1\le\ell\le b\},\qquad
+  0\le j<m .
+\]
+The $m$ blocks of one batch partition the word. There are $V=Am$
+blocks in total. Recursion gives one nominee per block. Our objective
+is that for each query, a strict majority of the blocks estimate
+\emph{all} its distances accurately. Which blocks do so may depend
+on the query.
+
+Encode a word $x$ by a sign vector $\epsilon(x)$ with entries
+$2x_a-1$. Write $d_i(x,q)$ for Hamming distance restricted to $S_i$.
+Define a vector $v_i(x)$ by
+\[
+ w_i(a)=m\ind{a\in S_i}-1,\qquad
+ v_i(x)_a=w_i(a)\epsilon(x)_a .
+\]
+Because $\sum_a w_i(a)=0$, the error is a linear form in the query,
+\begin{equation}\label{eq:blockerror}
+ m\,d_i(x,q)-\HH(x,q)=-\half\ip{v_i(x)}{\epsilon(q)} .
 \end{equation}
-Put $B_j=A_j^\top A_j-I$.
+For two blocks in one batch, regardless of the signs,
+\[
+  |\ip{v_i(x)}{v_j(y)}|\le
+  \begin{cases}2md&i=j,\\3d&i\ne j.\end{cases}
+\]
+Indeed, in a row the sum of absolute products of the weights is
+$(m-1)^2+(m-1)$ for the same block and $2(m-1)+(m-2)$ for distinct
+blocks. Each bound follows by summing over the $b$ rows.
 
-\pagefigure{walsh}
+\pagefigure{cyclic}
 
-\begin{lemma}\label{lem:batch}
-One can construct the batches in deterministic polynomial time so
-that, for every $j$ and $z\in Z$,
-\begin{equation}\label{eq:batch}
- |z^\top B_j y|\le\eta\norm z\norm y
-\end{equation}
-for $y=z$ and for all $y=B_i z'$ with $z'\in Z$ and $i$ in an
-earlier batch.
+\begin{lemma}[Different batches]\label{lem:cross}
+In deterministic polynomial time one can choose all the shifts so
+that for any two blocks $i,j$ from different batches,
+\[
+       |\ip{v_i(x)}{v_j(y)}|\le\beta d\qquad(x,y\in P).
+\]
 \end{lemma}
 \begin{proof}
-Construct the batches successively, so the vectors in the constraints
-are already fixed. Skip $y=0$. Let $x_k,y_k$ be the groups of
-$F\widehat z,F\widehat y$ and put $a_k=\norm{x_k}\norm{y_k}$.
-For independent signs the normalized error on a fixed map is the
-sum of independent centred variables
-\[
- U_k=(s'_k\cdot x_k)(s'_k\cdot y_k)-x_k\cdot y_k,
-\]
-where $s'_k$ incorporates the fixed Hadamard row. The even sign
-moment and Cauchy--Schwarz give
-$\E |U_k|^{2p}\le (C p)^{2p}a_k^{2p}$. Only the data difference
-needs to be flat, since
-\[
- \sum_k a_k^2\le\max_k\norm{x_k}^2\sum_k\norm{y_k}^2\le p^2/b.
-\]
-Expand the $2p$-th moment of the sum. A pattern of equal indices
-with a singleton class contributes zero. There are at most
-$(2p)^{2p}$ patterns. For class sizes $r_1,\ldots,r_s\ge2$,
-using the moment bound also for lower orders by H\"older's inequality,
-the absolute contribution is at most
-\[
- (Cp)^{2p}\prod_{\nu=1}^s\sum_k a_k^{r_\nu}
- \le (Cp)^{2p}\Big(\sum_k a_k^2\Big)^p .
-\]
-Thus the expected $2p$-th power of the ratio in~\eqref{eq:batch}
-is at most
-\[
- \left(\frac{C'p^6}{b\eta^2}\right)^p
- \le\left(\frac{C''p^{14}}{\sqrt d}\right)^p .
-\]
-Since $p=O(d^{1/128})$, this is smaller than every fixed inverse
-polynomial in $nd$ for large $n$, uniformly in $d\ge N^{128}$.
-The sum over the polynomially many constraints therefore has
-expectation below one.
+Start with independent uniform shifts for all row and batch pairs.
+Take a test for each ordered pair of blocks in different batches,
+each ordered data pair and each sign $\sigma=\pm1$.
+Write $z_\ell$ for row $\ell$'s contribution to
+$\sigma\ip{v_i(x)}{v_j(y)}$. We have $|z_\ell|\le m^3$. Its
+conditional mean is zero while either of the two relevant shifts
+is unknown, since each weight has mean zero and the batches differ.
 
-At each sign choice compute the conditional expectation of that sum.
-For each group, compute mixed moments of the two unnormalized sign
-sums through order $2p$ in each variable as in the proof of
-Lemma~\ref{lem:stages}. Form moments of the centred product and
-combine independent groups by the binomial formula. These are scalar
-computations on rationals, with even powers in normalization. One
-can recompute all the moments for every trial sign in polynomial time.
-Dependence among maps of the same batch causes no problem, since the
-objective is a sum.
-\end{proof}
-
-\pagefigure{batch}
-
-\subsection{One map for all distances to a query}
-
-\begin{lemma}\label{lem:common}
-For every real unit vector $v$, some map has
-$\norm{A_jv}^2\le1+\epsilon$ and
-$|v^\top B_j\widehat z|\le\epsilon$ for \emph{all} $z\in Z$.
-\end{lemma}
-\begin{proof}
-Use unit data differences $z,z'$ in the following calculation. By
-\eqref{eq:orth} and~\eqref{eq:batch},
-\[
- \norm{B_j z}^2=(m-2)\norm{A_j z}^2+1\le 2m .
-\]
-For distinct maps of the same batch,
-\begin{align*}
- |\ip{B_j z}{B_i z'}|
-   &=|\ip z{z'}-\ip{A_jz}{A_jz'}-\ip{A_iz}{A_iz'}|
-     \le 4 .
-\end{align*}
-For different batches use~\eqref{eq:batch} at the later batch to
-get the bound $\eta\sqrt{2m}\le\epsilon^2/2$ instead.
-
-Let $I$ consist of indices with at least one unit data difference
-$z_j$ for which $|v^\top B_j z_j|>\epsilon$. Choose a sign $\sigma_j$
-making this dot product positive. When $I$ is nonempty,
-\[
- |I|^2\epsilon^2
-   <\Big\|\sum_{j\in I}\sigma_j B_j z_j\Big\|^2
-   \le 6m|I|+(\epsilon^2/2)|I|^2.
-\]
-Each index has at most $m-1$ same-batch off-diagonal terms.
-Thus $|I|\le12m/\epsilon^2$, at most $0.12\epsilon$ of the $mT$
-indices. By~\eqref{eq:orth} the average of $\norm{A_j v}^2$ is
-exactly one. At least an $\epsilon/(1+\epsilon)$ fraction have
-$\norm{A_j v}^2\le1+\epsilon$, so one such map lies outside $I$.
-\end{proof}
-
-\pagefigure{errors}
-
-Let $x_0$ be a nearest point to $q$ at this node, and put $w=q-x_0$.
-Choose a map from Lemma~\ref{lem:common} for $\widehat w$, or any
-map for $w=0$. Write $d_x=\norm{q-x}^2$ and
-$\Delta=\norm{A_j w}^2-\norm w^2$. Expanding the quadratic form
-on $w-(x-x_0)$ and using $\norm{x-x_0}\le2\sqrt{d_x}$ and
-$\norm w\le\sqrt{d_x}$ gives simultaneously
-\begin{equation}\label{eq:shift}
- |\norm{A_j(q-x)}^2-d_x-\Delta|
-    \le (4\eta+4\epsilon)d_x\le6\epsilon d_x .
+Use the sum over tests of the products
+\begin{equation}\label{eq:product}
+       \prod_{\ell=1}^b (1+\lambda z_\ell),\qquad
+       \lambda=\frac{\beta}{4m^5}.
 \end{equation}
-For $x_0$ the left side vanishes. The algorithm need not know
-$x_0$, the map or the shift.
+Every factor is positive. Independence across rows gives the
+conditional expectation of a product by using the row means just
+described. Initially each product has mean one. Fix the shifts in
+order, trying all $m$ values and minimizing the conditional sum.
+The final sum is at most $2V^2n^2$. Its logarithm is less than
+$128H^2$, since $\log_2 V=6+24p+\floor{s/8}\le32H^2$ and
+$\log_2 n\le H$.
 
-\subsection{Guessing the shifted threshold}
-
-Let $r_0>0$ and $c_0$ be the current squared near threshold and
-factor. For every map build a child on its images for each guess
+For $u\ge-1/2$ we have $\log(1+u)\ge u-2u^2$, by applying
+$\log x\le x-1$ to $x=1/(1+u)$. As $\lambda m^3\le1/2$,
+a violation $\sum_\ell z_\ell>\beta d$ would give log product
 \[
- r'=i\epsilon r_0,\qquad 1\le i\le p^2+1,\qquad
- c'=c_0(1-10\epsilon).
+   >\lambda\beta d-2b\lambda^2 m^6
+   =\frac{\beta^2 d}{8m^5}
+   \ge\frac{d^{3/8}}{128H^{48}}
+   >\frac{H^{24}}{128}>128H^2 .
 \]
-A query runs each child on its image and checks returned indices
-against the parent's distance and threshold $c_0 r_0$. If
-$d_{x_0}\le r_0$, then $-r_0\le\Delta\le\epsilon r_0$ on the
-good map. Some guess satisfies
-$r_0+\Delta\le r'\le r_0+\Delta+\epsilon r_0$. This includes the
-case $r_0+\Delta=0$. It covers the image of $x_0$. Whenever
-$d_x>c_0r_0$,~\eqref{eq:shift} gives
+This contradicts positivity and the bound on the sum. All products
+use the same rational multiplier. The denominator of a full product
+divides the denominator of $\lambda$ raised to $b$. With polynomially
+many tests and trials, even recomputation at each choice takes
+polynomial bit time.
+\end{proof}
+
+\pagefigure{gram}
+
+\subsection{A majority for every query}
+
+Fix $q$. Call block $i$ bad if some $x_i\in P$ satisfies
+$|\ip{v_i(x_i)}{\epsilon(q)}|>\delta d$. For each of the $L$ bad
+blocks orient one such vector by a sign so its dot product is positive.
+Let $v$ be the sum of the oriented vectors. Cauchy--Schwarz and
+Lemma~\ref{lem:cross} give
 \[
- \norm{A_j(q-x)}^2>(1-6\epsilon)c_0r_0+\Delta
-    \ge c'(r_0+\Delta+\epsilon r_0)\ge c'r'.
+  L^2\delta^2d^2\le d\norm v^2
+  \le d\big(2mdL+3d(m-1)L+\beta d L^2\big).
 \]
-For the middle inequality the difference is smallest at
-$\Delta=\epsilon r_0$, assuming $c'>1$. There it is
-$r_0((2c_0+1)\epsilon+20c_0\epsilon^2)>0$.
-Hence every permitted answer on the successful child is valid at
-the parent. Other branches can only give answers passing the
-parent's verification.
+Each index has at most $m-1$ other indices in its batch. Hence
+$L\le10m/\delta^2<V/2$. For every other block,
+\eqref{eq:blockerror} gives $|m d_i(x,q)-\HH(x,q)|\le\delta d$
+simultaneously for all $x$. This argument allows the witness $x_i$
+to be different for every bad block.
 
-The dimension decreases by at least a factor of four at every
-reduction, so the successive integers $p$ strictly decrease and are
-at least $\log_2 n$. Thus $\sum\epsilon=O(1/N)$, even for
-unrestricted initial $D$. All current factors are
-$c(1-O(1/N))>1$ for large $n$.
-
-\pagefigure{shift}
-
-\subsection{Returning to a bounded grid}
-
-At dimension $d'<N^{128}$ take $L=\ceil{N^3\sqrt{d'}}$ and round
-each coordinate of points and query after multiplying by
-$L/\sqrt{r_0}$. Rounding changes scaled Euclidean distances by at
-most $\sqrt{d'}\le L/N^3$. Use squared near threshold
-$L^2(1+2/N)^2$ and factor
+\paragraph{Electing a nominee.}
+Arrange the $V$ child answers as leaves of a complete binary tree.
+At a match, every block below it votes for the nearer of the two
+nominees in its own block distance. Break both distance and vote
+ties to the left. Suppose every child returns a point of block distance
+at most $C d_i(x,q)+e b$ for every competitor $x$.
+If block $i$ is good, its nominee has full distance at most
 \[
- c_{\rm grid}=N^{-2}\floor{N^2c_0
-             \left(\frac{1-2/N}{1+2/N}\right)^2}.
+  C\HH(x,q)+(e+(1+C)\delta)d.
 \]
-A near pair remains near. A pair beyond $c_0r_0$ has rounded distance
-greater than $L(\sqrt{c_0}-1/N^3)\ge L\sqrt{c_0}(1-2/N)$, so it
-remains beyond the acceptable threshold. Rounding the factor down
-costs less than $N^{-2}$ and gives bit length $O_c(\log N)$ even
-if the intermediate rational thresholds have lengths depending on
-$D$. Use a scan at the original problem if any factor would be at
-most one or if a conditional expectation test fails. For large $n$
-these cases disappear uniformly in $D$.
+At a match with a strict majority of good blocks, some child subtree
+also has a strict good majority. At least one good block votes for the
+winner, which therefore has full distance at most $2\delta d$ more
+than that child subtree's nominee. This holds even if the winner
+came from a bad block. Inducting on the height gives a bound for the
+winner at the root with new error coefficient
+\begin{equation}\label{eq:vote}
+     e+(1+C+2\log_2 V)\delta .
+\end{equation}
 
-Set $H=\ceil{L(1+2/N)}$ and $W=(d'+1)(H+1)$. Use $d'+1$ grids
-of side $W$ with common coordinate offsets $i(H+1)$ for
-$0\le i\le d'$. Take half-open cells. For points at distance at
-most $H$, at most one shift per coordinate can separate them.
-Some grid puts them in the same cell. Store dictionaries of occupied
-cells, translate each cell to $[0,W-1]^{d'}$ on the integer lattice
-and apply Theorem~\ref{thm:grid} within it. Use the original $n$
-in all parameters. Look up only the query cell for each shift.
-Check answers in the parent metric. The change of $c$ is $o(1)$,
-so using the same relative position $\alpha$ in~\eqref{eq:exps}
-gives the desired limiting exponents. The bounds in
-Section~\ref{sec:accounting} have a factor equal to the local
-population in place of the leading $n$ in the space bound.
+\pagefigure{tournament}
 
-\subsection{Resources}
+\subsection{Depth and work}
 
-Put $s=\log_2(nD+2)$. There are $O(\sqrt s+\log s)$ levels.
-When the square-root term controls $m$, $\log(nd)$ decreases by
-$\Omega(\sqrt{\log(nd)})$. Otherwise the logarithm of the dimension
-contracts by a constant factor. The product of all factors
-$T(p^2+1)$ along a path is $\exp(O(\sqrt s\log s+(\log s)^2))=
-(nD)^{o(1)}$. The product of the $m$'s telescopes to at most
-$4D$. The sum of dimensions of all subproblems at one level is at
-most $4D$ times the corresponding product of factors $T(p^2+1)$.
+A reduction replaces $s$ by $s-\floor{s/8}\le15s/16$.
+There are at most $64p$ reductions along a path. Indeed
+$(15/16)^{64}\le1/4$ and $2H^2\cdot4^{-p}=2\le192p$.
+The error coefficient starts at zero at a leaf. By~\eqref{eq:vote}
+it increases at most $66H^2\delta$ per level since $C\le H$ and
+$\log_2 V\le32H^2$. The total is at most
+\[
+       64p\cdot66H^2\delta=4224pH^{-10}\le H^{-8}
+\]
+for $p\ge13$.
 
-Store the $n$ current vectors and sign choices at each internal
-node. Compute all query maps by Walsh--Hadamard transforms in
-$O((T+1)d\log d)$ arithmetic operations. Even verifying one answer
-for \emph{every} child by computing the full parent distance
-costs only $d(nD)^{o(1)}$ per node since $m\le4^{\sqrt p}$.
-This sums to $D(nD)^{o(1)}$ query time and $nD(nD)^{o(1)}$
-space outside the bounded-grid searches. There are at most
-$4D(nD)^{o(1)}$ leaves, each having $n$ indices per shift.
+Each node stores the current words, the $bA$ shifts and the child
+directory. Its local space is $O(nAd)$ cells. Restricting the query
+to all children takes $Vb=Ad$ bit reads. At each height of the
+tournament all voters together read $O(Vb)$ bits, since every block
+votes exactly once there and evaluates two distances on $b$ bits.
+This gives $O(Ad(1+\log V))$ operations at the node. Computing a
+distance in the full parent dimension for each nominee would instead
+cost $Vd$, losing a factor of $m$ even before the comparisons.
 
-The map coordinates have common denominators given by products of
-$\sqrt d$ at successive levels, which are integers. The bit lengths
-of coordinates, thresholds and cell identifiers are polynomial in
-$\log(nD+2)$. Use rational arithmetic and sign checks before
-squaring for all rounding tests. Cell identifiers can be looked up
-by binary search. Each batch costs polynomial time in $n,d$ and
-the input bit length. This proves Proposition~\ref{prop:linear}.
+The dimensions of the children sum to $Ad$. Thus the total dimension
+of all nodes, including the leaves, is at most
+\[
+ d\sum_{\ell=0}^{64p} A^\ell
+   \le d\exp(O(p^2))=d\,n^{o(1)}.
+\]
+This also bounds the number of leaves. Every leaf contains $n$
+indices and uses the same $t$. Applying the leaf bounds and adding
+the internal costs proves Proposition~\ref{prop:blocks}. All indices,
+counters and addresses require $O_c(\log(nd+2))=n^{o(1)}$ bits.
+The greedy choices use polynomial time per node and produce only the
+stored shifts. Their large rational intermediates are discarded.
 
-\pagefigure{cells}
+\paragraph{Why additive accuracy suffices.}
+Applied directly to $D$ bits, the error could overwhelm a small
+radius $r$. We next give a linear map over $\mathbb F_2$ with output
+length proportional to $r$, up to a factor depending only on $n,c$.
+It has to protect a near point against every competing index. We will
+only impose tests involving the data and single coordinates.
+
+\pagefigure{vote-cost}

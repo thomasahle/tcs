@@ -58,11 +58,13 @@ theorem scan_correct (P : Words n D) (hn : 0 < n) (hc : 1 < c) :
     have hl := (Scale.Tree.score_order P y i j (List.le_of_mem_argmin (List.mem_finRange j) hi)).1
     exact (Nat.cast_le.mpr hl).trans (le_mul_of_one_le_left (by positivity) hc.le)
 
-theorem assemble_spec (P : Words n D) (hn : 0 < n) (hc : 1 < c) (ha : a = 1-1/c)
+theorem assemble_params (P : Words n D) (hn : 0 < n) (ht : 2 ≤ scale n)
+    (hd : D ≤ high (scale n))
+    (hs : (parameters a γ (scale n)).TreeParams D 1 (Sizes.slots (scale n)) (h (scale n))
+      (sigma (scale n)) c)
     (hg : ready (mesh a (scale n)) (mesh γ (scale n)) (scale n) D = true) :
     ∃ T : Stored a γ (scale n) n D, Certified P c T ∧
       box T.pack = assemble (mesh a (scale n)) (mesh γ (scale n)) P := by
-  obtain ⟨ht,hd,hs⟩ := guarded hc ha hg
   have ht' : 0 < scale n := by omega
   have htau : ((1/(scale n:ℚ)^4 : ℚ):ℝ) = (parameters a γ (scale n)).τ := by
     simp [parameters,tol]
@@ -71,6 +73,13 @@ theorem assemble_spec (P : Words n D) (hn : 0 < n) (hc : 1 < c) (ha : a = 1-1/c)
   refine ⟨T,hT,?_⟩
   rw [assemble,if_pos hg,algorithm,settings_eq,he]
   rfl
+
+theorem assemble_spec (P : Words n D) (hn : 0 < n) (hc : 1 < c) (ha : a = 1-1/c)
+    (hg : ready (mesh a (scale n)) (mesh γ (scale n)) (scale n) D = true) :
+    ∃ T : Stored a γ (scale n) n D, Certified P c T ∧
+      box T.pack = assemble (mesh a (scale n)) (mesh γ (scale n)) P := by
+  obtain ⟨ht,hd,hs⟩ := guarded hc ha hg
+  exact assemble_params P hn ht hd hs hg
 
 theorem assemble_correct (P : Words n D) (hn : 0 < n) (hc : 1 < c) (ha : a = 1-1/c)
     (γ : ℝ) :

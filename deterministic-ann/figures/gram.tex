@@ -1,0 +1,22 @@
+\begin{diagram}
+\begin{scope}[shift={(1.95,.09)},x=.47cm,y=.47cm]
+  \foreach \i in {0,...,8}\foreach \j in {0,...,8}{
+    \pgfmathtruncatemacro{\u}{int(\i/3)}
+    \pgfmathtruncatemacro{\v}{int(\j/3)}
+    \ifnum\i=\j \def\bg{rust}\else\ifnum\u=\v \def\bg{sand}\else\def\bg{mint}\fi\fi
+    \fill[\bg] (\j,8-\i) rectangle ++(.92,.92);
+  }
+  \foreach \i in {0,1,2}{
+    \draw[draw=slate,fine] (3*\i-.05,6-3*\i-.05) rectangle ++(3,3);
+    \node[note] at (3*\i+1.43,9.75) {$\i$};
+    \node[note] at (-.75,7.44-3*\i) {$\i$};
+  }
+\end{scope}
+\node[heading] at (11.21,4.57) {Bounds on $|\langle v_i(x),v_j(y)\rangle|/d$};
+\foreach \y/\bg/\who/\v in {3.52/rust/{Same block}/{2m},2.36/sand/{Same batch, different blocks}/{3},1.20/mint/{Different batches}/{\beta}}{
+  \fill[\bg,rounded corners=1pt] (7.09,\y-.26) rectangle ++(.52,.52);
+  \node[anchor=west] at (7.97,\y) {\who};
+  \node[smallhead,anchor=east] at (14.8,\y) {$\v$};
+}
+\end{diagram}
+\figcaption{The three kinds of Gram entries}{Here each of three batches has three blocks. A row has just one diagonal entry and at most $m-1$ neighbours in the same batch. The product test makes every entry between batches small, even for independently chosen data indices.}

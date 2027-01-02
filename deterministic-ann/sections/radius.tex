@@ -1,132 +1,172 @@
 \section{Replacing the search dimension by the radius}\label{sec:radius}
 
-We prove Theorem~\ref{thm:large}. A parity sketch is enough if we
-protect each data difference against collisions with any single
-outside coordinate. We will again allow a common shift in the distances.
-
-\subsection{A parity sketch}
-
-Let $\epsilon=1/N$ and set
+We prove Theorem~\ref{thm:large}. Keep $t,p,H,C$ from
+Section~\ref{sec:dimension}. Assume $D\le2^{H^2}$. Otherwise scan
+the data, since $n\le2^H<D^{1/H}$ and the cost of the scan is
+$D(nD)^{o(1)}$. For $1\le r\le D$ set
 \[
- K=\ceil{(c+2)r},\qquad B=\ceil{8K/\epsilon},\qquad
- T=10^4\epsilon^{-4}\ceil{\log_2(nD+2)}.
+  k=\ceil{c+2},\qquad K=kr,\qquad
+  B=8KH,\qquad T=2^{20}H^6 .
 \]
-Use maps $h_j:[D]\to[B]$ for $1\le j\le T$. For each map compute
-the parity of the input bits in each bucket and concatenate all $T$
-outputs. Call this binary linear map $\phi$. Identify a set with its
-characteristic vector and write
-$w(E)=\norm{\phi(E)}_0/T$, where $\norm{\cdot}_0$ counts nonzero
-coordinates. Then $w(E)\le |E|$ and $w$ satisfies the triangle
-inequality for symmetric difference.
+We may assume $32kt^2\le H$, which holds eventually for fixed $c$.
 
-\begin{lemma}\label{lem:sketch}
-In deterministic polynomial time one can choose the maps so that,
-for every difference support $F$ of two data points,
+\subsection{Two tests for a data difference}
+
+As in Ahle's parity reduction~\cite[Lemma~3]{Ahle}, place the input
+coordinates into buckets and record the parity of the ones in each
+bucket. Our choice of buckets will depend on the data. A second test
+will account for cancellations involving a query that is still unknown.
+
+Take $T$ maps $h_j:[D]\to[B]$. Concatenating the $T$ parity vectors
+defines a binary linear map $\phi$. Identify a set with its indicator
+word. Write $W_j(F)$ for the number of buckets containing an odd
+number of indices from $F$, and put
+\[
+ w(F)=\frac{\norm{\phi(F)}_0}{T}
+     =\frac1T\sum_{j=1}^T W_j(F).
+\]
+Here $\norm{\cdot}_0$ counts nonzero entries. Then $w(E)\le |E|$ for
+every $E$, and $w$ satisfies the triangle inequality for symmetric
+difference.
+
+\begin{lemma}[Protected differences]\label{lem:sketch}
+In deterministic polynomial time one can choose the maps so that
+for every difference $F=x\triangle y$ of two data points, $f=|F|$,
 \begin{enumerate}
-\item $w(F)\ge\min(|F|,K)-\epsilon K$,
-\item if $|F|\le K$, then for each $i\notin F$ at most
-$\epsilon T$ maps have $h_j(i)\in h_j(F)$.
+\item $w(F)\ge\min(f,K)-K/H$,
+\item if $f\le K$, then for each $i\notin F$, in at most $T/H$ maps
+the bucket $h_j(i)$ contains an odd number of positions of $F$.
 \end{enumerate}
-Here $h_j(F)$ includes all occupied buckets regardless of parity.
 \end{lemma}
-\begin{proof}
-Start with independent uniform bucket assignments across maps and
-coordinates. For $f=|F|$ the expected odd count in one map is
-\[
- \frac B2\big(1-(1-2/B)^f\big).
-\]
-Indeed the parity sign of a fixed bucket has mean $(1-2/B)^f$.
-The expectation is increasing in $f$. At $s=\min(f,K)$ it is at
-least $s-s(s-1)/B\ge s-\epsilon K/8$, since the loss from $s$
-is at most twice the number of colliding unordered pairs. The
-odd count divided by $B$ lies in $[0,1]$ and its expected value
-exceeds the scaled target by at least $7\epsilon K/(8B)\ge
-\epsilon^2/16$. For the second test the single-map collision
-probability is at most $K/B\le\epsilon/8$. The bounded-variable
-deviation estimate from Lemma~\ref{lem:dense} bounds the sum
-of failure probabilities by
-\[
- n^2(1+D)\exp\big(-2T(\epsilon^2/16)^2\big)<1 .
-\]
+
+The second test counts only buckets with odd parity. Even a bucket
+occupied by many positions of $F$ cannot cancel a one in a query
+sketch if its parity is zero.
 
 \pagefigure{parity}
 
-All conditional failure probabilities are polynomial-time computable.
-For the first test, start each partially assigned map at its current
-number $u$ of odd buckets on $F$. The next unassigned coordinate
-of $F$ raises $u$ by one with probability $(B-u)/B$ and lowers it
-by one with probability $u/B$. Iterate this finite chain and convolve
-the independent final counts across maps. For the second test, let
-$J$ be the set of buckets already occupied by assigned coordinates
-of $F$, and let $s$ count unassigned coordinates of $F$. If the
-bucket of $i$ is fixed, the conditional noncollision probability is
-$\ind{h_j(i)\notin J}(1-1/B)^s$. If it is free, the probability is
-$(1-|J|/B)(1-1/B)^s$. Convolve the Bernoulli indicators across
-maps. For each assignment try every bucket, choosing one that
-minimizes the sum of conditional failure probabilities. The final
-sum is an integer below one. The state spaces, trial count and
-bit lengths of the probabilities are polynomial in $n,D$.
+\begin{proof}
+Begin with independent uniform labels $h_j(i)$. For every ordered data
+pair use $D+1$ statistics per map. The first is $1-2W_j(F)/B$.
+For each coordinate $i$ use the \emph{negative} parity sign
+\[
+       -(-1)^{|\{a\in F\setminus\{i\}:h_j(a)=h_j(i)\}|}.
+\]
+Thus for $i\notin F$ the latter statistic is $+1$ on precisely the
+event of the second test. Write $\chi_f=(1-2/B)^f$. The initial
+means are $\chi_f$ and $-\chi_{|F\setminus\{i\}|}$, respectively,
+by independence of the labels. For each statistic let $z_j$ denote
+its value minus its own initial mean. We have $|z_j|\le2$.
+
+Put $\nu=1/(16H^2)$ and $\alpha=\nu/16$. Minimize the conditional
+expectation of the sum of $\prod_j(1+\alpha z_j)$ over all
+$n^2(D+1)$ tests, fixing one label at a time. To compute the first
+statistic's conditional mean, average over buckets $b$ the product
+\[
+      \prod_{a\in F}\E\big[(-1)^{\ind{h_j(a)=b}}\mid
+                          \text{labels fixed so far}\big].
+\]
+For the test at $i$, omit $i$ from this product, multiply by the
+conditional probability that $h_j(i)=b$ and take the negative sum
+over $b$. These expressions factor because the free labels are
+independent. Distinct maps are independent as well. A trial requires
+only rational operations with denominators dividing powers of $B$
+and the denominator of $\alpha$. The powers are $O((D+1)T)$, so
+recomputing all terms for all trials takes polynomial bit time.
+
+The final sum is at most $n^2(D+1)$, its initial mean. As in
+\eqref{eq:product}, all factors are positive. If $\sum_j z_j>T\nu$,
+the log of the corresponding product is greater than
+\[
+  T(\alpha\nu-8\alpha^2)=T\alpha\nu/2=128H^2
+       >\log(n^2(D+1)).
+\]
+Consequently $w(F)\ge B(1-\chi_f-\nu)/2$. The expected odd count
+$B(1-\chi_f)/2$ increases with $f$. At $l=\min(f,K)$ it is at least
+$l-l(l-1)/B$, since the loss is at most twice the number of
+colliding unordered pairs. Thus the loss from $l$ is at most
+$K^2/B+B\nu/2\le K/H$. For $i\notin F$, the fraction in the
+second test is at most $(1-\chi_f+\nu)/2\le f/B+\nu/2\le1/H$
+when $f\le K$.
 \end{proof}
 
-\subsection{Simultaneous separation}
+\pagefigure{exposure}
 
-Fix a near point $x$ for $q$ and put $E=x\triangle q$ and
-$\Delta=w(E)-|E|\in[-r,0]$, with $\triangle$ denoting symmetric
-difference of supports. For another data point $y$ put
-$F=x\triangle y$.
+\subsection{Simultaneous separation for an arbitrary query}
 
+Fix $x\in P$ with $\HH(x,q)\le r$, put $E=x\triangle q$, and write
+$\Delta=w(E)-|E|\le0$. For a competitor $y$ put $F=x\triangle y$.
 If $|F|\le K$, the number of buckets odd for both $E$ and $F$ in
 a map is at most
 \[
-  |E\cap F|+|\{i\in E\setminus F:h_j(i)\in h_j(F)\}|.
+ |E\cap F|+\sum_{i\in E\setminus F}
+          \ind{h_j(i)\ \text{is odd for }F}.
 \]
-To see this, choose one coordinate of $E$ in each such bucket.
+Indeed, choose one coordinate of $E$ in each shared odd bucket.
 Distinct buckets give distinct coordinates. The second test of
-Lemma~\ref{lem:sketch} bounds the average of the second term by
-$\epsilon r$. By linearity over the binary field,
-\begin{align*}
- w(F\triangle E)
-  &\ge w(F)+w(E)-2|E\cap F|-2\epsilon r\\
-  &\ge \HH(y,q)+\Delta-\epsilon K-2\epsilon r .
-\end{align*}
-If $|F|>K$, the triangle inequality gives
-$w(F\triangle E)\ge(1-\epsilon)K-r$. Since
-$(c+2)r\le K\le(c+3)r$, both cases imply
+Lemma~\ref{lem:sketch} bounds the average of the sum by $r/H$.
+Linearity and the first test therefore give
+\begin{align}
+  w(F\triangle E)
+  &\ge w(F)+w(E)-2|E\cap F|-2r/H \notag\\
+  &\ge \HH(y,q)+\Delta-(K+2r)/H .\label{eq:cancel}
+\end{align}
+For $|F|>K$ the triangle inequality gives
+$w(F\triangle E)\ge(1-1/H)K-r$.
+
+Pad $\phi$ with zeros to the next power of two, $d=2^s\le2BT$.
+We have $d\le 2^{24+8p}r\le2^{2H^2}$ since $k\le H$,
+$24+8p\le H^2$ and $r\le D$. Build the structure of
+Proposition~\ref{prop:blocks} on these words. For the returned index
+$y$, dividing its guarantee by $T$ gives
 \[
- \HH(y,q)>cr\quad\Longrightarrow\quad
- w(y\triangle q)>(c-(c+5)\epsilon)r+\Delta .
+ w(F\triangle E)\le Cw(E)+er,\qquad e=16k/H,
 \]
-The near point has $w(x\triangle q)\le r+\Delta$.
+because $H^{-8}d/T\le16kr/H^7$. Also
+$C+e+(k+2)/H\le c$ by $32kt^2\le H$.
+The case $|F|>K$ is impossible since
+$(1-1/H)k-1>C+e$. In the other case~\eqref{eq:cancel} gives
+\[
+   \HH(y,q)\le \big(C+e+(k+2)/H\big)r+(C-1)\Delta\le cr.
+\]
+The sign of $\Delta$ is essential. The near point's parity loss can
+only improve this upper bound. One call on the sketch suffices.
 
 \pagefigure{collision}
 
-Build a structure on the sketch for every threshold $T r'$ and
-factor $c'$ given by
-\[
- r'=i\epsilon r,\qquad 1\le i\le N,\qquad c'=c-(2c+6)\epsilon .
-\]
-Use a scan for small $n$ if $c'\le1$. For some guess,
-$r+\Delta\le r'\le r+\Delta+\epsilon r$, including when
-$r+\Delta=0$. Since $\Delta\le0$ and $c'>1$,
-\[
- c'r'\le c'(r+\Delta+\epsilon r)
-          \le(c-(c+5)\epsilon)r+\Delta .
-\]
-Thus on this guess a near point exists and every allowed answer
-is valid in the original metric. Query all guesses and check the
-returned indices on the original words. Colliding sketches may keep
-arbitrary representatives.
+\subsection{Resources and the radius-free problem}
 
-\subsection{Costs}
+For each map store a directory giving the preimage of every bucket.
+The preimages are disjoint and their sizes sum to $D$. Thus the
+directories and lists take $O((B+D)T)$ words and a query computes
+all parity bits in $O((B+D)T)$ operations. Use the original words
+to check the returned index. Since $BT=2^{23}krH^7=r\,n^{o(1)}$,
+Proposition~\ref{prop:blocks} gives total space and time
+\[
+    (nD+r\,n^{1+\eu})(nD)^{o(1)},\qquad
+    (D+r\,n^{\eqry})(nD)^{o(1)}
+\]
+respectively. This includes the cost of addresses. If $D$ is
+polynomial in $n$ and $r=n^{o(1)}$, the $DT$ preimage entries take
+$o(nD)$ words, and the sketch index takes $n^{1+\eu+o(1)}$ words.
+This proves Theorem~\ref{thm:large}.
 
-The sketch dimension is $BT=O_c(rN^5\log(nD+2))$. Computing it
-takes $O((D+B)T)$ operations, and checking one answer per guess
-takes $O(DN)$ operations. Store the original data, the $DT$ hash
-values and the indexes on the sketch. Apply Proposition~\ref{prop:linear}
-to each guess, or Theorem~\ref{thm:grid} directly for
-polylogarithmic sketch dimension. Following the same relative
-position on the curve as $c'\to c$ proves the two bounds in
-Theorem~\ref{thm:large}. For polynomial $D$ the hash tables use
-$o(nD)$ words. If also $r=n^{o(1)}$, the space for the sketch
-indexes is $n^{1+\eu+o(1)}$ words. This completes the proof.
-\pagefigure{guesses}
+\paragraph{An exact match.}
+The index for $r=1$ also handles $\HH(x,q)=0$. Then $w(E)=0$ and
+the normalized distance of the returned sketch is at most $16k/H$.
+Every data word different from $x$ has normalized distance at least
+$1-k/H>16k/H$ by the first test. Thus the returned word equals $x$.
+If $D=0$ every nonempty input is trivial.
+
+\paragraph{One index for all queries.}
+For $D=n^{o(1)}$ build the $D$ structures at integer radii
+$1,\ldots,D$. Return the point closest to the query among their
+answers, using the original distances. For a positive minimum distance
+one of the structures uses precisely that radius. For a zero minimum
+use the preceding argument. Repeating at every radius incurs at most
+$D^2$ in dimension and radius factors, leaving the space and query
+exponents unchanged. This gives another proof of the search and space
+bounds of Theorem~\ref{thm:main}, with polynomial preprocessing.
+Section~\ref{sec:subpoly} gives the sharper preprocessing bound.
+
+\pagefigure{radius-cost}

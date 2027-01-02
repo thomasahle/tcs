@@ -12,11 +12,11 @@ $$
 
 The balanced exponent is $1/(2c-1)$. The proof for $D=\Theta(\log n\log\log n)$ ends in Section 5. Section 6 gives the extension to subpolynomial dimension. Sections 7 and 8 give separate bounds for arbitrary dimension, with polynomial preprocessing and a factor depending on $r$ in the search term.
 
-The [illustrated paper](paper.pdf) has one figure on each page. The [vector drawings](figures/) are part of the LaTeX source. Figures 5–7 compare Las Vegas and deterministic guarantees. See Figures 8 and 13 for the projection and deletion arguments, Figure 26 for the overlapping groups, and Figures 33 and 37 for worked examples of the two dimension reductions. Figure 43 follows a three-bit query through the lookup table and resolves a tie. Figures 44–47 explain conditional averaging, parameter rounding, the finite guard and two toy trees.
+The [illustrated paper](paper.pdf) has one figure on each page. The [vector drawings](figures/) are part of the LaTeX source. Figures 5–7 compare Las Vegas and deterministic guarantees. See Figures 8 and 13 for the projection and deletion arguments, Figure 26 for the overlapping groups, and Figures 31 and 33 for the cyclic shifts and the vote. Figures 35–38 show how to protect differences under parity sketches. Figure 44 follows a three-bit query through the lookup table and resolves a tie. Figures 45–49 explain conditional averaging, parameter rounding, the finite guard, two toy trees and the all-radii index.
 
 ## How this compares with Las Vegas hashing
 
-[Ahle’s Hamming filters](https://arxiv.org/abs/1704.02054v3) guarantee a common codeword for every near pair. His Theorem 1 has balanced exponent $1/c$ and Corollary 1 already gives $1/(2c-1)$ when $cr=D/2$. [Wei’s Theorem 4](https://arxiv.org/abs/1807.07527v1) gives the full ALRW tradeoff with Las Vegas guarantees and expected query time. This paper gives deterministic preprocessing and a worst-case bound for every query. The [comparison](sections/related.tex) includes the radius dependence, the role of random permutations and an example with $D=\Theta(\log n\log\log n)$.
+[Ahle’s Hamming filters](https://arxiv.org/abs/1704.02054v3) guarantee a common codeword for every near pair. His Theorem 1 has balanced exponent $1/c$ and Corollary 1 already gives $1/(2c-1)$ when $cr=D/2$. [Wei’s Theorem 4](https://arxiv.org/abs/1807.07527v1) gives the full ALRW tradeoff with Las Vegas guarantees and expected query time. This paper gives deterministic preprocessing and a worst-case bound for every query. The [comparison](sections/related.tex) includes the radius dependence, lower-order terms, the role of random permutations and an example with $D=\Theta(\log n\log\log n)$. The [Lean comparison](lean/DetANN/Benchmarks.lean) verifies the leading-exponent gap in Figure 6 and specializes our index theorem to both endpoints and the balanced point.
 
 ## How the construction works
 
@@ -24,13 +24,13 @@ A node removes dense groups onto smaller spheres. On the remaining points it cho
 
 ## What Lean checks
 
-The [executable constructor](lean/DetANN/Algorithm.lean) takes rational $c>1$, a rational space exponent $\rho_u\ge0$ and the input points. One index serves all queries and radii. Its finite guard selects exact scanning when the estimates for the tree are insufficient. The construction is asymptotic, with extremely large finite enumerations.
+The [executable all-radii constructor](lean/DetANN/Bundle.lean) takes rational $c>1$, a rational space exponent $\rho_u\ge0$ and the input points. Its index serves every query without a supplied radius. The construction is asymptotic. The finite size checks select exact scanning on ordinary input sizes.
 
-* `Rational.index_promised` proves the requested guarantee for every finite input.
-* `Rational.index_alrw` proves the ALRW exponents for the sum of node populations, stored cells and query loop counts for every fixed polylogarithmic dimension bound. For real constants, `Rational.algorithm_alrw` takes two integer mesh indices.
-* The [query](lean/DetANN/Packed.lean) uses sign arrays and Boolean lookup tables. Lean proves it returns the same index as the geometric search, including ties.
+* [`Bundle.index_promised`](lean/DetANN/Bundle.lean) proves the requested guarantee on every finite input. [`Bundle.subpolynomial`](lean/DetANN/Subpoly.lean) proves the ALRW bounds for stored cells and query loop counts for every positive dimension sequence $D=n^{o(1)}$.
+* [`Large.index_alrw`](lean/DetANN/LargeALRW.lean) covers all $1\le r\le D$ with the explicit dimension and radius factors of Theorem 1.3. It includes the parity sketch and voting costs.
+* [`Rational.index_alrw`](lean/DetANN/Algorithm.lean) gives one filter tree for all radii in polylogarithmic dimension. It also bounds the sum of node populations. The [lookup query](lean/DetANN/Packed.lean) agrees with the geometric search, including ties.
 
-The executable preprocessor counts pairs directly. The manuscript proves the faster preprocessing bound using aggregated moments. The [guide](lean/README.md) describes the checked counts and separates them from the bit-cost and larger-dimension arguments.
+The [guide](lean/README.md) explains the checked counters and the integer parameter interface for real constants. The executable preprocessor counts pairs directly. Preprocessing time and bit complexity are manuscript arguments. Sections 5 and 6 give the faster preprocessing bound using aggregated moments.
 
 ## Reproduce the artifacts
 

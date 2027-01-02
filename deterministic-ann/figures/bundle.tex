@@ -1,0 +1,21 @@
+\begin{diagram}
+\node[heading] at (7.94,5.51) {Which construction supplies the answer?};
+\node[tile,minimum width=3.84cm,minimum height=1.30cm] at (2.31,3.98)
+   {\textbf{Small words}\\\texttt{Rational.index}};
+\node[tile,fill=lilac,draw=iris,minimum width=4.09cm,minimum height=1.30cm] at (7.94,3.98)
+   {\textbf{Dyadic blocks}\\\texttt{Blocks.make}};
+\node[tile,fill=mint,draw=jade,minimum width=3.84cm,minimum height=1.30cm] at (13.57,3.98)
+   {\textbf{One radius}\\\texttt{Large.index}};
+\draw[axis] (4.38,3.98)--(5.77,3.98);
+\draw[flow] (10.13,3.98)--(11.48,3.98);
+\node[note] at (2.31,2.81) {leaf factor $C$};
+\node[note] at (7.94,2.81) {additive error $d/H^8$};
+\node[note] at (13.57,2.81) {threshold $cr$};
+\draw[flow] (13.57,2.43)--(13.57,1.22)--(10.21,1.22);
+\node[note] at (11.93,1.81) {all $r$};
+\node[tile,draw=jade,fill=mint,minimum width=4.22cm,minimum height=1.16cm] at (7.94,1.22)
+  {\textbf{All radii}\\\texttt{Bundle.index}};
+\draw[flow] (5.70,1.22)--(4.41,1.22);
+\node[good] at (2.31,1.22) {$\HH(y,q)\le c\min_x\HH(x,q)$};
+\end{diagram}
+\figcaption{Composing the executable indices}{Arrows show how to build a larger structure from a smaller one. The bottom row also works for an exact match because the radius-one structure already distinguishes distance zero.}

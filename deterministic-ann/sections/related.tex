@@ -36,10 +36,16 @@ The analysis of far collisions has a different role for randomness.
 For instance, Lemma~4 of~\cite{Ahle} randomly permutes the coordinates
 and partitions them into equal blocks. For \emph{every} permutation,
 some block has at most the average number of errors of a given near
-pair. Randomness bounds the probability that a given far pair also
-looks near in a particular block. Lemma~3 uses bucket parities before
-partitioning to treat small radii. These two reductions motivate the
-separate guarantees we seek for data and queries.
+pair. For a fixed far pair $x,y$ and a particular block $S$ of size
+$b$, Lemma~4 chooses $b$ so that
+\[
+  \Prob\big[\HH(x|_S,y|_S)<(1-\epsilon)cr\,b/D\big]\le1/n .
+\]
+Lemma~3 uses bucket parities before partitioning to treat small radii.
+In Sections~\ref{sec:dimension} and~\ref{sec:radius} we also use blocks
+and parities. We choose partitions from the data. For every query a
+majority of blocks estimate all its distances up to an additive error.
+This allows the blocks themselves to vote on which candidate to return.
 
 \pagefigure{block-example}
 
@@ -80,9 +86,17 @@ in this regime are
  \bottomrule
 \end{tabular}
 \end{center}
-The dimension factor is absorbed here. Outside subpolynomial dimension
-we keep it visible in Theorem~\ref{thm:large}. In particular that theorem
-pays a factor of $r$ in the search term, which can be polynomial.
+The dimension factor is absorbed here. For larger dimensions
+Theorem~\ref{thm:large} retains a factor of $r$ in the search term,
+which can be polynomial.
+
+There is also a difference in the lower-order terms. Up to powers of
+$\log\log n$, Ahle's two exponent losses are $O((\log n)^{-1/4})$
+and $O((\log n)^{-1/3}/z)$, respectively. On the bounded grids of
+Theorem~\ref{thm:grid}, Appendix~\ref{sec:lattice} gives a loss
+$O_c(\sqrt{\log\log n}/(\log n)^{1/6})$ for our construction.
+At $cr=D/2$ the leading exponents agree and Ahle's displayed loss
+decays faster.
 
 \pagefigure{ahle-curve}
 
@@ -97,7 +111,7 @@ distance. Substitution gives~\eqref{eq:curve}. Their list-of-points
 lower bound~\cite[Theorem~1.6]{ALRW} has model restrictions. We
 use the curve as an upper-bound benchmark.
 
-Ahle asks two separate questions in the conclusion of~\cite{Ahle}.
+Two questions in the conclusion of~\cite{Ahle} concern us here.
 Can one obtain data-dependent exponents with Las Vegas guarantees?
 Can one dispense with randomness altogether? Wei~\cite[Theorem~4]{Wei}
 addresses the former, using Las Vegas spherical filters in the ALRW

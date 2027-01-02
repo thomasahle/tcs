@@ -1,8 +1,8 @@
-import DetANN.Algorithm
+import DetANN.Subpoly
 
 /-!
 Run the illustrated lookup, two one-bit constructions, rational
-rounding, averaging and the public index on small inputs. The toy
+rounding, averaging, block votes, parity tests and the public indices. The toy
 budgets exercise both recursive cases independently of the size guard.
 -/
 open DetANN Lookup
@@ -83,5 +83,62 @@ def peeled := preprocess (recipeOne 2) 3 tiny
 #guard (index 2 (1/3) tiny).answer tiny (tiny 1) == some 1
 #guard (index 2 0 P).answer P x == some 0
 #guard (index 2 3 P).answer P (P 3) == some 3
+
+/-- Left and right nominees are 0 and 2. A tie in the left half elects
+0, and a 3-to-1 vote at the root elects 2. -/
+def price (j i : Fin 4) : ℕ :=
+  if j = 0 then i.val else if i = 0 then 8 else i.val
+
+#guard Blocks.play 3 id price 1 [0,1] == 0
+#guard Blocks.play 3 id price 1 [2,3] == 2
+#guard Blocks.play 3 id price 2 [0,1,2,3] == 2
+#guard Blocks.votes 2 (List.finRange 4) == 8
+
+/-- Figure 36 uses positions 1, 2, 3 and buckets a, b, c.
+Here both are indexed from 0. Only the middle label is free. -/
+def f36 (j : Fin 3) : Bool := j != 2
+def fixed36 : Finset (Fin 1 × Fin 3) := {(0,0),(0,2)}
+def label36 (u : Fin 3) (z : Fin 1 × Fin 3) : Fin 3 :=
+  if z.2 = 0 then 0 else if z.2 = 2 then 1 else u
+def tests36 (s : Finset (Fin 1 × Fin 3)) (u : Fin 3) : ℚ × ℚ :=
+  (Parity.stat (fun _ => false) f36 none s (label36 u) 0,
+   Parity.stat (fun _ => false) f36 (some 2) s (label36 u) 0)
+
+#guard tests36 fixed36 0 == (1/9, -1/3)
+#guard tests36 Finset.univ 0 == (1, -1)
+#guard tests36 Finset.univ 1 == (-1/3, 1)
+#guard tests36 Finset.univ 2 == (-1/3, -1)
+
+def pair (x : Fin 2) (j : Fin 4) : Bool := x == 1 && j.val % 2 == 0
+/-- Two repetitions separate the two differing bits, and both put
+the two outside coordinates in bucket zero. -/
+def checkLabels : Bool :=
+  let keys := Blocks.productList 2 4
+  let colors := Blocks.chooseTable 0 (List.finRange 3) (Parity.score pair (1/128)) keys
+  keys.map colors == [2,0,1,0,2,0,1,0] &&
+    (Parity.bucket (Parity.family colors 0) 0).card == 2 &&
+    Parity.score pair (1/128) Finset.univ colors == 183299/9216
+
+#guard checkLabels
+#guard Parity.encode (fun _ : Fin 4 => (0 : Fin 2)) (pair 1) 0 == false
+#guard Parity.encode (fun j : Fin 4 => (⟨j.val/2, by omega⟩ : Fin 2)) (pair 1) 1 == true
+
+def table (x : Fin 2) (j : Fin 2 × Fin 2) : Bool := x == 1 && j.1 == j.2
+def checkShifts : Bool :=
+  let keys := Blocks.productList 2 2
+  let shifts := Blocks.chooseTable 0 (List.finRange 2) (Blocks.score table (1/128)) keys
+  keys.map shifts == [1,0,0,0] && Blocks.score table (1/128) Finset.univ shifts == 16383/128
+
+#guard checkShifts
+#guard (Large.index 2 0 0 P).answer P (P 1) == some 1
+#guard (Large.index 2 0 4 P).answer P (P 3) == some 3
+#guard (Large.index 2 0 1 P).answer P x == some 0
+#guard Bundle.answer (Bundle.index 2 0 P) P x == some 0
+#guard Bundle.answer (Bundle.index 2 0 P) P (P 3) == some 3
+#guard Bundle.answer (Bundle.index 2 0 tiny) tiny (tiny 1) == some 1
+#guard Bundle.answer (Bundle.index 2 0 (n := 0) (D := 1) Fin.elim0) Fin.elim0 (tiny 0) == none
+
+def zeroBits : Words 2 0 := fun _ => Fin.elim0
+#guard Bundle.answer (Bundle.index 2 0 zeroBits) zeroBits Fin.elim0 == some 0
 
 end Example

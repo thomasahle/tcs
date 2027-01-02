@@ -1,0 +1,88 @@
+\section{Selecting a finite cover}\label{sec:selection}
+
+To simplify the probability bookkeeping we keep the deleted tapes as
+dummy outcomes. Both of their filters are empty. They can be dropped
+from the stored structure after selection. For any event the lost mass
+is at most the total mass of deleted tapes, independent of how that
+event meets the deletion set. In particular, if the data satisfy
+Lemma~\ref{lem:delete} with the parameters of~\eqref{eq:slack}, the
+new single-direction and joint probabilities obey
+\begin{equation}\label{eq:prob}
+ p_{\mathrm u}\le e^{-h},\qquad p_{\mathrm q}\le e^{-\gamma^2 h},
+ \qquad p_*\ge e^{-Jh-o(h)}.
+\end{equation}
+Here the single probabilities are maxima over the directions of interest.
+The joint probability is the minimum over \emph{ordered} pairs of
+correlation at least $a-4/t^2$. The subtraction giving the last
+inequality is valid for each such pair even if the data and the pair
+are chosen adversarially before the deletion. There is no factor
+depending on the number of pairs in this subtraction.
+
+\begin{lemma}[Finite selection]\label{lem:selection}
+Suppose a finite uniform sample has two hit predicates per direction in
+a finite list $\cV$ of size $H$. Let $p_{\mathrm u},p_{\mathrm q}$
+bound the two single hit probabilities above, and let $p_*>0$ bound
+the required joint probabilities below. Put
+\[
+ L_0=\ceil{\log_2(4H+4)},\qquad
+ T=\ceil{8L_0/p_*},\qquad
+ K_i=\ceil{4T p_i+8L_0}\quad(i=\mathrm u,\mathrm q).
+\]
+One can deterministically select a multiset of $T$ outcomes that hits
+every required pair and has both degrees at most $K_i$ for every
+direction. With the actual maximum and minimum probabilities obtained
+by counting, the cost is polynomial in $H$, $T$ and the size of the
+sample space, given its hit table.
+\end{lemma}
+\begin{proof}
+Draw $T$ independent outcomes. Use the objective
+\[
+ \#\{\text{uncovered required pairs}\}
+     +\sum_{i\in\{\mathrm u,\mathrm q\}}\sum_{x\in\cV}2^{d_i(x)-K_i},
+\]
+where $d_i(x)$ is the degree in the sample. Its expectation is at most
+\begin{equation}\label{eq:expect}
+ H^2(1-p_*)^T+\sum_i H\,2^{-K_i}(1+p_i)^T
+ \ \le\ H^2 e^{-8L_0}+2H\,2^{-8L_0}<1.
+\end{equation}
+Indeed, $1+z\le e^z$ and $4\log 2\ge1$. At each draw try every outcome
+and minimize the remaining conditional expectation. For each still
+uncovered pair the term is its actual miss probability raised to the
+remaining number of draws. A degree term is its current power of two
+times $(1+p_i(x))$ raised to that same number, with the actual
+single-direction probability. A fixed objective below one implies
+the conclusion. These are rational operations with a common denominator
+dividing the sample-space size raised to $T$ times $2^{\max_i K_i}$.
+The numerator lengths are polynomial as well. If no pair is required,
+use $p_*=1$.
+\end{proof}
+
+We apply Lemma~\ref{lem:selection} to $\cV$ built separately for
+each map $A_j$ and sphere centre $p$. Write $S_j=\sqrt b A_j$.
+For any data point or query $q$ of the bounded grid the vector $S_j q$
+is integral with coordinates of magnitude at most $DU$. Thus take
+\begin{equation}\label{eq:directions}
+ \cV_j=\left\{
+     \frac{l-S_j p}{\norm{l-S_j p}}:
+     l\in[-DU,DU]^b\cap\Z^b,\quad l\ne S_j p\right\}.
+\end{equation}
+Possible repetitions are harmless. This list contains every nonzero
+normalized projected direction, since normalization removes the
+positive scalar factors. Its size is at most
+$(2DU+1)^b=\exp(O(bt))$. Counting hit probabilities over all tapes
+and all ordered pairs therefore costs $n^{o(1)}$, once the oversized
+caps have been marked. The latter marking costs $m n^{o(1)}$ for
+a residual list of $m$ data points. Dot products divided by square
+roots can be compared exactly by checking signs and squaring.
+
+It is important that the count of selected outcomes is much smaller
+than the enumeration cost at the level of logarithms. We have
+$\log L_0=O(\log t)=o(h)$ and, by~\eqref{eq:prob},
+\begin{equation}\label{eq:degrees}
+ \log T\le Jh+o(h),\qquad
+ \log K_{\mathrm u}\le \eu h+o(h),\qquad
+ \log K_{\mathrm q}\le \eqry h+o(h).
+\end{equation}
+The additive $8L_0$ in a degree bound is included even when the
+corresponding exponent vanishes. The algorithm may inspect all selected
+outcomes when visiting a node. Only the matching children are entered.

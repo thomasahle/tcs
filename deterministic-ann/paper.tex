@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.08in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,xcolor}
+\definecolor{blueblack}{RGB}{19,54,79}
+\definecolor{sea}{RGB}{0,92,102}
+\usepackage[colorlinks=true,linkcolor=blueblack,citecolor=sea,urlcolor=sea,
+  pdftitle={Deterministic Hamming near neighbours at the ALRW tradeoff}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\eu}{\rho_{\mathrm u}}
+\newcommand{\eqry}{\rho_{\mathrm q}}
+\newcommand{\HH}{d_{\mathrm H}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\half}{\tfrac12}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\DeclareMathOperator{\poly}{poly}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Bin}{Bin}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[2]
+\pagestyle{myheadings}
+\markright{\small\textsc{Deterministic Hamming near neighbours}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\small\color{sea}\textsc{Research draft}\quad$\cdot$\quad 2 January 2027}\\[1.2em]
+  {\LARGE\bfseries\color{blueblack}Deterministic Hamming near neighbours\\[.22em]
+       at the ALRW tradeoff}
+\end{center}
+\begin{abstract}
+We give a deterministic filter tree for approximate near-neighbour search in Hamming
+space. For fixed $c>1$ and dimension $D=n^{o(1)}$, the construction has
+preprocessing time and space $n^{1+\eu+o(1)}$ and worst-case query time
+$n^{\eqry+o(1)}$ whenever
+$c\sqrt{\eqry}+(c-1)\sqrt{\eu}\ge\sqrt{2c-1}$.
+The balanced exponent is $1/(2c-1)$.
+A family of projections enforces two different guarantees. Every direction
+survives on most maps, and each map distorts only a small fraction of the
+stored pairs. After projection we delete every filter whose data list is too
+large. Counting tuples inside such a filter bounds the deletion probability
+below the scale of the joint hit probability for any near pair. We can then
+select a cover by conditional expectation over the finite set of projected
+directions. The proof for polylogarithmic dimension also applies to squared
+Euclidean distance on bounded integer grids. We give separate bounds with
+explicit dimension and radius factors for larger Boolean cubes.
+\end{abstract}
+
+\tableofcontents
+\bigskip
+\noindent\small\textit{Verification.}
+This research draft and its accompanying Lean development were prepared
+with OpenAI Codex. The guide in \file{lean/README.md} identifies the
+machine-checked statements and their hypotheses. The manuscript contains
+the mathematical proof and the bit-cost analysis.
+\normalsize
+\clearpage
+\input{sections/overview}
+\input{sections/projections}
+\input{sections/caps}
+\input{sections/selection}
+\input{sections/tree}
+\input{sections/subpolynomial}
+\input{sections/dimension}
+\input{sections/radius}
+\appendix
+\input{sections/lattice}
+\input{sections/verification}
+\begin{thebibliography}{9}
+\bibitem{AR}
+A.~Andoni and I.~Razenshteyn.
+Optimal data-dependent hashing for approximate near neighbors.
+\emph{STOC}, 2015.
+
+\bibitem{ALRW}
+A.~Andoni, T.~Laarhoven, I.~Razenshteyn and E.~Waingarten.
+Optimal hashing-based time-space trade-offs for approximate near neighbors.
+\emph{SODA}, 2017.
+
+\bibitem{IM}
+P.~Indyk and R.~Motwani.
+Approximate nearest neighbors: towards removing the curse of dimensionality.
+\emph{STOC}, 1998.
+\end{thebibliography}
+\end{document}

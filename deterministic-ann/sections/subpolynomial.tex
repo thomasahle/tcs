@@ -1,0 +1,408 @@
+\section{Subpolynomial dimension}\label{sec:subpoly}
+
+We prove Theorem~\ref{thm:main}. There are two difficulties in extending
+Section~\ref{sec:tree} directly. A factor polynomial in $D$ per size
+step may now be too expensive. Also the number of radius reductions
+may be so large that searching every dense group exhausts the query
+budget. We pay for the dimension reduction once for a whole sequence
+of filters. When the current radius is large compared with the search
+radius, we allow the dense groups to overlap and enter at most one
+of them.
+
+Fix $1\le r\le D$. In addition to $N=\ceil{\log_2(n+2)}$, set
+\begin{align*}
+ L&=\ceil{\log_2(N+2)},&
+ P_0&=\ceil{\log_2(D+2)}+L^{10},&
+ H&=\ceil{\sqrt{NP_0}},\\
+ s&=\min\{L,\floor{(N/H)^{1/32}}\},&
+ \Delta&=s^{-4},&
+ h&=L^4,\\
+ \tau&=2^{-20H},&
+ \Lambda&=(1+1/H)^{-H^2}.&&
+\end{align*}
+Here $P_0=o(H)$, $H=o(N)$, $s\to\infty$ and
+\begin{equation}\label{eq:scales}
+ Hs^8\log(2s)=o(N),\qquad h=o(H),\qquad
+ e^{-H}\le\Lambda=\exp(-H+O(1)).
+\end{equation}
+For the first estimate use $s^8\le(N/H)^{1/4}$ and
+$\log(2s)=O(\log(2N/H))$. At small sizes use a scan if $s<4$,
+$as^2\le12$ or $c(1-\Delta^2/16)\le1$.
+
+A node stores points in a closed ball $B(p,R)$, initially $p=0$,
+$R^2=D$. The node has $m_0$ indices. Use a scan leaf for
+$m_0\le 2^{24H}$. If $2R\le(\sqrt c-1)\sqrt r$, one arbitrary
+representative suffices by the triangle inequality for Euclidean
+distance. Store the points with squared distance to $p$ at most
+$(1-\Delta^2/16)R^2$ in one unconditionally searched child on that
+smaller ball. Only the remaining shell is used below. On it put
+\[
+ u_x=x-p,\qquad z_x=u_x/R,\qquad
+ \theta_{xy}=\ip{z_x}{z_y},\qquad
+ 1-\Delta^2/16\le\norm{z_x}^2\le1.
+\]
+We call an edge that shrinks the squared radius by the factor
+$1-\Delta^2/16$ a radius step. A size step keeps the ball fixed and
+shrinks the population by at least the factor $\Lambda$, meaning
+the new population is at most $m_0\Lambda$.
+
+\subsection{Projecting the shell in stages}
+
+\begin{lemma}\label{lem:stages}
+For a list of $m>0$ shell indices one can construct a tree of
+projections with $\exp(o(H))$ complete paths, each ending in dimension
+$d_*\le Hs^{256}$. A path may omit some data. Write $v_x$ for the
+unit direction of a retained final image.
+\begin{enumerate}
+\item For every $x$ and nonzero query direction, some path retains $x$,
+gives a nonzero query image and preserves the inner product of their
+two unit directions to within $\Delta/100$.
+\item On each path one can compute scores $E_x\ge0$ with
+$\sum_x E_x\le m^2 2^{-90H}$. For each $x$, at most $E_x$ indices $y$
+have an omitted endpoint or violate
+$|\ip{v_x}{v_y}-\theta_{xy}|\le\Delta/100$.
+\end{enumerate}
+The construction takes $m n^{o(1)}$ time. Computing all path images
+of a query takes $n^{o(1)}$ time.
+\end{lemma}
+
+\begin{proof}
+At dimension $d>Hs^{256}$ put
+\[
+ g=d/H,\quad b=\ceil{(dH)^{1/4}}^2,\quad
+ \eta=2^{-\ceil{(\log_2 g)/16}},\quad
+ l=\ceil{\frac{1024H}{\floor{\log_2 g}}},\quad
+ M=\ceil{10^9d^4\eta^{-4}}.
+\]
+The stage has $M$ children, one per sign matrix scaled by $1/\sqrt b$.
+On a child omit every active vector whose squared norm is distorted by
+more than a relative $\eta$. Pass the other images to the next stage
+without normalization.
+
+Since $\sqrt g\le b/H\le4\sqrt g$, the sum of the tolerances along a
+path is at most $2s^{-16}$. Indeed, going backwards, the ratio $g$
+at the preceding stage is at least the current ratio squared divided
+by 16. Thus the bounds $g^{-1/16}$ decrease backwards by factors
+at most $2^{1/4}s^{-16}$, starting below $s^{-16}$. The product of
+squared-norm changes lies between $1-\sum\eta$ and $\exp(\sum\eta)$.
+All active squared norms therefore lie in $[R^2/2,2R^2]$. There are
+$O(L)$ stages since $\log g$ contracts by a constant factor at each
+reduction. Summing these logarithms gives
+$\sum\log M=O(\log(D+2)+L^2)=o(H)$ along a path.
+
+At a stage with active vectors $u'_x$ use $B_j=A_j^\top A_j-I$ and
+replace the penalties in~\eqref{eq:objective} by
+\[
+ P_{xy}^{(j)}=\left(\frac{(u'_x)^\top B_j u'_y}{\eta R^2/2}\right)^{2l}.
+\]
+Put the penalty equal to zero if an endpoint was omitted earlier.
+The scale $m$ in the objective remains the initial list size.
+By Lemma~\ref{lem:signmoment} and the active norm bounds,
+\[
+ \E P_{xy}^{(j)}\le
+ \left(\frac{C l}{b\eta^2}\right)^l
+ \le g^{-l/4}\le 2^{-256H}.
+\]
+Here $b\eta^2\ge H g^{3/8}/4$ and $l=O(H/\log g)$, since
+$\log g=o(H)$. The minimum possible $g$ tends to infinity.
+Use $\eta$ as the tensor tolerance and $2^{100H}$ as the data
+coefficient in~\eqref{eq:objective}. Its expectation is below one.
+The sign choices give the same one-percent bound as in
+Lemma~\ref{lem:projection} for every real direction. On each map,
+\begin{equation}\label{eq:scorecost}
+ m^{-1}\sum_xP_{xx}^{(j)}+m^{-2}\sum_{x,y}P_{xy}^{(j)}<2^{-100H}.
+\end{equation}
+
+\paragraph{Time for a stage.}
+Expanding over ordered tuples can now be too expensive. Use commutative
+polynomials in the $2d$ coordinates of two formal vectors $X,Y$,
+through total degree $4l$. The coefficient count is
+\[
+ \binom{2d+4l}{4l}\le\exp(O(l\log(2+d/l)))=\exp(O(H)),
+\]
+using $d/l=O(g\log g)$. For a partially assigned sign row $w$,
+compute conditional mixed moments of $w\cdot X,w\cdot Y$ up to order
+$2l$ in each variable. When adjoining a sign, expand each of
+the two powers by the binomial theorem and multiply the two expansions.
+Use the fixed value or the expected power of that same sign at their
+\emph{combined} exponent. This gives the moments of
+$(w\cdot X)(w\cdot Y)-X\cdot Y$ through order $2l$.
+Combine independent rows by the binomial theorem, divide by the
+appropriate powers of $b$, and apply the penalty scaling.
+
+For every multi-index $I$ through degree $4l$ compute
+$S_I=\sum_{x\ {\rm active}}(u'_x)^I$. Replace a monomial $X^IY^J$
+by $S_I S_J$ to sum over pairs, or by $S_{I+J}$ for the diagonal.
+For the realized matrix use $(u'_x)^I S_J$ to get the sum over $y$
+for a fixed active $x$. The tensor part still has degree at most
+eight in the signs. The work per trial after forming the moment sums
+is polynomial in $d,b,l$ and the coefficient count. All sign trials
+together, including the initial and final passes over the data, cost
+$m n^{o(1)}$.
+
+\paragraph{The path guarantees.}
+For a fixed path put
+\[
+ E_x=\sum_{\rm stages}
+ \left(mP_{xx}^{(j)}+\sum_y P_{yy}^{(j)}+\sum_y P_{xy}^{(j)}\right)
+\]
+using its chosen map at each stage. The sum over $x$ is at most
+$2m^2 2^{-100H}$ per stage by~\eqref{eq:scorecost}. An omission pays
+more than one in the diagonal penalty, because the current squared
+norm is at least $R^2/2$. A change of raw inner product by more than
+$\eta R^2/2$ pays more than one in the pair penalty. Charge a pair
+if either kind of event occurs. These charges are bounded by $E_x$,
+including all partners of an omitted $x$.
+For uncharged pairs the raw inner product divided by $R^2$ differs
+from $\theta_{xy}$ by at most $\sum\eta/2$. The product of the
+two final norms divided by $R^2$ lies between
+$(1-\Delta^2/16)(1-\sum\eta)$ and $\exp(\sum\eta)$. Normalization
+therefore gives error $O(\Delta^2+\sum\eta)\le\Delta/100$ in total.
+
+For one fixed point and query, at each stage choose a map good on
+their current unit directions and the difference of these directions.
+The point survives. Lemma~\ref{lem:angle} gives cumulative angular
+error at most $5\sum\eta\le\Delta/100$. The algorithm tries all
+paths. If $D\le Hs^{256}$ take the identity as the only path with
+$E_x=0$. In this case only normalization of the shell contributes
+to the second error. The path count and the stage work give the
+claimed costs.
+\end{proof}
+
+Set $K=1000d_*s^4$ and round the coordinates of $K v_x$ to the nearest
+integers $Z_x$. Define $\bar z_x=Z_x/(K+d_*)$. Then
+$\norm{\bar z_x}\le1$ and both $\bar z_x$ and $Z_x/\norm{Z_x}$ are
+within $\Delta/250$ of $v_x$. Indeed $\norm{Z_x-Kv_x}\le\sqrt{d_*}/2$,
+and normalization of $Z_x/K$ increases this distance bound by at most
+a factor of two. Use the same rule for a nonzero query image. Omitted
+data may use $\bar z_x=0$ for the next test and are absent from filters.
+
+\subsection{Certifying a sparse remainder}
+
+Let $Y$ be the current shell of size $m$. Use one path of
+Lemma~\ref{lem:stages} for $Y$. Except for at most $E_x$ partners,
+$|\ip{\bar z_x}{\bar z_y}-\theta_{xy}|\le\Delta/50$.
+Use the polynomial of Lemma~\ref{lem:dense} with degree
+$l_0=\ceil{4096H/\Delta^2}$ and tolerance $\Delta$, and write
+$C_x=\sum_{y\in Y}P(\ip{\bar z_x}{\bar z_y})$. Let $D_x(b)$ count
+$y\in Y$ for which $\theta_{xy}\ge b$. Then
+\[
+ D_x(\Delta)-E_x-m2^{-100H}
+   \le C_x\le D_x(\Delta/2)+E_x+m2^{-100H}.
+\]
+Indeed, for each uncharged pair with $\theta_{xy}\ge\Delta$ or
+$\theta_{xy}<\Delta/2$ the binomial mean fraction differs from the
+cutoff in the desired direction by at least $\Delta/10$.
+The error $\exp(-2l_0\Delta^2/100)$ is at most $2^{-100H}$.
+If $C_x-E_x-m2^{-100H}\ge m_0\tau/2$ use $x$ as a pivot, since
+$D_x(\Delta/2)\ge m_0\tau/2$. If there is no pivot, summing gives
+\begin{equation}\label{eq:residualcost}
+ \sum_x D_x(\Delta)\le mm_0\tau/2+2\sum_x E_x+2m^2 2^{-100H}
+       \le m_0^2\tau .
+\end{equation}
+Using multinomial expansion and sums of monomials as before gives
+all $C_x$ in $m n^{o(1)}$ time since
+$\log\binom{d_*+l_0}{l_0}=O(Hs^8\log(2s))=o(N)$.
+
+\subsection{Overlapping balls with a single query decision}\label{sec:overlap}
+
+Recompute the preceding test after each removal until the shell is
+empty or~\eqref{eq:residualcost} holds. At the start of the node fix
+$u_0=\sqrt r/R$ and $\zeta=2^j$ with $j$ the least integer for which
+$4^jR^2\ge r$. Thus $u_0\le\zeta<2u_0$. Every pivot at this node
+uses the same $\zeta$. For a pivot $x$ put
+$S(b)=\{y\in Y:\theta_{xy}\ge b\}$.
+
+If $\zeta>\Delta/32$, remove $S(\Delta/2)$ and make it one
+unconditionally searched child. Otherwise put
+$J_0=\floor{\Delta/(8\zeta)}$ and $b_i=\Delta/2-2i\zeta$ for
+$0\le i\le J_0$. All $b_i$ are at least $\Delta/4$. Choose an
+$i<J_0$ minimizing $|S(b_{i+1})|/|S(b_i)|$. Multiplying all these
+ratios and using $|S(b_0)|\ge m_0\tau/2$ gives
+\[
+ \frac{|S(b_{i+1})|}{|S(b_i)|}\le (2/\tau)^{1/J_0}
+       =\exp(O(Hu_0/\Delta)).
+\]
+Give the child all of $S(b_{i+1})$ and remove only $S(b_i)$ from $Y$.
+At most $2/\tau$ iterations are possible under either rule.
+
+Use centre $p'=p+(\Delta/4)(x-p)$ and squared radius
+$(R')^2=(1-\Delta^2/16)R^2$ for the child. In both cases
+\[
+ \norm{z_y-(\Delta/4)z_x}^2
+  \le 1-(\Delta/2)(\Delta/4)+\Delta^2/16=1-\Delta^2/16.
+\]
+In the overlapping case inspect pivots in construction order and
+enter the \emph{first} child satisfying
+\[
+  \ip{x-p}{q-p}/R^2\ge b_i-\zeta .
+\]
+On success skip all other shell children and the residual. On failure
+of every test continue to the residual. The inner ball is always
+searched. For a near $y$, the left side differs from $\theta_{xy}$
+by at most $u_0\le\zeta$ by Cauchy--Schwarz. Thus a failed test
+cannot have removed $y$ in $S(b_i)$. A successful test guarantees
+that any still present near point belongs to $S(b_{i+1})$. When the
+rule is unconditional, visit all pivot children and the residual.
+
+The total population of all radius children divided by $m_0$, and
+the number of radius children searched by a query, are each at most
+\begin{equation}\label{eq:radiusbranch}
+ \exp\big(O(1+H\min(1,u_0/\Delta))\big).
+\end{equation}
+For the overlap case sum the ratio bound over the disjoint removed
+sets and include the inner ball. A query enters at most one pivot
+child. In the unconditional case the removals are disjoint and the
+query enters at most $1+2/\tau$ radius children, with $u_0>\Delta/64$.
+All the pivot tests cost $n^{o(1)}$ query time at this node. Even
+enumerating all candidate thresholds per pivot in preprocessing is
+affordable since $1/u_0\le\sqrt D$.
+
+\subsection{A sequence of small filter steps}
+
+Let $X$ be the residual shell of size $m>0$. If $m\le m_0 2^{-2H}$,
+give it one size child. Otherwise~\eqref{eq:residualcost} gives at
+most $m^2 2^{-16H}$ ordered pairs with $\theta_{xy}\ge\Delta$.
+
+\paragraph{Representatives.}
+The mean $\mu=m^{-1}\sum_x z_x$ satisfies
+$\norm\mu^2\le\Delta+2^{-16H}$ by expanding its square. Choose
+$s^4$ representatives, with repetition, whose average direction has
+norm at most $4/s^2$. Starting with zero error sum, repeatedly add
+a vector $z_x-\mu$ with nonpositive dot product against that sum.
+One exists by averaging. Its squared norm is at most four, so the
+squared norm of the sum increases by at most four. The resulting
+average differs from $\mu$ by at most $2/s^2$. These choices can be
+made with the common scale $R$ removed.
+
+Check these representatives on every query routed to the residual.
+If none is acceptable and $Q=\norm{q-p}>0$, at least one of them
+has dot product at least $-4/s^2$ with $w=(q-p)/Q$. Thus
+$cr<R^2+Q^2+8RQ/s^2$. Every near point $x\in X$ satisfies
+\[
+ \ip{z_x}w>
+ \frac{(a-\Delta^2/16)R^2+aQ^2}{2RQ}-\frac4{cs^2}
+ \ge a-\Delta^2/16-4/(cs^2)>0 .
+\]
+Normalizing $z_x$ only increases this bound. For $Q=0$ a near
+point implies $(1-\Delta^2/16)R^2\le r$ and every representative
+is acceptable.
+
+\paragraph{One projection tree for the sequence.}
+Apply Lemma~\ref{lem:stages} to $X$. Try every path, using the
+rounded vectors $Z_x,Z_q$, skipping omitted data and zero query
+images. Group the data by $\norm{Z_x}^2$, which takes at most
+$d_*K^2+1$ integer values. At least one path keeps a given near
+pair with normalized rounded correlation at least $a-6/s^2$. On
+\emph{every} path the number of retained pairs of normalized rounded
+correlation above $2\Delta$ is at most
+\[
+  m^2(2^{-16H}+2^{-90H})\le m^2 2^{-15H}.
+\]
+These estimates use the two separate guarantees of the lemma and
+the rounding bounds.
+
+\paragraph{Filtering.}
+Within each norm group keep filtering until the current list has
+size at most $m\Lambda$. Every nonempty terminal list becomes a
+size child with the original ball and original points. Try all norm
+groups on the query path, including any groups already terminal.
+In any intermediate list of size $m'>m\Lambda$, the fraction above
+$2\Delta$ is at most
+\[
+  2^{-15H}\Lambda^{-2}\le 2^{-15H}e^{2H}\le2^{-18h}.
+\]
+This follows from the count in the whole path and holds for arbitrary
+subsets of that size.
+
+Use the construction of Sections~\ref{sec:project}--\ref{sec:selection}
+at each intermediate list, with $t=L$, tolerance $L^{-4}$,
+ambient dimension $d_*$ and vectors $Z_x$ of common norm. Apply
+the map also to $Z_q$. Except for a fraction $3\cdot2^{-20h}$,
+normalized correlations change by at most $5L^{-4}$ on each map.
+Thus the fraction above $8\Delta$ is at most $2^{-17h}$. The
+projected direction list is given by~\eqref{eq:directions} with
+centre zero and coordinate bound $K$. In the cap construction use
+\[
+ k=s^2,\qquad \lambda=(1+1/s)^{-sh},\qquad
+ \xi=8\Delta,\qquad\text{required correlation }a-10/s^2 .
+\]
+The logarithm of the deletion bound is $-sh/2+O(h)$ as in
+\eqref{eq:slack}. With the new angular threshold the joint lower
+bound has logarithm at least $-Jh-O_c(h/s^2+\sqrt h+1)$.
+By~\eqref{eq:degrees} the two degrees, including the maps of this
+small step, are at most $\exp((\rho_i+o(1))h)$ for
+$i=\mathrm u,\mathrm q$. A pair starting at correlation at least
+$a-6/s^2$ has a common child by Lemmas~\ref{lem:angle}
+and~\ref{lem:selection}. For the \emph{next} small step take the
+same initial $Z_x,Z_q$ of this path, so no accumulated angle error
+has to be paid.
+
+The query follows all matching filters, entering each terminal list
+it reaches. A sequence has length at most
+\[
+ 1+\frac{\log(1/\Lambda)}{\log(1/\lambda)}
+       \le(1+o(1))H/h.
+\]
+All paths and norm groups together cost a factor $\exp(o(H))$.
+The total population of size children divided by $m_0$, and the
+number of size children entered by a query, are therefore at most
+\begin{equation}\label{eq:sizebranch}
+ \exp((\eu+o(1))H),\qquad \exp((\eqry+o(1))H),
+\end{equation}
+respectively. These bounds also cover the single small residual
+child. The preceding routing arguments prove correctness by induction
+on the recursion.
+
+\subsection{Counting copies with overlap}
+
+The representative stopping rule and the size shrinkage bound the
+numbers of radius and size steps on a path by
+\[
+ C=O_c(1+\Delta^{-2}\log(D+2))=o(N),\qquad
+ F=\frac{\log n}{\log(1/\Lambda)}=(1+o(1))\frac{\log n}{H}=o(N).
+\]
+At consecutive radius steps $u_0$ increases by the same factor
+$(1-\Delta^2/16)^{-1/2}$. While $u_0\le\Delta$, the sum of
+$u_0/\Delta$ is $O(\Delta^{-2})$ by a geometric series. After this
+there are at most $O_c(\Delta^{-2}\log(2/\Delta))$ further radius
+steps. Thus the logarithm of the product of the bounds in
+\eqref{eq:radiusbranch} on any path is
+\[
+ O_c(C+H\Delta^{-2}\log(2/\Delta))=o(N)
+\]
+by~\eqref{eq:scales}. This estimate is why the overlap was needed.
+
+Fix a word in the two types of step. For preprocessing give each edge
+weight equal to the ratio of child to parent population. For a query
+give an entered edge weight one and every other edge weight zero. At
+each node divide each weight of the prescribed type by the corresponding
+bound in~\eqref{eq:radiusbranch} or~\eqref{eq:sizebranch}. Outgoing
+weights now sum to at most one, so products of divided weights sum
+to at most one over paths for this word. Undoing the division costs
+at most the largest path product of the bounds, $n^{\rho_i+o(1)}$.
+There are at most $2^{C+F+1}=n^{o(1)}$ words. The original population
+ratios telescope. The sum of node populations is therefore
+$n^{1+\eu+o(1)}$, and a query enters at most $n^{\eqry+o(1)}$ nodes.
+
+All the intermediate computations of one node cost $m_0 n^{o(1)}$
+in preprocessing and $n^{o(1)}$ per query. In particular, branching
+within one sequence of small steps contributes at most $\exp(O_c(H))$,
+and recomputing the shell test costs at most $2/\tau$ passes.
+A common denominator for the centre and squared radius grows by
+$O(\log(2s))$ bits per radius step. The stage maps are rational
+since $b$ is a square. Products of such maps add $O(\sum\log d)$
+bits of coordinate precision. Even counting all sign positions
+for probability denominators costs only $n^{o(1)}$ bits locally.
+The moment polynomials use common denominators with powers bounded
+by their degrees. Rounding directions divided by square roots uses
+sign checks and squaring. For finite instances, check the initial
+expectations, the numerical tolerances for the angle bounds and the
+joint hit counts, as in Section~\ref{sec:accounting}. One may use
+a scan at a node if a required check fails. The estimates above
+ensure that for large $n$ all checks pass.
+
+For the version without a supplied radius use exact lookup and the
+$D=n^{o(1)}$ structures for the positive integer radii, and return
+the closest verified candidate. The radius equal to the true minimum
+gives the claimed approximation. This proves Theorem~\ref{thm:main}.

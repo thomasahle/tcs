@@ -1,0 +1,57 @@
+\section{Scope of the Lean proofs}\label{sec:verification}
+
+The accompanying Lean 4 project uses finite uniform averages and
+real coordinate vectors. Each sign tape has its own sample index,
+so equal centres retain the multiplicities used in the proof.
+The source guide in \file{lean/README.md} gives the theorem names,
+hypotheses and commands for checking the development.
+
+\paragraph{Projection.}
+The formal proof of \file{projection_family} uses a looser moment
+estimate than Lemma~\ref{lem:signmoment}. It symmetrizes an empirical
+average against a second sample, swaps the two samples independently
+at each position, then bounds a signed sum conditionally. This gives
+$(C p^3/b)^p$ for the moment of order $2p$ of the bilinear error
+on unit vectors. For $p=h=t^4$ and the basic parameters,
+$p^3/(b\delta^2)=t^{-12}$, which suffices. The formal tensor
+estimate also allows an absolute constant factor. The resulting
+finite inequalities are recorded in \file{ProjectionParams}.
+Theorems \file{Guarantees.good_angle} and
+\file{Guarantees.pair_count} separate the choice of a good map for
+one pair from control of the data on every map.
+
+\paragraph{Filters.}
+The theorem \file{cap_table} takes explicit numerical inequalities,
+unit lookup directions and a bound on the fraction of correlated
+data pairs. It constructs a greedy trace selecting a multiset of
+sign tapes, proves coverage, bounds both degrees and bounds each
+child's population. It uses the two exponential moment bounds, the
+tilted lower bound, a feasible vector at the required energy, the
+tuple count and deletion. The constants in \file{CapParams} are
+sufficient bounds. The paper can use exact rational hit counts to
+choose smaller tables. Theorems \file{alrw} and \file{balanced}
+verify the algebra of the exponents.
+
+\paragraph{A sparse sphere.}
+The theorem \file{Scale.filter_level} constructs the family of
+projections and all its cap tables from a count of correlated pairs
+in the original geometry. A dictionary hypothesis is discharged by
+\file{Scale.grid_dictionary} with $(2DU+1)^b$ keys. Unused keys can
+be filled with an arbitrary unit direction. The result
+\file{Scale.sphere_level} includes representatives and quantifies
+simultaneously over every query in the grid and every squared distance
+threshold. Here the existence of representatives follows by the
+clean tuple count. In Section~\ref{sec:tree} we use the stronger
+per-point sparsity guarantee for a fast greedy search.
+
+The optional check in \file{CompareBRW.lean} imports the exponent
+algebra of the Gaussian branching project in the same repository.
+For $u=\sqrt{\eu}$ and $q=\sqrt{\eqry}$, it identifies that
+project's $L$ with $J$, and its normalized thresholds $A,B$ satisfy
+$JA^2=1$ and $JB^2=\gamma^2$. No Gaussian process estimate is needed
+for the deterministic construction.
+
+The implementation and bit-cost arguments, the larger-dimension
+reductions and the alternative lattice bound are mathematical
+arguments in this manuscript. The Lean project does not implement
+a running search engine or certify its machine running time.

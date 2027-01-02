@@ -1,0 +1,116 @@
+\section{An explicit exponent loss on bounded grids}\label{sec:lattice}
+
+The signs in Section~\ref{sec:caps} give a particularly simple
+finite construction. A lattice allows a smaller margin in the
+joint hit estimate.
+
+\begin{proposition}
+In Theorem~\ref{thm:grid}, the additional term in all three
+exponents can be taken to be
+\[
+ O_c\left(\frac{\sqrt{\log\log n}}{(\log n)^{1/6}}\right).
+\]
+Constants may depend on the fixed polylogarithmic grid bounds.
+The parameters $c,\gamma$ may be fixed rationals or specified to
+this accuracy, approximating the target factor from below.
+\end{proposition}
+
+\begin{proof}
+Let $t$ be maximal with $t^6\ell^3\le N$, where
+$\ell=\ceil{\log_2(2t)}$. Then $N=\Theta(t^6\ell^3)$ and
+$1/t=O(\sqrt{\log N}/N^{1/6})$. In place of~\eqref{eq:base} use
+\begin{align*}
+ h&=t\ell,& \delta&=t^{-2},& k&=t,&
+ b&=\ceil{t^{5/2}}^2\ell^2,\\
+ M&=\ceil{10^9D^4\delta^{-4}},&
+ A&=20+\ceil{1/a^2},&
+ \lambda&=(1+1/t)^{-(t-A)h}.&&
+\end{align*}
+Use a scan if $t\le2A$. Choose $t^2$ representatives, giving
+$\sigma=\sqrt 2/t$, and require coverage at correlation $a-4/t$.
+The projection objective still works since
+$C_1h/(b\delta^2)\le C_1/\ell$ in Lemma~\ref{lem:signmoment}
+and $\log M=O(\ell)$.
+
+\paragraph{Finite centres.}
+Take the uniform distribution on
+$\cL=b^{-3}\Z^b\cap B(0,\sqrt b)$, enumerable by a bounding box
+in $\exp(O(b\log b))$ time. Let $u=\sqrt{2h}$ and $v=\gamma u$.
+Around each lattice point take its mesh cube, whose radius is at
+most $\omega=b^{-5/2}$. The union of the cubes centred in $\cL$
+contains the ball of radius $R_-=\sqrt b-\omega$ and lies in the
+ball of radius $R_+=\sqrt b+\omega$. Their volume ratio is
+$\exp(o(1))$. For an upper bound on the probability of a cap,
+lower its threshold by $\omega$ in the larger ball and divide by
+the smaller ball volume. For a lower bound raise the thresholds
+by $\omega$ in the smaller ball and divide by the larger volume.
+
+For any unit direction $z$ and $0\le w\le C_c\sqrt{kh}$,
+\begin{equation}\label{eq:latticetail}
+ \Prob[\ip gz\ge w]\le
+ \exp(-w^2/2+O_c(\log b+kh/b+1)).
+\end{equation}
+Indeed, by slicing perpendicular to $z$, the relevant relative
+volume in the larger ball is at most
+\[
+ O(\sqrt b)\left(1-\frac{(w-\omega)_+^2}{R_+^2}\right)^{(b-1)/2}.
+\]
+The factor follows by integrating the denominator over a central
+slice of relative width $1/\sqrt b$. Use $\log(1-x)\le-x$.
+
+If $\ip xz\ge a-4/t$, Lemma~\ref{lem:energy} gives a vector in
+the span of $x,z$ meeting the thresholds $u,v$ with squared norm
+at most $2Jh+O_c(h/t)$. Scale it by $1+O_c(1/h)$ so both margins
+are at least $1/u$. In this span, of dimension $j\in\{1,2\}$,
+take the ball of radius $1/(4u)$ about the scaled vector. It
+meets both raised thresholds and its maximum norm $W$ satisfies
+$W^2\le2Jh+O_c(h/t+1)$. Over this ball use an orthogonal ball of
+radius $\sqrt{R_-^2-W^2}$. Dividing the product volume by the
+larger ambient volume gives at least
+\[
+ (4uR_-)^{-j}(R_-/R_+)^b(1-W^2/R_-^2)^{(b-j)/2}.
+\]
+Here the unit ball in dimension $b$ is contained in the product of
+the corresponding unit balls in dimensions $j$ and $b-j$.
+Taking logarithms and using $\log(1-x)=-x+O(x^2)$ at $x=O_c(h/b)$
+bounds the joint probability below by
+$\exp(-Jh-O_c(h/t+1+\log b+\log h+h^2/b))=\exp(-Jh-O_c(\ell))$.
+The argument includes coincident directions.
+
+\paragraph{Deletion and selection.}
+Keep $\varepsilon=2^{-17h}$ and $\xi=8\delta$. We still have
+$k^2\varepsilon/\lambda^2=o(1)$. In the proof of
+Lemma~\ref{lem:delete}, if the tuple sum is zero then containment
+is impossible. Otherwise use its unit direction with threshold
+$w=u\sqrt{k/(1+k\xi)}$, which is no larger than the threshold
+forced by containment. Thus~\eqref{eq:latticetail} applies
+regardless of how small the sum is. The logarithm of the deletion
+bound is now
+\begin{align*}
+ &\log 2+k(t-A)h\log(1+1/t)-kh/(1+8k\delta)+O(\ell)\\
+ &\hspace{35mm}=-(A-15/2)h+O_c(\ell).
+\end{align*}
+Since $J\le1/a^2$, at least $\exp(-Jh-O_c(\ell))$ joint
+probability survives. The two single hit upper bounds also lose
+only $O_c(\ell)$ in the logarithm by~\eqref{eq:latticetail}.
+Lemma~\ref{lem:selection} gives
+$\log T\le Jh+O_c(\ell)$ and $\log K_i\le\rho_i h+O_c(\ell)$.
+
+\paragraph{Summation.}
+The logarithms of the lattice count and direction count are
+$O(b\ell)=O(t^5\ell^3)=O(N/t)$. The dense-group test has degree
+$O(h/\delta^2)=O(t^5\ell)$, and $\log(D+1)=O(\ell)$.
+The projection expansions are smaller. Thus local preprocessing
+costs $m_0\exp(O_c(N/t))$ bit operations. The selection calculations
+are polynomial in the table sizes and the probability bit lengths,
+the latter bounded by $\exp(O_c(h))$ times a polylogarithmic factor.
+Local query work is $\exp(O_c(N/t))$.
+
+The size depth is at most $(1+O_c(1/t))\log(n)/h$ and the radius
+depth is $O(t^4\ell)$. All radius steps together contribute
+$O_c(t^5\ell^2)=O_c(N/t)$ to the logarithm of the number of visits.
+The extra logarithmic cost of all size steps, including the maps,
+is $O_c(\ell\log(n)/h)=O_c(N/t)$. The number of interleavings
+also fits this bound in the logarithm. Multiplying the visit counts
+by the local costs gives the claimed exponent loss.
+\end{proof}
